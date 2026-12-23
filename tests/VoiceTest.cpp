@@ -1,5 +1,5 @@
 // c++ -std=c++20 -O2 tests/VoiceTest.cpp -o /tmp/test-voice && /tmp/test-voice
-#include "../source/audio-components/HornVoice.h"
+#include "../Source/audio-components/HornVoice.h"
 #include <cassert>
 #include <complex>
 

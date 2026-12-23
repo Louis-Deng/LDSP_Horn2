@@ -112,13 +112,87 @@ private:
     juce::ParameterAttachment attachment;
 };
 
+void LDSP_Horn2AudioProcessorEditor::AttenuationDial::paint (juce::Graphics& g)
+{
+    const auto centre = getLocalBounds().toFloat().getCentre();
+    const auto start = juce::MathConstants<float>::pi * 1.25f;
+    const auto sweep = juce::MathConstants<float>::pi * 1.5f;
+    const auto angle = start + sweep * float (valueToProportionOfLength (getValue()));
+    const auto arc = [&] (float end, int colour)
+    {
+        juce::Path path;
+        path.addCentredArc (centre.x, centre.y, 21, 21, 0, start, end, true);
+        g.setColour (findColour (colour));
+        g.strokePath (path, juce::PathStrokeType (3, juce::PathStrokeType::curved,
+                                                    juce::PathStrokeType::rounded));
+    };
+    arc (start + sweep, rotarySliderOutlineColourId);
+    if (angle > start) arc (angle, rotarySliderFillColourId);
+    g.setColour (recess);
+    g.fillEllipse (centre.x - 18, centre.y - 18, 36, 36);
+    g.setColour (findColour (thumbColourId));
+    g.drawLine ({ centre.getPointOnCircumference (9, angle),
+                  centre.getPointOnCircumference (16, angle) }, 2.5f);
+    if (hasKeyboardFocus (true))
+        g.drawEllipse (centre.x - 25, centre.y - 25, 50, 50, 1.5f);
+}
+
+// Paint the background in the overlay itself so the underlying selectors
+// cannot cover it or receive clicks through the gaps between rows.
+void LDSP_Horn2AudioProcessorEditor::Checklist::paint (juce::Graphics& g)
+{
+    const auto bounds = getLocalBounds().toFloat().reduced (0.5f);
+    g.setColour (recess);
+    g.fillRoundedRectangle (bounds, 9);
+    g.setColour (blue);
+    g.drawRoundedRectangle (bounds, 9, 1);
+    g.setColour (primary);
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText (getTitle(), 16, 8, 220, 22, juce::Justification::centredLeft);
+    g.setColour (secondary);
+    g.setFont (juce::FontOptions (13.0f));
+    g.drawText ("Checked settings stay fixed", 16, 29, 220, 22, juce::Justification::centredLeft);
+    g.setColour (juce::Colour (0xff343e3f));
+    g.drawHorizontalLine (54, 16, 234);
+}
+
+void LDSP_Horn2AudioProcessorEditor::IconButton::paintButton (juce::Graphics& g, bool hover, bool down)
+{
+    const auto bounds = getLocalBounds().toFloat();
+    g.setColour ((die ? blue : juce::Colour (0xff343e3f)).brighter (down ? 0.3f : hover ? 0.15f : 0.0f)
+                 .withAlpha (isEnabled() ? 1.0f : 0.35f));
+    g.fillRoundedRectangle (bounds, 5);
+    if (hasKeyboardFocus (true))
+    {
+        g.setColour (primary);
+        g.drawRoundedRectangle (bounds.reduced (1), 5, 2);
+    }
+    g.addTransform (juce::AffineTransform::rotation (die ? -0.21f : 0.0f)
+                    .translated (bounds.getCentreX(), bounds.getCentreY()));
+    if (die)
+    {
+        g.setColour (recess);
+        g.fillRoundedRectangle (-10, -10, 20, 20, 4);
+        g.setColour (blue);
+        for (int i : { -5, 5 })
+            for (int j : { -5, 5 }) g.fillEllipse (float (i)-2, float (j)-2, 4, 4);
+        g.fillEllipse (-2.0f, -2.0f, 4, 4);
+    }
+    else
+    {
+        g.setColour (primary);
+        for (float y : { -4.5f, 4.5f })
+        {
+            g.drawLine (-10, y, -8, y+2, 2);
+            g.drawLine (-8, y+2, -4, y-3, 2);
+            g.drawLine (0, y, 10, y, 2);
+        }
+    }
+}
+
 LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioProcessor& p)
     : AudioProcessorEditor (&p),
-      seedAttachment (*p.parameters.getParameter ("geometrySeed"), [this] (float seed)
-      {
-          geometrySeed = juce::roundToInt (seed);
-          updateProfile();
-      }),
+      horn (p),
       excitation (std::make_unique<ModeSwitch> (*p.parameters.getParameter ("excitation"), "Excitation", teal)),
       bore (std::make_unique<ModeSwitch> (*p.parameters.getParameter ("boreMethod"), "Bore method", blue))
 {
@@ -135,25 +209,62 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     segmentCount.setColour (juce::Slider::textBoxTextColourId, primary);
     segmentCount.setColour (juce::Slider::textBoxBackgroundColourId, recess);
     segmentCount.setColour (juce::Slider::textBoxOutlineColourId, juce::Colour (0xff343e3f));
-    segmentAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>
-        (p.parameters, "segmentCount", segmentCount);
-    segmentCount.onValueChange = [this] { updateProfile(); };
-    seedAttachment.sendInitialUpdate();
+    segmentCount.setRange (1, 512, 1);
+    segmentCount.setSkewFactorFromMidPoint (64);
+    segmentCount.onValueChange = [this] { horn.setCount (juce::roundToInt (segmentCount.getValue())); };
     addAndMakeVisible (segmentCount);
 
-    randomize.setColour (juce::TextButton::buttonColourId, blue);
-    randomize.setColour (juce::TextButton::textColourOffId, recess);
-    randomize.setTitle ("Randomize bore lengths and radii");
+    const juce::Colour amber (0xffefb36e);
+    attenuation.setTitle ("Attenuation in dB");
+    attenuation.setWantsKeyboardFocus (true);
+    attenuation.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    attenuation.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    attenuation.setColour (juce::Slider::rotarySliderFillColourId, amber);
+    attenuation.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff343e3f));
+    attenuation.setColour (juce::Slider::thumbColourId, primary);
+    lossLabel.setColour (juce::Label::textColourId, amber);
+    lossLabel.setBorderSize (juce::BorderSize<int> (0));
+    attenuation.onValueChange = [this]
+    {
+        lossLabel.setText (juce::String (attenuation.getValue(), 2) + " dB", juce::dontSendNotification);
+    };
+    lossAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>
+        (p.parameters, "attenuationDb", attenuation);
+    attenuation.setDoubleClickReturnValue (true, 0);
+    attenuation.onValueChange();
+    addAndMakeVisible (attenuation);
+    addAndMakeVisible (lossLabel);
+
     randomize.onClick = [this]
     {
-        const auto offset = 1 + juce::Random::getSystemRandom().nextInt (65535);
-        seedAttachment.setValueAsCompleteGesture (static_cast<float> ((geometrySeed + offset) % 65536));
+        rejected = !horn.randomize (false);
+        repaint();
     };
+    menu.onClick = [this] { showChecklist (!checklist.isVisible()); };
+    addAndMakeVisible (menu);
+    addChildComponent (checklist);
+    checklist.setTitle ("Randomization locks");
+    for (size_t i = 0; i < checks.size(); ++i)
+    {
+        auto& check = checks[i];
+        checklist.addAndMakeVisible (check);
+        check.setColour (juce::ToggleButton::tickColourId, teal);
+        check.onClick = [this, i]
+        {
+            const int mask = int (horn.parameters.getRawParameterValue ("locks")->load());
+            horn.setValue ("locks", float (mask ^ (1 << i)));
+        };
+    }
+    for (const auto* id : { "geometrySeed", "lengthSeed", "diameterSeed", "segmentCount",
+                            "extendedCount", "totalLength", "locks" })
+        listeners.push_back (std::make_unique<juce::ParameterAttachment> (*p.parameters.getParameter (id),
+                             [this] (float) { updateProfile(); }));
+    updateProfile();
     addAndMakeVisible (randomize);
     resetShape.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff343e3f));
     resetShape.setColour (juce::TextButton::textColourOffId, primary);
     resetShape.setTitle ("Reset bore geometry at the current segment count");
-    resetShape.onClick = [this] { seedAttachment.setValueAsCompleteGesture (0.0f); };
+    resetShape.onClick = [this] { rejected = false; horn.randomize (true); repaint(); };
     addAndMakeVisible (resetShape);
     setSize (720, 474);
 }
@@ -164,6 +275,9 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
     drawProfile (g);
+    g.setColour (primary);
+    g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+    g.drawText ("Attenuation", 413, 401, 84, 21, juce::Justification::centredLeft);
     juce::Path wave;
     wave.startNewSubPath (21, 29);
     for (auto point : { juce::Point<float> { 25, 29 }, { 29, 20 }, { 34, 38 }, { 39, 13 },
@@ -184,14 +298,76 @@ void LDSP_Horn2AudioProcessorEditor::resized()
     auto area = getLocalBounds().reduced (20).withTrimmedTop (34).withHeight (112);
     excitation->setBounds (area.removeFromLeft ((area.getWidth() - 16) / 2));
     bore->setBounds (area.withTrimmedLeft (16));
-    segmentCount.setBounds (134, 400, 346, 42);
-    randomize.setBounds (498, 405, 108, 32);
+    segmentCount.setBounds (134, 400, 212, 42);
+    attenuation.setBounds (351, 390, 62, 62);
+    lossLabel.setBounds (413, 420, 82, 21);
+    menu.setBounds (564, 405, 42, 32);
+    checklist.setBounds (356, 118, 250, 280);
+    for (size_t i = 0; i < checks.size(); ++i)
+        checks[i].setBounds (12, 51 + int (i)*31, 228, 30);
+    randomize.setBounds (498, 405, 62, 32);
     resetShape.setBounds (614, 405, 68, 32);
+}
+
+void LDSP_Horn2AudioProcessorEditor::showChecklist (bool show)
+{
+    checklist.setVisible (show);
+    if (show)
+    {
+        checklist.toFront (false);
+        for (auto& check : checks)
+            if (check.isEnabled())
+            {
+                check.grabKeyboardFocus();
+                break;
+            }
+    }
+    else menu.grabKeyboardFocus();
+    repaint();
+}
+
+bool LDSP_Horn2AudioProcessorEditor::keyPressed (const juce::KeyPress& key)
+{
+    if (!checklist.isVisible()) return false;
+    if (key == juce::KeyPress::escapeKey) { showChecklist (false); return true; }
+    for (size_t i = 0; i < checks.size(); ++i)
+    {
+        if (!checks[i].hasKeyboardFocus (true)) continue;
+        if (key == juce::KeyPress::spaceKey)
+        {
+            checks[i].triggerClick();
+            return true;
+        }
+        if (key == juce::KeyPress::upKey || key == juce::KeyPress::downKey)
+        {
+            const auto step = key == juce::KeyPress::upKey ? checks.size() - 1 : 1;
+            auto next = i;
+            do { next = (next + step) % checks.size(); }
+            while (next != i && !checks[next].isEnabled());
+            checks[next].grabKeyboardFocus();
+            return true;
+        }
+    }
+    return false;
 }
 
 void LDSP_Horn2AudioProcessorEditor::updateProfile()
 {
-    segments = Bore::makeSegments (juce::roundToInt (segmentCount.getValue()), geometrySeed);
+    const auto state = horn.profile();
+    segmentCount.setValue (state.count, juce::dontSendNotification);
+    segments = state.geometry();
+    const int locks = int (horn.parameters.getRawParameterValue ("locks")->load());
+    const int mask = Profile::effective (locks);
+    randomize.setEnabled (mask != 127);
+    const char* names[] { "Segment count", "Segment lengths", "Bore diameters", "Attenuation",
+                          "Total length", "Bore method", "Excitation" };
+    for (size_t i = 0; i < checks.size(); ++i)
+    {
+        const bool dependent = (Profile::effective (locks & ~(1 << i)) & (1 << i)) != 0;
+        checks[i].setButtonText (juce::String (names[i]) + (dependent ? " (profile locked)" : ""));
+        checks[i].setEnabled (!dependent);
+        checks[i].setToggleState ((mask & (1 << i)) != 0, juce::dontSendNotification);
+    }
     repaint();
 }
 
@@ -317,5 +493,5 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     g.setColour (secondary);
     const auto note = dense ? juce::String (static_cast<int> (segments.size())) + " sections"
                             : juce::String ("Length and diameter in mm");
-    g.drawText (note, 132, 358, 528, 20, juce::Justification::centredRight);
+    g.drawText (rejected ? juce::String ("Roll rejected. Previous settings retained.") : juce::String (length * 1000, 0) + " mm   |   " + note, 132, 358, 528, 20, juce::Justification::centredRight);
 }

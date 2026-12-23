@@ -9,7 +9,9 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "../source/audio-components/HornVoice.h"
+#include "audio-components/HornVoice.h"
+#include "audio-components/Profile.h"
+#include <thread>
 
 //==============================================================================
 /**
@@ -65,11 +67,33 @@ public:
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "segmentCount", 1 },
               "Segments", HornVoice::minSegments, HornVoice::maxSegments, HornVoice::defaultSegments),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "geometrySeed", 1 },
-              "Geometry seed", 0, HornVoice::maxSeed, 0) }
+              "Geometry seed", 0, HornVoice::maxSeed, 0),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "lengthSeed", 1 }, "Length seed", 0, 65535, 0),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "diameterSeed", 1 }, "Diameter seed", 0, 65535, 0),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "totalLength", 1 }, "Length (mm)", 30, 540, 180),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "attenuationDb", 1 }, "Attenuation",
+              juce::NormalisableRange<float> (0, 48, 0.01f, 0.5f), 0.0f,
+              juce::AudioParameterFloatAttributes().withLabel ("dB")),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "extendedCount", 1 }, "Extended segments", 0, 512, 0),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "locks", 1 }, "Randomization locks", 0, 127, 0) }
     };
+
+    Profile profile() const;
+    void setValue (const char* id, float value);
+    void setCount (int count);
+    bool randomize (bool resetGeometry);
 
 private:
     HornVoice voice;
+    Bore prepared;
+    Profile pending;
+    std::atomic<bool> ready { false }, editing { false };
+    std::jthread builder;
+    const std::atomic<float>* lengthSeed = parameters.getRawParameterValue ("lengthSeed");
+    const std::atomic<float>* diameterSeed = parameters.getRawParameterValue ("diameterSeed");
+    const std::atomic<float>* totalLength = parameters.getRawParameterValue ("totalLength");
+    const std::atomic<float>* attenuation = parameters.getRawParameterValue ("attenuationDb");
+    const std::atomic<float>* extended = parameters.getRawParameterValue ("extendedCount");
     const std::atomic<float>* excitation = parameters.getRawParameterValue ("excitation");
     const std::atomic<float>* geometrySeed = parameters.getRawParameterValue ("geometrySeed");
     const std::atomic<float>* segmentCount = parameters.getRawParameterValue ("segmentCount");

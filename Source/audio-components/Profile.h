@@ -1,0 +1,89 @@
+#pragma once
+#include "Bore.h"
+
+struct Profile
+{
+    int count = 64, seed = 0, lengths = 0, diameters = 0, mm = 180;
+    float loss = 0;
+    bool operator== (const Profile&) const = default;
+
+    // A zero override reproduces the corresponding 0.4.1 seed stream.
+    std::vector<Bore::Segment> geometry() const
+    {
+        auto v = Bore::makeSegments (count, seed);
+        v.resize (static_cast<size_t> (count));
+        if (count < 3)
+            for (auto& s : v) s.length = 0.180 / count;
+        if (lengths)
+        {
+            std::mt19937 rng (static_cast<unsigned> (lengths));
+            // Start at the floor, then distribute the remaining length in
+            // proportion to random weights. Saturated sections leave the pool.
+            double remaining = 0.95 * count;
+            for (auto& s : v)
+                s.length = 0.001 + std::pow (double (rng()) / rng.max(), 4);
+            for (;;)
+            {
+                double sum = 0;
+                for (auto& s : v) if (s.length > 0) sum += s.length;
+                const double scale = remaining / sum;
+                bool capped = false;
+                for (auto& s : v)
+                    if (s.length * scale > 7.95)
+                    {
+                        s.length = -1;
+                        remaining -= 7.95;
+                        capped = true;
+                    }
+                if (capped) continue;
+                for (auto& s : v)
+                    s.length = (s.length < 0 ? 8.0 : 0.05 + s.length * scale) * 0.180 / count;
+                break;
+            }
+        }
+        if (mm != 180)
+            for (auto& s : v) s.length *= mm / 180.0;
+        if (diameters)
+        {
+            std::mt19937 rng (static_cast<unsigned> (diameters));
+            const auto unit = [&] { return double (rng()) / rng.max(); };
+            // Smooth contours bound total scattering even after delay collapse.
+            const double base = 0.001 * std::pow (60.0, unit());
+            const double phase = 6.283185307 * unit();
+            const double cycles = 0.25 + 2.75 * unit();
+            for (int i = 0; i < count; ++i)
+            {
+                const double angle = phase + 6.283185307 * cycles * i / count;
+                v[static_cast<size_t> (i)].radius = std::clamp (base * std::exp (0.20 * std::sin (angle)), 0.001, 0.060);
+            }
+        }
+        return v;
+    }
+
+    enum Lock { number = 1, sizes = 2, widths = 4, damping = 8, total = 16, method = 32, exciter = 64 };
+    static int effective (int locks)
+    {
+        if (locks & sizes) locks |= number | total;
+        if (locks & widths) locks |= number;
+        return locks;
+    }
+
+    Profile roll (int locks, unsigned random) const
+    {
+        auto result = *this;
+        locks = effective (locks);
+        std::mt19937 rng (random);
+        const auto unit = [&] { return double (rng()) / rng.max(); };
+        const int n = std::min (512, int (std::pow (513.0, unit())));
+        const int l = 1 + int (rng() % 65535);
+        const int d = 1 + int (rng() % 65535);
+        const float db = float (48 * std::pow (unit(), 6));
+        const int length = int (std::round (30 * std::pow (18.0, unit())));
+        if (!(locks & number)) result.count = n;
+        if (!(locks & sizes)) result.lengths = l;
+        if (!(locks & widths)) result.diameters = d;
+        if (!(locks & damping)) result.loss = db;
+        if (!(locks & total)) result.mm = length;
+        return result;
+    }
+};

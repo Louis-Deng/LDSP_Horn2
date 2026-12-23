@@ -1,22 +1,28 @@
 # Horn2 physical modeling plan
 
-**Status** — Version 0.4.0 on `physmod-imp` implements a monophonic prototype with a bore diagram and a shared, randomized profile of 3 to 128 segments. See the [theory and MATLAB references](../docs/physmod-imp/theory.md).
+[0.4.2 selective randomization](randomize.md).
 
-Build two playable bore methods and two independent excitation models. A player should be able to hold a note, change the bore calculation while keeping the same excitation, then compare Lip and Reed on the same bore.
+Horn2 is a monophonic MIDI instrument. It starts with Lip, Waveguide and 64 seeded segments. Both bore methods share geometry, air properties and radiation. Switch methods on a held note to compare them with the same excitation. The [theory](../docs/physmod-imp/theory.md) separates the three-cylinder MATLAB fixture from the playable geometry.
 
-| Excitation × bore | Matrix (Q1) | Waveguide (Q2) |
-| --- | --- | --- |
-| Lip | Lip coupled to a matrix-derived response | Lip coupled to traveling waves |
-| Reed | Reed coupled to a matrix-derived response | Reed coupled to traveling waves |
+## Hosted capture
 
-The MATLAB files cover the passive bore. Developing the two nonlinear exciters and deriving radiated sound are separate tasks. Keep the same geometry, air properties and playing controls across all four combinations.
+Record one continuous 8.1-second stereo video covering all four configurations at 64 segments, 180 mm total length, zero seeds and 0.00 dB added attenuation. Keep the editor and meters visible. Verify the selected parameters, silent lead-in and finite, audible output on both channels for each configuration.
 
-## Work sequence
+| Seconds | Excitation | Bore | MIDI note on / off in seconds |
+| --- | --- | --- | --- |
+| 0.0–0.1 | Silence | — | None |
+| 0.1–2.1 | Lip | Matrix | 0.10 / 2.05 |
+| 2.1–4.1 | Reed | Matrix | 2.10 / 4.05 |
+| 4.1–6.1 | Lip | Waveguide | 4.10 / 6.05 |
+| 6.1–8.1 | Reed | Waveguide | 6.10 / 8.05 |
 
-1. **Check the bore models.** Verify the single cylinder against the first regression test below. Compare the [Q1 matrix](../matlab/hw6q1.m) and [Q2 waveguide](../matlab/hw6q2.m) implementations with [compareBores.m](../matlab/compareBores.m) using matched geometry, delays, drive and termination.
-2. **Build both playable engines.** Follow the [DSP plan](dsp.md) for the matrix response, waveguide sections, junctions, fractional delays, propagation losses, radiation and coupling to the two exciters.
-3. **Design the editor in parallel.** Follow the [UI plan](ui.md) for two independent selectors. Place Matrix on the left and Waveguide on the right for the bore, and Lip on the left and Reed on the right for excitation.
-4. **Verify the combined instrument.** Exercise all four combinations while playing, switching, automating and recalling presets. Confirm the audible model agrees with the selected controls.
+Select each pair before triggering a fresh MIDI note 60 at velocity 0.8. Hold for 1.95 seconds and allow 50 ms release in every slot.
+
+## Development priorities
+
+- Follow the [DSP plan](dsp.md) for mechanical self-oscillation, fractional delays, thermoviscous losses, radiation fitting and radiated output. The current voice uses periodic valve motion with nonlinear feedback and monitors inlet pressure.
+- Follow the [UI plan](ui.md) for controls and accessibility. Test sustained switching, automation and preset recall separately from the fresh-note capture.
+- Validate 64-bit Release builds on Linux and Windows (VST3) and macOS (VST3 and AU).
 
 ## First regression test
 

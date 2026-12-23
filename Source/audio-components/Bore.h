@@ -9,7 +9,7 @@
 #include <random>
 #include <vector>
 
-// Lossless cylindrical sections from hw6q1.m and hw6q2.m (Louis Deng, after
+// Cylindrical sections from hw6q1.m and hw6q2.m (Louis Deng, after
 // Gary P. Scavone). Drive is inlet volume flow, output is pressure / Zc1.
 class Bore
 {
@@ -37,12 +37,13 @@ public:
         prepareGeometry (sampleRate, { { 0.020, 0.015 }, { 0.070, 0.010 }, { 0.090, 0.008 } }, true);
     }
 
-    void prepare (double sampleRate, const std::vector<Segment>& geometry)
+    void prepare (double sampleRate, const std::vector<Segment>& geometry, double lossDb = 0)
     {
-        prepareGeometry (sampleRate, geometry, false);
+        prepareGeometry (sampleRate, geometry, false, lossDb);
     }
 
 private:
+    bool failed = false;
     std::vector<Segment> generated;
 
     static void generate (std::vector<Segment>& result, int count, int seed)
@@ -71,11 +72,12 @@ private:
         }
     }
 
-    void prepareGeometry (double sampleRate, const std::vector<Segment>& geometry, bool fixture)
+    void prepareGeometry (double sampleRate, const std::vector<Segment>& geometry, bool fixture, double lossDb = 0)
     {
         history.clear();
         sections.clear();
-        if (geometry.empty() || !(sampleRate > 0) || !std::isfinite (sampleRate)) return;
+        if (geometry.empty() || !(sampleRate > 0) || !std::isfinite (sampleRate)
+            || lossDb < 0 || !std::isfinite (lossDb)) return;
 
         const double samplesPerMetre = sampleRate / 347.23;
         double total = 0;
@@ -93,6 +95,8 @@ private:
                                                static_cast<std::size_t> (samples));
         sections.reserve (geometry.size());
         std::size_t used = 0;
+        const double gain = std::pow (10.0, -lossDb / (20.0 * double (geometry.size())));
+        double pending = 1.0;
         double position = 0;
         for (std::size_t i = 0; i < geometry.size(); ++i)
         {
@@ -105,6 +109,7 @@ private:
             const auto delay = fixture
                 ? std::max<std::size_t> (1, static_cast<std::size_t> (std::round (geometry[i].length * samplesPerMetre)))
                 : boundary - used;
+            pending *= gain;
             if (delay == 0) continue;
             const double ratio = geometry.front().radius / geometry[i].radius;
             const double impedance = ratio * ratio;
@@ -114,6 +119,8 @@ private:
                 sections.back().delay += delay;
             else
                 sections.push_back ({ used, delay, impedance });
+            sections.back().gain *= pending;
+            pending = 1.0;
             used += delay;
         }
         line.resize (used);
@@ -142,6 +149,7 @@ private:
 public:
     void reset() noexcept
     {
+        failed = false;
         std::fill (line.begin(), line.end(), Waves {});
         for (auto& section : sections) section.cursor = 0;
         filter1 = filter2 = 0.0;
@@ -158,12 +166,22 @@ public:
                                              : matrixReturn);
     }
 
+    bool healthy() const noexcept { return !failed && !history.empty(); }
+
     float process (float drive, bool waveguide) noexcept
     {
-        if (history.empty()) return 0.0f;
+        if (!healthy()) return 0.0f;
         // Both models follow the same drive even when the selector changes.
         const auto q1 = matrixSample (drive);
         const auto q2 = waveguideSample (drive);
+        if (!std::isfinite (matrixReturn) || !std::isfinite (stateReturn)
+            || !std::isfinite (feedback (true)) || std::abs (matrixReturn) > 100
+            || std::abs (feedback (true)) > 100 || std::abs (q1 - q2) > 0.001)
+        {
+            reset();
+            failed = true;
+            return 0;
+        }
         return static_cast<float> (waveguide ? q2 : q1);
     }
 
@@ -174,6 +192,7 @@ private:
         std::size_t start, delay;
         double impedance; // relative to the first section
         std::size_t cursor {};
+        double gain = 1.0;
     };
     std::vector<Section> sections;
     std::vector<Waves> line;
@@ -190,7 +209,7 @@ private:
             auto& section = sections[i];
             auto& slot = line[section.start + section.cursor];
             const double x = slot.forward;
-            slot.forward = forward;
+            slot.forward = section.gain * forward;
             if (i + 1 < sections.size())
             {
                 const auto& right = sections[i+1];
@@ -207,6 +226,7 @@ private:
                 filter2 = b[2]*x - a[2]*y;
                 slot.backward = y;
             }
+            slot.backward *= section.gain;
             if (++section.cursor == section.delay) section.cursor = 0;
         }
         return drive + 2.0 * returning;
@@ -247,8 +267,8 @@ private:
                 const double pressure = p[k], flow = u[k];
                 p[k] = scale * (pressure + z*flow);
                 u[k] = scale * (flow + pressure/z);
-                p[k+lag] += scale * (pressure - z*flow);
-                u[k+lag] += scale * (flow - pressure/z);
+                p[k+lag] += it->gain * it->gain * scale * (pressure - z*flow);
+                u[k+lag] += it->gain * it->gain * scale * (flow - pressure/z);
             }
             terms += lag;
         }

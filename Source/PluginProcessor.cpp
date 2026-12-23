@@ -26,6 +26,7 @@ LDSP_Horn2AudioProcessor::LDSP_Horn2AudioProcessor()
 
 LDSP_Horn2AudioProcessor::~LDSP_Horn2AudioProcessor()
 {
+    builder = {};
 }
 
 //==============================================================================
@@ -91,14 +92,101 @@ void LDSP_Horn2AudioProcessor::changeProgramName (int, const juce::String&)
 }
 
 //==============================================================================
+Profile LDSP_Horn2AudioProcessor::profile() const
+{
+    const int overrideCount = int (extended->load());
+    return { overrideCount ? overrideCount : int (segmentCount->load()), int (geometrySeed->load()),
+             int (lengthSeed->load()), int (diameterSeed->load()), int (totalLength->load()), attenuation->load() };
+}
+
+void LDSP_Horn2AudioProcessor::setValue (const char* id, float value)
+{
+    auto* parameter = parameters.getParameter (id);
+    const float normalized = parameter->convertTo0to1 (value);
+    if (juce::approximatelyEqual (parameter->getValue(), normalized)) return;
+    parameter->beginChangeGesture();
+    parameter->setValueNotifyingHost (normalized);
+    parameter->endChangeGesture();
+}
+
+void LDSP_Horn2AudioProcessor::setCount (int n)
+{
+    const bool legacy = n >= 3 && n <= 128;
+    if (legacy) setValue ("segmentCount", float (n));
+    setValue ("extendedCount", legacy ? 0.0f : float (n));
+}
+
+bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
+{
+    auto& rng = juce::Random::getSystemRandom();
+    const int locks = Profile::effective (int (parameters.getRawParameterValue ("locks")->load()));
+    if (!resetGeometry && locks == 127) return false;
+    const auto old = profile();
+    auto next = Profile { old.count };
+    if (!resetGeometry)
+    {
+        Bore probe;
+        for (int attempt = 0; attempt < 8; ++attempt)
+        {
+            next = old.roll (locks, unsigned (rng.nextInt()));
+            const double rate = getSampleRate() > 0 ? getSampleRate() : 48000.0;
+            probe.prepare (rate, next.geometry(), next.loss);
+            const int samples = 64 + int (4.0 * rate * next.mm / 347230.0);
+            for (int i = 0; i < samples && probe.healthy(); ++i)
+                probe.process (i == 0 ? 1.0f : 0.0f, false);
+            if (probe.healthy()) break;
+            if (attempt == 7) return false;
+        }
+    }
+    editing = true;
+    if (resetGeometry) setValue ("geometrySeed", 0);
+    if (next.count != old.count) setCount (next.count);
+    setValue ("lengthSeed", float (next.lengths));
+    setValue ("diameterSeed", float (next.diameters));
+    setValue ("totalLength", float (next.mm));
+    if (resetGeometry || !(locks & Profile::damping)) setValue ("attenuationDb", next.loss);
+    if (!resetGeometry && !(locks & Profile::method)) setValue ("boreMethod", float (rng.nextBool()));
+    if (!resetGeometry && !(locks & Profile::exciter)) setValue ("excitation", float (rng.nextBool()));
+    editing = false;
+    return true;
+}
+
 void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     juce::ignoreUnused (samplesPerBlock);
+    builder = {};
+    ready = false;
     voice.prepare (sampleRate);
+    const auto initial = profile();
+    prepared.prepare (sampleRate, initial.geometry(), initial.loss);
+    voice.install (prepared);
+    // A single producer owns the spare bore until the audio thread takes it.
+    pending = initial;
+    builder = std::jthread ([this, sampleRate] (std::stop_token stop)
+    {
+        while (!stop.stop_requested())
+        {
+            if (!ready && !editing)
+            {
+                const auto next = profile();
+                if (next != pending)
+                {
+                    prepared.prepare (sampleRate, next.geometry(), next.loss);
+                    if (!editing && next == profile())
+                    {
+                        pending = next;
+                        ready = true;
+                    }
+                }
+            }
+            std::this_thread::sleep_for (std::chrono::milliseconds (2));
+        }
+    });
 }
 
 void LDSP_Horn2AudioProcessor::releaseResources()
 {
+    builder = {};
     reset();
 }
 
@@ -133,7 +221,16 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     juce::ScopedNoDenormals noDenormals;
     const bool reed = excitation->load() >= 0.5f;
     const bool waveguide = method->load() >= 0.5f;
-    voice.selectGeometry (juce::roundToInt (segmentCount->load()), juce::roundToInt (geometrySeed->load()));
+    if (ready && !editing)
+    {
+        if (pending != profile())
+        {
+            // Rebuild even if automation returns to this discarded value.
+            pending.count = 0;
+            ready = false;
+        }
+        else if (voice.install (prepared)) ready = false;
+    }
     int cursor = 0;
     const auto renderTo = [&] (int end)
     {
@@ -184,7 +281,14 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (parameters.state.getType()))
-            parameters.replaceState (juce::ValueTree::fromXml (*xml));
+        {
+            auto state = juce::ValueTree::fromXml (*xml);
+            // Earlier presets have no overrides. Clear any previous roll.
+            for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks" })
+                if (!state.getChildWithProperty ("id", id).isValid())
+                    state.appendChild (juce::ValueTree ("PARAM", { { "id", id }, { "value", juce::String (id) == "totalLength" ? 180 : 0 } }), nullptr);
+            parameters.replaceState (state);
+        }
 }
 
 //==============================================================================

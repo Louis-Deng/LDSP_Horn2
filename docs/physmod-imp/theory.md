@@ -118,9 +118,13 @@ The table describes the original submissions. The [updated functions](../../matl
 
 ## 4. From the reference pipe to the instrument
 
-The MATLAB comparison uses the fixed three cylinders of the homework problem. The plugin uses a seeded sequence of cylinders even at the default count of three. Both sources of geometry use the same pressure and scattering equations. The [DSP plan](../../todo/dsp.md#segment-count-and-acoustic-resolution) documents the generator and its bounds.
+The MATLAB comparison uses the fixed three cylinders of the homework problem. The plugin uses a seeded profile with 64 segments by default. Selecting three segments still generates a profile from the seed. Both sources of geometry use the same pressure and scattering equations. The [DSP plan](../../todo/dsp.md#segment-count-and-acoustic-resolution) documents the generator and its bounds.
 
-Each generated length contributes to a cumulative boundary position $x_i$. The nominal delay to boundary $i$ is $n_i = \mathrm{round}(x_i f_s/c)$ samples. Adjacent boundaries that land on the same sample contribute no propagation interval between them. The implementation preserves at least one sample for each end of the bore. This keeps the total one-way delay close to $0.18 f_s/c$ even if the number of drawn sections exceeds the number of delay samples.
+Each generated length contributes to a cumulative boundary position $x_i$. The nominal delay to boundary $i$ is $n_i = \mathrm{round}(x_i f_s/c)$ samples. Adjacent boundaries that land on the same sample contribute no propagation interval between them. The solver retains at least one sample at each end of a multi-section bore. A single cylinder uses at least one sample in total. This keeps the total one-way delay close to $L f_s/c$ for total length $L$ in metres even if the number of drawn sections exceeds the number of delay samples.
+
+### Added attenuation
+
+For total one-way loss $A$ in dB and $N$ physical sections, each section transmits pressure with gain $g=10^{-A/(20N)}$ in each direction. For an effective interval that groups $m$ physical sections, Q2 applies $g^m$ in each direction and Q1 multiplies the round-trip delay term by $g^{2m}$. At zero added loss the outlet filter retains its calibrated gain. This scalar model omits frequency-dependent wall losses.
 
 ## Literature
 

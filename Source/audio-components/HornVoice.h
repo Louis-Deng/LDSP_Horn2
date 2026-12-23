@@ -22,6 +22,7 @@ public:
         current = requested;
         profiles[0].prepareRandom (rate, current.count, current.seed);
         slot = 0;
+        fadeRemaining = 0;
         fadeSamples = std::max (1, static_cast<int> (std::lround (rate * 0.005)));
         constexpr double smoothingSeconds = 0.005;
         constexpr double dcCutoffHz = 20.0;
@@ -32,6 +33,9 @@ public:
 
     void reset() noexcept
     {
+        // A host reset may interrupt a crossfade after the processor has
+        // marked the new profile as delivered. Keep its geometry, clear its state.
+        if (fadeRemaining > 0) finishTransition();
         fadeRemaining = 0;
         profiles[slot].reset();
         active = -1;
@@ -41,6 +45,17 @@ public:
     void selectGeometry (int count, int seed) noexcept
     {
         requested = { std::clamp (count, minSegments, maxSegments), std::clamp (seed, 0, maxSeed) };
+    }
+
+    // Swap ownership with the preparation thread only between fades.
+    bool install (Bore& ready) noexcept
+    {
+        if (fadeRemaining != 0 || !ready.healthy()) return false;
+        std::swap (profiles[1 - slot], ready);
+        destination = current;
+        if (breath < 1e-12 && std::abs (dc) < 1e-12) finishTransition();
+        else fadeRemaining = fadeSamples;
+        return true;
     }
 
     void noteOn (int note, float velocity) noexcept

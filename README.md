@@ -8,13 +8,22 @@ See [SETUP.md](SETUP.md) for installation, platform builds, and editor configura
 
 Play a MIDI note and choose **Lip** or **Reed**. Switch between **Matrix** and **Waveguide** to compare two calculations of the same pipe. With the same geometry they should sound nearly identical.
 
-Set **Segments** from 3 to 128 to generate a 180 mm bore. **Randomize** changes the section lengths and radii. **Reset** restores the default shape for the current count. Presets remember the count and the random seed. The diagram shows the selected exciter at the left inlet and the requested section dimensions. At high counts several sections can share one delay sample. See [segment count and acoustic resolution](todo/dsp.md#segment-count-and-acoustic-resolution).
+Set **Segments** from 1 to 512. Click the die to roll a new sound. Open the checklist beside it to keep checked settings fixed. Locking lengths also preserves count and total length. Locking diameters preserves count. **Reset** keeps the count, selectors and locks while restoring the seed-zero profile, 180 mm and 0 dB added loss.
+
+**Attenuation** controls the total one-way loss from 0 to 48 dB. The default and minimum are 0 dB, which preserves the existing outlet reflection. Double-click to restore 0 dB. Each section receives the same share. The diagram shows the requested geometry, which can have more sections than the delay line resolves. See [selective randomization](todo/randomize.md).
 
 The monophonic prototype monitors inlet pressure. MIDI drives periodic valve motion with pressure feedback. Mechanical excitation models and radiated output are in development.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
+Hosted tests use the [four-configuration recording sequence](todo/plan.md#hosted-capture).
+
 ## Features and major updates
+
+### 0.4.2
+
+- Added a seven-option randomization checklist, independent length and diameter seeds, 30–540 mm total lengths and a live attenuation dial. Presets retain locks and geometry.
+- Consolidated DSP headers under `Source/audio-components/`. A worker now prepares replacement profiles off the audio thread.
 
 ### 0.4.1
 
