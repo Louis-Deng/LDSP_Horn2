@@ -9,6 +9,7 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include "../source/audio-components/HornVoice.h"
 
 //==============================================================================
 /**
@@ -28,6 +29,8 @@ public:
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
    #endif
 
+    using AudioProcessor::processBlock;
+    void reset() override { voice.reset(); }
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     //==============================================================================
@@ -53,7 +56,25 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    juce::AudioProcessorValueTreeState parameters {
+        *this, nullptr, "Horn2",
+        { std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "excitation", 1 },
+              "Excitation", juce::StringArray { "Lip", "Reed" }, 0),
+          std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "boreMethod", 1 },
+              "Bore method", juce::StringArray { "Matrix", "Waveguide" }, 1),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "segmentCount", 1 },
+              "Segments", HornVoice::minSegments, HornVoice::maxSegments, HornVoice::minSegments),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "geometrySeed", 1 },
+              "Geometry seed", 0, HornVoice::maxSeed, 0) }
+    };
+
 private:
+    HornVoice voice;
+    const std::atomic<float>* excitation = parameters.getRawParameterValue ("excitation");
+    const std::atomic<float>* geometrySeed = parameters.getRawParameterValue ("geometrySeed");
+    const std::atomic<float>* segmentCount = parameters.getRawParameterValue ("segmentCount");
+    const std::atomic<float>* method = parameters.getRawParameterValue ("boreMethod");
+
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LDSP_Horn2AudioProcessor)
 };

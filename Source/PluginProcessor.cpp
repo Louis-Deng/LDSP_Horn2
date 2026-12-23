@@ -63,7 +63,7 @@ bool LDSP_Horn2AudioProcessor::isMidiEffect() const
 
 double LDSP_Horn2AudioProcessor::getTailLengthSeconds() const
 {
-    return 0.0;
+    return 1.0;
 }
 
 int LDSP_Horn2AudioProcessor::getNumPrograms()
@@ -77,30 +77,29 @@ int LDSP_Horn2AudioProcessor::getCurrentProgram()
     return 0;
 }
 
-void LDSP_Horn2AudioProcessor::setCurrentProgram (int index)
+void LDSP_Horn2AudioProcessor::setCurrentProgram (int)
 {
 }
 
-const juce::String LDSP_Horn2AudioProcessor::getProgramName (int index)
+const juce::String LDSP_Horn2AudioProcessor::getProgramName (int)
 {
     return {};
 }
 
-void LDSP_Horn2AudioProcessor::changeProgramName (int index, const juce::String& newName)
+void LDSP_Horn2AudioProcessor::changeProgramName (int, const juce::String&)
 {
 }
 
 //==============================================================================
 void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    // Use this method as the place to do any pre-playback
-    // initialisation that you need..
+    juce::ignoreUnused (samplesPerBlock);
+    voice.prepare (sampleRate);
 }
 
 void LDSP_Horn2AudioProcessor::releaseResources()
 {
-    // When playback stops, you can use this as an opportunity to free up any
-    // spare memory, etc.
+    reset();
 }
 
 #ifndef JucePlugin_PreferredChannelConfigurations
@@ -132,30 +131,35 @@ bool LDSP_Horn2AudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
 void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
-    auto totalNumInputChannels  = getTotalNumInputChannels();
-    auto totalNumOutputChannels = getTotalNumOutputChannels();
-
-    // In case we have more outputs than inputs, this code clears any output
-    // channels that didn't contain input data, (because these aren't
-    // guaranteed to be empty - they may contain garbage).
-    // This is here to avoid people getting screaming feedback
-    // when they first compile a plugin, but obviously you don't need to keep
-    // this code if your algorithm always overwrites all the output channels.
-    for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
-        buffer.clear (i, 0, buffer.getNumSamples());
-
-    // This is the place where you'd normally do the guts of your plugin's
-    // audio processing...
-    // Make sure to reset the state if your inner loop is processing
-    // the samples and the outer loop is handling the channels.
-    // Alternatively, you can process the samples with the channels
-    // interleaved by keeping the same state.
-    for (int channel = 0; channel < totalNumInputChannels; ++channel)
+    const bool reed = excitation->load() >= 0.5f;
+    const bool waveguide = method->load() >= 0.5f;
+    voice.selectGeometry (juce::roundToInt (segmentCount->load()), juce::roundToInt (geometrySeed->load()));
+    int cursor = 0;
+    const auto renderTo = [&] (int end)
     {
-        auto* channelData = buffer.getWritePointer (channel);
+        while (cursor < end)
+        {
+            const auto sample = voice.process (reed, waveguide);
+            for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+                buffer.setSample (ch, cursor, sample);
+            ++cursor;
+        }
+    };
 
-        // ..do something to the data...
+    for (const auto event : midiMessages)
+    {
+        if (event.numBytes != 3) continue;
+        renderTo (juce::jlimit (0, buffer.getNumSamples(), event.samplePosition));
+        const auto message = event.getMessage();
+        if (message.isNoteOn())
+            voice.noteOn (message.getNoteNumber(), message.getFloatVelocity());
+        else if (message.isNoteOff())
+            voice.noteOff (message.getNoteNumber());
+        else if (message.isAllNotesOff() || message.isAllSoundOff())
+            voice.reset();
     }
+    renderTo (buffer.getNumSamples());
+    midiMessages.clear();
 }
 
 //==============================================================================
@@ -172,15 +176,15 @@ juce::AudioProcessorEditor* LDSP_Horn2AudioProcessor::createEditor()
 //==============================================================================
 void LDSP_Horn2AudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    // You should use this method to store your parameters in the memory block.
-    // You could do that either as raw data, or use the XML or ValueTree classes
-    // as intermediaries to make it easy to save and load complex data.
+    if (auto xml = parameters.copyState().createXml())
+        copyXmlToBinary (*xml, destData);
 }
 
 void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
-    // You should use this method to restore your parameters from this memory block,
-    // whose contents will have been created by the getStateInformation() call.
+    if (auto xml = getXmlFromBinary (data, sizeInBytes))
+        if (xml->hasTagName (parameters.state.getType()))
+            parameters.replaceState (juce::ValueTree::fromXml (*xml));
 }
 
 //==============================================================================
