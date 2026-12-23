@@ -2,7 +2,7 @@
   <rect width="720" height="474" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <text x="700" y="34" text-anchor="end" font-size="14" fill="#A6B6B2">v0.4.0</text>
+  <text x="700" y="34" text-anchor="end" font-size="14" fill="#A6B6B2">v0.4.1</text>
   <g id="excitation" transform="translate(20 66)">
     <rect width="332" height="100" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="14" y="-10" width="98" height="20" fill="#171B1C"/>
@@ -26,7 +26,7 @@
     </g>
   </g>
   <g id="bore-profile">
-    <desc>Seed 0 geometry. Fit the full runtime profile to the field at a common scale. Hide labels that do not fit.</desc>
+    <desc>Three-segment example with seed 0. New instances start at 64 segments. Fit the full runtime profile to the field at a common scale. Hide labels that do not fit.</desc>
     <rect x="20" y="194" width="680" height="260" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="34" y="184" width="122" height="20" fill="#171B1C"/>
     <text x="95" y="200" font-size="16" text-anchor="middle" fill="#77BFEB">Bore profile</text>

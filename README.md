@@ -16,6 +16,10 @@ See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matla
 
 ## Features and major updates
 
+### 0.4.1
+
+- New instances start with 64 bore segments. Saved presets retain their segment count.
+
 ### 0.4.0
 
 - Added a monophonic MIDI instrument with independent Lip/Reed and Matrix/Waveguide switches. Both switches support host automation and preset recall.

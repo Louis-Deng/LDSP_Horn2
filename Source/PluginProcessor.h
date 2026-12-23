@@ -63,7 +63,7 @@ public:
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "boreMethod", 1 },
               "Bore method", juce::StringArray { "Matrix", "Waveguide" }, 1),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "segmentCount", 1 },
-              "Segments", HornVoice::minSegments, HornVoice::maxSegments, HornVoice::minSegments),
+              "Segments", HornVoice::minSegments, HornVoice::maxSegments, HornVoice::defaultSegments),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "geometrySeed", 1 },
               "Geometry seed", 0, HornVoice::maxSeed, 0) }
     };

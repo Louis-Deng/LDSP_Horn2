@@ -21,7 +21,7 @@ The Linux hosted Debug VST3 recording matched the editable layout. Both stereo m
 ## Bore profile
 
 - [x] Show the active Lip or Reed at the inlet. Repaint the schematic when the host or player changes excitation.
-- [x] Share the integer `segmentCount` parameter across Matrix and Waveguide. The slider and editable number span 3 to 128, with 3 selected initially.
+- [x] Share the integer `segmentCount` parameter across Matrix and Waveguide. The slider and editable number span 3 to 128, with 64 selected initially.
 - [x] Use `Bore::makeSegments` to draw the same section lengths and radii as the DSP. Mark internal boundaries even where adjacent radii match. At higher counts, hide crowded dimensions. The schematic shows physical geometry and the selected exciter, without estimating acoustic pressure or motion.
 - [x] Verified 3 and 128 sections via slider clicks, 16 and 128 via host automation, and two successive randomizations. Reset restored the original three-section drawing pixel for pixel. The 16-section drawing also matched after preset recall and editor recreation.
 - [x] Use **Randomize** to choose a new geometry seed at the current count. **Reset** restores seed 0 without changing the count, excitation or bore method. Presets store both the count and the seed.

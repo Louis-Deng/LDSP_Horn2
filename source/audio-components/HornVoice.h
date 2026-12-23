@@ -9,6 +9,7 @@ class HornVoice
 {
 public:
     static constexpr int minSegments = 3;
+    static constexpr int defaultSegments = 64;
     static constexpr int maxSegments = 128;
     static constexpr int maxSeed = 65535;
 
@@ -115,7 +116,7 @@ private:
 
     struct Geometry
     {
-        int count = minSegments, seed = 0;
+        int count = defaultSegments, seed = 0;
         bool operator== (const Geometry&) const = default;
     };
     Geometry requested, current, destination;
