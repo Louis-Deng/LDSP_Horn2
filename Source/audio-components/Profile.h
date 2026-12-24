@@ -1,15 +1,20 @@
 #pragma once
 #include "Bore.h"
+#include "../../source/audio-components/InstrumentPresets.h"
 
 struct Profile
 {
     int count = 64, seed = 0, lengths = 0, diameters = 0, mm = 180;
     float loss = 0;
+    int instrument = 0;
     bool operator== (const Profile&) const = default;
 
     // A zero override reproduces the corresponding 0.4.1 seed stream.
     std::vector<Bore::Segment> geometry() const
     {
+        // Keep the original lengths, even when outside the custom control range.
+        if (instrument != 0) return Instruments::geometry (instrument);
+
         auto v = Bore::makeSegments (count, seed);
         v.resize (static_cast<size_t> (count));
         if (count < 3)
@@ -68,9 +73,17 @@ struct Profile
         return locks;
     }
 
+    bool canRoll (int locks) const
+    {
+        // Custom seeds cannot reproduce arbitrary measured dimensions.
+        return effective (locks) != 127 && (instrument == 0 || !(locks & (sizes | widths | total)));
+    }
+
     Profile roll (int locks, unsigned random) const
     {
+        if (!canRoll (locks)) return *this;
         auto result = *this;
+        result.instrument = 0;
         locks = effective (locks);
         std::mt19937 rng (random);
         const auto unit = [&] { return double (rng()) / rng.max(); };

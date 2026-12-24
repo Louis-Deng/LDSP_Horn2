@@ -2,7 +2,7 @@
 
 #include "PluginProcessor.h"
 
-class LDSP_Horn2AudioProcessorEditor final : public juce::AudioProcessorEditor
+class LDSP_Horn2AudioProcessorEditor final : public juce::AudioProcessorEditor, private juce::AsyncUpdater
 {
 public:
     explicit LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioProcessor&);
@@ -25,6 +25,8 @@ private:
     {
         void paint (juce::Graphics&) override;
     };
+    juce::ComboBox instrument { "Instrument" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> instrumentAttachment;
     juce::Slider segmentCount;
     AttenuationDial attenuation;
     juce::Label lossLabel;
@@ -42,6 +44,7 @@ private:
     void showChecklist (bool);
     bool keyPressed (const juce::KeyPress&) override;
     void updateProfile();
+    void handleAsyncUpdate() override { updateProfile(); }
     void drawProfile (juce::Graphics&) const;
     std::unique_ptr<ModeSwitch> excitation, bore;
 

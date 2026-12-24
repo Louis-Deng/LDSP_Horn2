@@ -58,6 +58,14 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    static juce::StringArray instrumentNames()
+    {
+        juce::StringArray names;
+        for (int id = 0; id <= Instruments::count; ++id)
+            names.add (Instruments::name (id));
+        return names;
+    }
+
     juce::AudioProcessorValueTreeState parameters {
         *this, nullptr, "Horn2",
         { std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "excitation", 1 },
@@ -75,7 +83,9 @@ public:
               juce::NormalisableRange<float> (0, 48, 0.01f, 0.5f), 0.0f,
               juce::AudioParameterFloatAttributes().withLabel ("dB")),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "extendedCount", 1 }, "Extended segments", 0, 512, 0),
-          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "locks", 1 }, "Randomization locks", 0, 127, 0) }
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "locks", 1 }, "Randomization locks", 0, 127, 0),
+          std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "instrument", 1 },
+              "Bore preset", instrumentNames(), 0) }
     };
 
     Profile profile() const;
@@ -98,6 +108,7 @@ private:
     const std::atomic<float>* geometrySeed = parameters.getRawParameterValue ("geometrySeed");
     const std::atomic<float>* segmentCount = parameters.getRawParameterValue ("segmentCount");
     const std::atomic<float>* method = parameters.getRawParameterValue ("boreMethod");
+    const std::atomic<float>* instrument = parameters.getRawParameterValue ("instrument");
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LDSP_Horn2AudioProcessor)

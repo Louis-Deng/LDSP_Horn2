@@ -94,6 +94,10 @@ void LDSP_Horn2AudioProcessor::changeProgramName (int, const juce::String&)
 //==============================================================================
 Profile LDSP_Horn2AudioProcessor::profile() const
 {
+    const int id = int (instrument->load());
+    if (id != 0)
+        return { Instruments::segmentCount (id), 0, 0, 0, Instruments::lengthMm (id), attenuation->load(), id };
+
     const int overrideCount = int (extended->load());
     return { overrideCount ? overrideCount : int (segmentCount->load()), int (geometrySeed->load()),
              int (lengthSeed->load()), int (diameterSeed->load()), int (totalLength->load()), attenuation->load() };
@@ -120,8 +124,8 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
 {
     auto& rng = juce::Random::getSystemRandom();
     const int locks = Profile::effective (int (parameters.getRawParameterValue ("locks")->load()));
-    if (!resetGeometry && locks == 127) return false;
     const auto old = profile();
+    if (!resetGeometry && !old.canRoll (locks)) return false;
     auto next = Profile { old.count };
     if (!resetGeometry)
     {
@@ -139,14 +143,15 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
         }
     }
     editing = true;
-    if (resetGeometry) setValue ("geometrySeed", 0);
-    if (next.count != old.count) setCount (next.count);
+    if (resetGeometry || old.instrument != 0) setValue ("geometrySeed", 0);
+    if (next.count != old.count || old.instrument != 0) setCount (next.count);
     setValue ("lengthSeed", float (next.lengths));
     setValue ("diameterSeed", float (next.diameters));
     setValue ("totalLength", float (next.mm));
     if (resetGeometry || !(locks & Profile::damping)) setValue ("attenuationDb", next.loss);
     if (!resetGeometry && !(locks & Profile::method)) setValue ("boreMethod", float (rng.nextBool()));
     if (!resetGeometry && !(locks & Profile::exciter)) setValue ("excitation", float (rng.nextBool()));
+    setValue ("instrument", 0);
     editing = false;
     return true;
 }
@@ -284,7 +289,7 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
         {
             auto state = juce::ValueTree::fromXml (*xml);
             // Earlier presets have no overrides. Clear any previous roll.
-            for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks" })
+            for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks", "instrument" })
                 if (!state.getChildWithProperty ("id", id).isValid())
                     state.appendChild (juce::ValueTree ("PARAM", { { "id", id }, { "value", juce::String (id) == "totalLength" ? 180 : 0 } }), nullptr);
             parameters.replaceState (state);

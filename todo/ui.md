@@ -1,5 +1,8 @@
 # Horn2 editor
 
+The [instrument selector and hosted checks](plan.md#instrument-bore-research-log) cover preset selection, diagram refresh and Reset.
+
+
 [0.4.2 selective randomization](randomize.md).
 
 The editor uses a compact 720 × 474 layout with a title and version above two selector panels and a bore profile. Each selector panel contains a two-position toggle. Both choices remain visible and each toggle has exactly one selected side.

@@ -1,8 +1,11 @@
 # DSP plan
 
+The [preset bank and verification results](plan.md#instrument-bore-research-log) cover both engines and the lock rules for measured geometry.
+
+
 [0.4.2 selective randomization](randomize.md).
 
-See the [shared plan](plan.md) and [acoustic theory](../docs/physmod-imp/theory.md). Both methods use a shared randomized bore in the plugin. The regression tests retain the stepped pipe from Louis Deng’s hw6q1.m and hw6q2.m, based on Gary P. Scavone’s examples.
+See the [shared plan](plan.md) and [acoustic theory](../docs/physmod-imp/theory.md). Both methods use the same custom or preset bore in the plugin. The regression tests retain the stepped pipe from Louis Deng’s hw6q1.m and hw6q2.m, based on Gary P. Scavone’s examples.
 
 ## Status
 

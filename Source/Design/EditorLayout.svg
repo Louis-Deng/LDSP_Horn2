@@ -2,7 +2,13 @@
   <rect width="720" height="474" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <text x="700" y="34" text-anchor="end" font-size="14" fill="#A6B6B2">v0.4.2</text>
+  <g id="instrument-selector" transform="translate(390 11)">
+    <text x="-12" y="21" text-anchor="end" fill="#77BFEB" font-size="14">Instrument</text>
+    <rect width="216" height="32" rx="4" fill="#111718" stroke="#343E3F"/>
+    <text x="8" y="21" fill="#EAF0EE" font-size="14" font-weight="normal">Custom</text>
+    <path d="M195 14l6 5 6-5" stroke="#77BFEB" stroke-width="2" fill="none"/>
+  </g>
+  <text x="700" y="34" text-anchor="end" font-size="14" fill="#A6B6B2">v0.4.3</text>
   <g id="excitation" transform="translate(20 66)">
     <rect width="332" height="100" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="14" y="-10" width="98" height="20" fill="#171B1C"/>

@@ -199,6 +199,17 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     addAndMakeVisible (*excitation);
     addAndMakeVisible (*bore);
 
+    instrument.setTitle ("Instrument bore preset");
+    instrument.setColour (juce::ComboBox::backgroundColourId, recess);
+    instrument.setColour (juce::ComboBox::textColourId, primary);
+    instrument.setColour (juce::ComboBox::arrowColourId, blue);
+    instrument.setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff343e3f));
+    instrument.setColour (juce::ComboBox::focusedOutlineColourId, blue);
+    instrument.addItemList (LDSP_Horn2AudioProcessor::instrumentNames(), 1);
+    instrumentAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>
+        (p.parameters, "instrument", instrument);
+    addAndMakeVisible (instrument);
+
     segmentCount.setName ("Segments");
     segmentCount.setTitle ("Bore segments");
     segmentCount.setSliderStyle (juce::Slider::LinearHorizontal);
@@ -255,10 +266,12 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
             horn.setValue ("locks", float (mask ^ (1 << i)));
         };
     }
+    // Attachments can fire before the state tree updates its raw values.
+    // Refresh once after the complete parameter gesture.
     for (const auto* id : { "geometrySeed", "lengthSeed", "diameterSeed", "segmentCount",
-                            "extendedCount", "totalLength", "locks" })
+                            "extendedCount", "totalLength", "locks", "instrument" })
         listeners.push_back (std::make_unique<juce::ParameterAttachment> (*p.parameters.getParameter (id),
-                             [this] (float) { updateProfile(); }));
+                             [this] (float) { triggerAsyncUpdate(); }));
     updateProfile();
     addAndMakeVisible (randomize);
     resetShape.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff343e3f));
@@ -287,9 +300,11 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
     g.strokePath (wave, juce::PathStrokeType (2.5f, juce::PathStrokeType::curved));
     g.setColour (primary);
     g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawText ("TootYourOwnHorn", 65, 10, 400, 34, juce::Justification::centredLeft);
-    g.setColour (secondary);
+    g.drawText ("TootYourOwnHorn", 65, 10, 220, 34, juce::Justification::centredLeft);
+    g.setColour (blue);
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
+    g.drawText ("Instrument", 290, 11, 88, 32, juce::Justification::centredRight);
+    g.setColour (secondary);
     g.drawText ("v" JucePlugin_VersionString, getWidth() - 130, 10, 110, 34, juce::Justification::centredRight);
 }
 
@@ -298,6 +313,7 @@ void LDSP_Horn2AudioProcessorEditor::resized()
     auto area = getLocalBounds().reduced (20).withTrimmedTop (34).withHeight (112);
     excitation->setBounds (area.removeFromLeft ((area.getWidth() - 16) / 2));
     bore->setBounds (area.withTrimmedLeft (16));
+    instrument.setBounds (390, 11, 216, 32);
     segmentCount.setBounds (134, 400, 212, 42);
     attenuation.setBounds (351, 390, 62, 62);
     lossLabel.setBounds (413, 420, 82, 21);
@@ -354,11 +370,13 @@ bool LDSP_Horn2AudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 void LDSP_Horn2AudioProcessorEditor::updateProfile()
 {
     const auto state = horn.profile();
+    rejected = false;
+    segmentCount.setEnabled (state.instrument == 0);
     segmentCount.setValue (state.count, juce::dontSendNotification);
     segments = state.geometry();
     const int locks = int (horn.parameters.getRawParameterValue ("locks")->load());
     const int mask = Profile::effective (locks);
-    randomize.setEnabled (mask != 127);
+    randomize.setEnabled (state.canRoll (locks));
     const char* names[] { "Segment count", "Segment lengths", "Bore diameters", "Attenuation",
                           "Total length", "Bore method", "Excitation" };
     for (size_t i = 0; i < checks.size(); ++i)
@@ -493,5 +511,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     g.setColour (secondary);
     const auto note = dense ? juce::String (static_cast<int> (segments.size())) + " sections"
                             : juce::String ("Length and diameter in mm");
-    g.drawText (rejected ? juce::String ("Roll rejected. Previous settings retained.") : juce::String (length * 1000, 0) + " mm   |   " + note, 132, 358, 528, 20, juce::Justification::centredRight);
+    auto status = mm (length) + " mm   |   " + note;
+    if (rejected)
+        status = "Roll rejected. Previous settings retained.";
+    else if (!segmentCount.isEnabled() && !randomize.isEnabled())
+        status = mm (length) + " mm   |   Unlock segment lengths, total length and diameters to roll";
+    g.drawText (status, 132, 358, 528, 20, juce::Justification::centredRight);
 }

@@ -8,6 +8,8 @@ See [SETUP.md](SETUP.md) for installation, platform builds, and editor configura
 
 Play a MIDI note and choose **Lip** or **Reed**. Switch between **Matrix** and **Waveguide** to compare two calculations of the same pipe. With the same geometry they should sound nearly identical.
 
+Choose **Instrument** to load one of nine [published bore approximations](todo/plan.md#instrument-bore-research-log). Switch back to **Custom** to edit the segment count. Presets change geometry only. Reset and successful rolls return to Custom.
+
 Set **Segments** from 1 to 512. Click the die to roll a new sound. Open the checklist beside it to keep checked settings fixed. Locking lengths also preserves count and total length. Locking diameters preserves count. **Reset** keeps the count, selectors and locks while restoring the seed-zero profile, 180 mm and 0 dB added loss.
 
 **Attenuation** controls the total one-way loss from 0 to 48 dB. The default and minimum are 0 dB, which preserves the existing outlet reflection. Double-click to restore 0 dB. Each section receives the same share. The diagram shows the requested geometry, which can have more sections than the delay line resolves. See [selective randomization](todo/randomize.md).
@@ -16,9 +18,13 @@ The monophonic prototype monitors inlet pressure. MIDI drives periodic valve mot
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
-Hosted tests use the [four-configuration recording sequence](todo/plan.md#hosted-capture).
+Hosted tests use the [four Custom configurations and nine one-second preset slots](todo/plan.md#hosted-capture).
 
 ## Features and major updates
+
+### 0.4.3
+
+- Added nine instrument bore presets with a shared editor and host selector. See the [research log](todo/plan.md#instrument-bore-research-log) for dimensions and calculated impedances.
 
 ### 0.4.2
 
