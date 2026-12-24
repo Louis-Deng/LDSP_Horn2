@@ -55,6 +55,18 @@ else()
     endif()
 endif()
 
+option(LDSP_HORN2_USE_CCACHE "Use ccache when available with Ninja or Make" ON)
+if(LDSP_HORN2_USE_CCACHE AND CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
+    find_program(LDSP_HORN2_CCACHE ccache)
+    if(LDSP_HORN2_CCACHE)
+        foreach(lang C CXX OBJC OBJCXX)
+            if(NOT DEFINED CMAKE_${lang}_COMPILER_LAUNCHER)
+                set(CMAKE_${lang}_COMPILER_LAUNCHER "${LDSP_HORN2_CCACHE}")
+            endif()
+        endforeach()
+    endif()
+endif()
+
 juce_add_plugin(LDSP_Horn2
     VERSION ${PROJECT_VERSION}
     COMPANY_NAME "LDSP"
@@ -96,8 +108,27 @@ target_compile_definitions(LDSP_Horn2
         JUCE_VST3_CAN_REPLACE_VST2=0
         JUCE_WEB_BROWSER=0)
 
-target_link_libraries(LDSP_Horn2
+# JUCE modules supply their implementation files as INTERFACE_SOURCES.
+# Move the implicit client dependency too, otherwise juce_add_plugin pulls
+# the processor modules back into the versioned shared-code target.
+get_target_property(horn_links LDSP_Horn2 LINK_LIBRARIES)
+list(REMOVE_ITEM horn_links juce::juce_audio_plugin_client)
+set_property(TARGET LDSP_Horn2 PROPERTY LINK_LIBRARIES "${horn_links}")
+
+add_library(Horn2Juce STATIC)
+set_target_properties(Horn2Juce PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON)
+
+# Keep format switches, module configuration and plugin identity consistent.
+# The versioned ARA factory ID and version macros belong to Horn2 and wrappers.
+get_target_property(horn_defs LDSP_Horn2 COMPILE_DEFINITIONS)
+list(FILTER horn_defs EXCLUDE REGEX "^JucePlugin_(Version|ARAFactoryID)")
+target_compile_definitions(Horn2Juce PRIVATE ${horn_defs})
+target_link_libraries(Horn2Juce
     PRIVATE
+        juce::juce_audio_plugin_client
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_opengl
@@ -105,6 +136,12 @@ target_link_libraries(LDSP_Horn2
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Forward module headers and availability macros without forwarding sources.
+target_include_directories(LDSP_Horn2 PRIVATE "$<TARGET_PROPERTY:Horn2Juce,INCLUDE_DIRECTORIES>")
+target_compile_definitions(LDSP_Horn2 PRIVATE
+    "$<FILTER:$<TARGET_PROPERTY:Horn2Juce,COMPILE_DEFINITIONS>,EXCLUDE,^(JucePlugin_|JUCE_SHARED_CODE)>")
+target_link_libraries(LDSP_Horn2 PUBLIC Horn2Juce)
 
 include(CTest)
 if(BUILD_TESTING AND TARGET LDSP_Horn2_VST3)

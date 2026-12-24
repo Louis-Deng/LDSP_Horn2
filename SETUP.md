@@ -15,6 +15,12 @@ A fresh configure without a preset also selects VST3. For single-config generato
 
 Use `standalone-debug` to run the standalone app and `au-debug` to build the Audio Unit on macOS. Each has a matching Release preset. To build multiple formats together, pass a semicolon-separated list such as `'-DLDSP_HORN2_FORMATS=VST3;Standalone'`.
 
+## Incremental builds
+
+Reuse the same build directory and configuration after editing `ProjectVersion.cmake`. The first build compiles the framework into the `Horn2Juce` static library. Version-only edits rebuild the plugin code and format wrappers and refresh the bundle metadata. Changes to JUCE, the compiler, selected formats or shared compile settings can still rebuild the library.
+
+Ninja and Makefile builds automatically use [ccache](https://ccache.dev/) when it is on PATH at configure time. Install it with `sudo apt install ccache` on Debian or `brew install ccache` on macOS. Run `ccache -s` to inspect cache hits. Configure with `-DLDSP_HORN2_USE_CCACHE=OFF` to disable automatic selection. Explicit CMake compiler launchers take precedence. The library also works without ccache.
+
 ## JUCE dependency
 
 CMake checks these sources in order.
