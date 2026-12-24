@@ -1,13 +1,17 @@
+#include "../Source/audio-components/HornVoice.h"
 #include "../Source/audio-components/Profile.h"
 #include <cassert>
 #include <iostream>
 
 int main()
 {
-    constexpr double totals[] { 0, 502.4, 580, 645, 509, 396, 487, 600, 2677.5, 2001.5 };
+    constexpr double totals[] { 0, 519.4, 597, 662, 509, 396, 506, 600, 2677.5, 2001.5 };
     static_assert (std::size (totals) == Instruments::count + 1);
     for (int id = 1; id <= Instruments::count; ++id)
     {
+        using Instruments::Source;
+        const auto source = Instruments::bank[id].source;
+        assert (source == (id <= 3 ? Source::jet : id <= 6 ? Source::reed : Source::lip));
         Profile p;
         p.instrument = id;
         p.count = Instruments::segmentCount (id);
@@ -15,10 +19,22 @@ int main()
         assert (p.roll (Profile::widths, 1) == p);
         assert (p.roll (Profile::number, 1).count == p.count);
         assert (p.roll (0, 1).instrument == 0);
-        const auto sections = p.geometry();
-        assert (int (sections.size()) == p.count);
+        const auto& preset = Instruments::bank[id];
+        p.setOffsets (preset.inputMm, preset.outputMm);
+        constexpr double active[] { 0, 502.4, 580, 645, 454.7, 396, 487, 600, 2677.5, 2001.5 };
+        const auto sections = p.activeGeometry();
+        double span = 0;
+        for (auto s : sections) span += s.length * 1000;
+        assert (std::abs (span - active[id]) < 1e-8);
+        auto extreme = p;
+        extreme.setOffsets (3000, 3000);
+        double minimum = 0;
+        for (auto s : extreme.activeGeometry()) minimum += s.length * 1000;
+        assert (std::abs (minimum - 1) < 1e-8);
+        const auto full = p.geometry();
+        assert (int (full.size()) == p.count);
         double mm = 0;
-        for (auto s : sections)
+        for (auto s : full)
         {
             assert (s.length > 0 && s.radius > 0);
             mm += s.length * 1000;
@@ -26,6 +42,24 @@ int main()
         assert (std::abs (mm - totals[id]) < 1e-8);
         for (double rate : { 44100., 48000., 96000. })
         {
+            for (bool useWaveguide : { false, true })
+            {
+                Bore bore;
+                bore.prepare (rate, sections);
+                HornVoice voice;
+                voice.prepare (rate);
+                const bool installed = voice.install (bore);
+                assert (installed);
+                voice.noteOn (60, 0.8f);
+                double peak = 0;
+                for (int i = 0; i < rate; ++i)
+                {
+                    const double sample = voice.process (source == Source::reed, useWaveguide, source == Source::jet);
+                    assert (std::isfinite (sample));
+                    if (i > rate / 2) peak = std::max (peak, std::abs (sample));
+                }
+                assert (peak > 1e-5);
+            }
             Bore matrix, waveguide;
             matrix.prepare (rate, sections);
             waveguide.prepare (rate, sections);

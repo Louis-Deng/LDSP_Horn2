@@ -7,6 +7,51 @@ struct Profile
     int count = 64, seed = 0, lengths = 0, diameters = 0, mm = 180;
     float loss = 0;
     int instrument = 0;
+    double inputMm = 0, outputMm = 0;
+
+    unsigned revision = 0;
+    double editedMm = 0;
+    int midi = -1, fingering = 0;
+
+    double totalMm() const
+    {
+        return revision ? editedMm : (instrument ? Instruments::totalMm (instrument) : mm);
+    }
+
+    void setOffsets (double input, double output)
+    {
+        const double limit = std::max (0.0, totalMm() - 1.0);
+        inputMm = std::clamp (input, 0.0, limit);
+        outputMm = std::clamp (output, 0.0, limit - inputMm);
+    }
+
+    // Approximate the two ports as the boundaries of the resonating air column.
+    std::vector<Bore::Segment> activeGeometry() const
+    {
+        return trim (geometry());
+    }
+
+    std::vector<Bore::Segment> trim (std::vector<Bore::Segment> sections) const
+    {
+        if (inputMm <= 0 && outputMm <= 0) return sections;
+        double skip = inputMm * 0.001;
+        for (auto& section : sections)
+        {
+            const double removed = std::min (skip, section.length);
+            section.length -= removed;
+            skip -= removed;
+        }
+        skip = outputMm * 0.001;
+        for (auto it = sections.rbegin(); it != sections.rend(); ++it)
+        {
+            const double removed = std::min (skip, it->length);
+            it->length -= removed;
+            skip -= removed;
+        }
+        std::erase_if (sections, [] (auto segment) { return segment.length < 1e-12; });
+        return sections;
+    }
+
     bool operator== (const Profile&) const = default;
 
     // A zero override reproduces the corresponding 0.4.1 seed stream.
@@ -76,7 +121,7 @@ struct Profile
     bool canRoll (int locks) const
     {
         // Custom seeds cannot reproduce arbitrary measured dimensions.
-        return effective (locks) != 127 && (instrument == 0 || !(locks & (sizes | widths | total)));
+        return effective (locks) != 127 && ((instrument == 0 && !revision) || !(locks & (sizes | widths | total)));
     }
 
     Profile roll (int locks, unsigned random) const
@@ -84,6 +129,8 @@ struct Profile
         if (!canRoll (locks)) return *this;
         auto result = *this;
         result.instrument = 0;
+        result.revision = 0;
+        result.editedMm = 0;
         locks = effective (locks);
         std::mt19937 rng (random);
         const auto unit = [&] { return double (rng()) / rng.max(); };
@@ -97,6 +144,7 @@ struct Profile
         if (!(locks & widths)) result.diameters = d;
         if (!(locks & damping)) result.loss = db;
         if (!(locks & total)) result.mm = length;
+        result.setOffsets (inputMm, outputMm);
         return result;
     }
 };

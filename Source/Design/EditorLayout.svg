@@ -8,41 +8,41 @@
     <text x="8" y="21" fill="#EAF0EE" font-size="14" font-weight="normal">Custom</text>
     <path d="M195 14l6 5 6-5" stroke="#77BFEB" stroke-width="2" fill="none"/>
   </g>
-  <text x="700" y="34" text-anchor="end" font-size="14" fill="#A6B6B2">v0.4.3</text>
+  <text x="700" y="34" text-anchor="end" font-size="14" fill="#A6B6B2">v0.4.4</text>
   <g id="excitation" transform="translate(20 66)">
     <rect width="332" height="100" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="14" y="-10" width="98" height="20" fill="#171B1C"/>
     <text x="63" y="6" text-anchor="middle" fill="#63D4BC" font-size="16">Excitation</text>
     <rect x="16" y="26" width="300" height="56" rx="7" fill="#111718"/>
-    <rect x="20" y="30" width="146" height="48" rx="5" fill="#63D4BC"/>
+    <rect x="20" y="30" width="97" height="48" rx="5" fill="#63D4BC"/>
     <g text-anchor="middle" font-size="17">
-      <text x="93" y="60" fill="#111718">Lip</text>
-      <text x="239" y="60" fill="#A6B6B2">Reed</text>
+      <text x="68" y="60" fill="#111718">Lip</text>
+      <text x="166" y="60" fill="#A6B6B2">Reed</text>
+      <text x="263" y="60" fill="#A6B6B2">Air Jet</text>
     </g>
   </g>
-  <g id="bore" transform="translate(368 66)">
-    <rect width="332" height="100" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
-    <rect x="14" y="-10" width="128" height="20" fill="#171B1C"/>
-    <text x="78" y="6" text-anchor="middle" fill="#77BFEB" font-size="16">Bore method</text>
-    <rect x="16" y="26" width="300" height="56" rx="7" fill="#111718"/>
-    <rect x="166" y="30" width="146" height="48" rx="5" fill="#77BFEB"/>
-    <g text-anchor="middle" font-size="17">
-      <text x="93" y="60" fill="#A6B6B2">Matrix</text>
-      <text x="239" y="60" fill="#111718">Waveguide</text>
-    </g>
+  <g id="fingering" transform="translate(368 66)">
+    <text y="23" font-size="16" fill="#77BFEB">Fingering</text>
+    <rect x="94" width="238" height="36" rx="4" fill="#111718" stroke="#343E3F"/>
+    <text x="102" y="24" fill="#EAF0EE" font-size="15">Unrestricted</text>
+    <path d="M310 16l6 5 6-5" stroke="#77BFEB" stroke-width="2" fill="none"/>
+  </g>
+  <g id="tools" transform="translate(368 118)" text-anchor="middle" font-size="16">
+    <rect width="160" height="48" rx="7" fill="#343E3F"/>
+    <text x="80" y="30" fill="#EAF0EE">Advanced</text>
+    <rect x="172" width="160" height="48" rx="7" fill="#77BFEB"/>
+    <text x="252" y="30" fill="#111718">Segment details</text>
   </g>
   <g id="bore-profile">
-    <desc>Three-segment example with seed 0. New instances start at 64 segments. Fit the full runtime profile to the field at a common scale. Hide labels that do not fit.</desc>
+    <desc>Input is measured from the left and output from the right. Drag the top and bottom markers to change the active span.</desc>
     <rect x="20" y="194" width="680" height="260" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="34" y="184" width="122" height="20" fill="#171B1C"/>
     <text x="95" y="200" font-size="16" text-anchor="middle" fill="#77BFEB">Bore profile</text>
     <rect x="36" y="216" width="648" height="168" rx="7" fill="#111718"/>
-    <path d="M110 242H650 M110 236v12 M276.55 236v12 M450.87 236v12 M650 236v12" stroke="#495F68"/>
-    <g font-size="13" fill="#EAF0EE" text-anchor="middle">
-      <rect x="158.27" y="232" width="70" height="20" fill="#111718"/>
-      <rect x="328.71" y="232" width="70" height="20" fill="#111718"/>
-      <rect x="515.44" y="232" width="70" height="20" fill="#111718"/>
-      <text x="193.27" y="247">55.5 mm</text><text x="363.71" y="247">58.1 mm</text><text x="550.44" y="247">66.4 mm</text>
+    <g font-size="15">
+      <text x="52" y="237" fill="#63D4BC">Input 18 mm</text>
+      <text x="360" y="237" text-anchor="middle" fill="#EAF0EE">Total 180 mm</text>
+      <text x="668" y="237" text-anchor="end" fill="#77BFEB">Output 9 mm</text>
     </g>
     <defs>
       <linearGradient id="pipeFill" x1="0" y1="0" x2="0" y2="1">
@@ -52,25 +52,30 @@
       </linearGradient>
     </defs>
     <g fill="url(#pipeFill)">
-      <rect x="110" y="264.82" width="166.55" height="82.36"/>
-      <rect x="276.55" y="265.10" width="174.32" height="81.80"/>
-      <rect x="450.87" y="266.71" width="199.13" height="78.58"/>
+      <rect x="60" y="269" width="185" height="82"/>
+      <rect x="245" y="270" width="194" height="80"/>
+      <rect x="439" y="271" width="221" height="78"/>
     </g>
-    <path stroke="#77BFEB" stroke-width="3" fill="none" d="M110 264.82H276.55V265.10H450.87V266.71H650 M110 347.18H276.55V346.90H450.87V345.29H650"/>
-    <path stroke="#77BFEB" stroke-opacity=".45" d="M276.55 265.10v81.80 M450.87 266.71v78.58"/>
-    <g id="lip" fill="#63D4BC">
-      <path d="M110 264.82Q76 271.41 73 296.12Q81 309.71 110 291.18Z"/>
-      <path d="M110 347.18Q76 340.59 73 315.88Q81 302.29 110 320.82Z"/>
-      <text x="84" y="373" text-anchor="middle" font-size="13">Lip</text>
+    <path stroke="#77BFEB" stroke-width="2" fill="none" d="M60 269H245V270H439V271H660 M60 351H245V350H439V349H660"/>
+    <path stroke="#77BFEB" stroke-opacity=".45" d="M245 270v80 M439 271v78"/>
+    <path stroke="#343E3F" d="M60 254H660 M60 365H660"/>
+    <g id="input-marker" fill="#63D4BC">
+      <path d="M111 247H129V255L120 263L111 255Z"/>
+      <path d="M60 254H120V310" stroke="#63D4BC" fill="none"/>
     </g>
-    <g id="reed" display="none" fill="#63D4BC">
-      <path d="M110 264.82L58 295.29L110 289.53Z M110 347.18L60 315.06L110 304.35Z"/>
-      <text x="84" y="373" text-anchor="middle" font-size="13">Reed</text>
+    <g id="output-marker" fill="#77BFEB">
+      <path d="M621 372H639V364L630 356L621 364Z"/>
+      <path d="M660 365H630V310" stroke="#77BFEB" fill="none"/>
     </g>
-    <g fill="#77BFEB" font-size="13" text-anchor="middle">
-      <text x="193.27" y="311">Ø 27.5</text><text x="363.71" y="311">Ø 27.3</text><text x="550.44" y="311">Ø 26.2</text>
+  </g>
+  <g id="woodwind-fingering" display="none">
+    <rect x="290" y="184" width="390" height="20" fill="#171B1C"/>
+    <text x="672" y="199" text-anchor="end" fill="#A6B6B2">MIDI 69   ·   Partial 1   ·   Open ○   Closed ●</text>
+    <g stroke="#63D4BC" stroke-width="2" fill="#111718">
+      <circle cx="376" cy="310" r="5"/><circle cx="405" cy="310" r="5"/>
+      <circle cx="427" cy="310" r="5"/><circle cx="470" cy="310" r="5"/>
+      <circle cx="521" cy="310" r="5"/><circle cx="585" cy="310" r="5" fill="#63D4BC"/>
     </g>
-    <text x="660" y="373" text-anchor="end" fill="#A6B6B2" font-size="13">Length and diameter in mm</text>
   </g>
   <g id="segment-count">
     <text x="40" y="426" fill="#EAF0EE" font-size="15">Segments</text>
@@ -120,5 +125,28 @@
     <g transform="translate(372 318)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><path d="M3 -4l4 4 6-8" fill="none" stroke="#63D4BC" stroke-width="2.5"/><text x="28">Total length</text></g>
     <g transform="translate(372 348)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><text x="28">Bore method</text></g>
     <g transform="translate(372 378)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><path d="M3 -4l4 4 6-8" fill="none" stroke="#63D4BC" stroke-width="2.5"/><text x="28">Excitation</text></g>
+  </g>
+  <g id="segment-window" display="none" transform="translate(50 12)" font-size="15">
+    <desc>Each row has editable sliders with numeric text boxes. Scroll to access further rows.</desc>
+    <rect width="620" height="450" rx="7" fill="#171B1C"/>
+    <text x="310" y="20" text-anchor="middle" fill="#EAF0EE">Bore segments</text>
+    <rect y="28" width="620" height="36" fill="#222829"/>
+    <g fill="#77BFEB" text-anchor="middle">
+      <text x="44" y="52">Segment</text>
+      <text x="210" y="52">Length (mm)</text>
+      <text x="466" y="52">Diameter (mm)</text>
+    </g>
+    <rect y="64" width="620" height="386" fill="#111718"/>
+    <g fill="#EAF0EE" text-anchor="middle">
+      <text x="44" y="90">1</text>
+      <path d="M100 85H242 M356 85H498" stroke="#343E3F" stroke-width="5"/>
+      <path d="M100 85H206 M356 85H422" stroke="#77BFEB" stroke-width="5"/>
+      <circle cx="206" cy="85" r="7" fill="#77BFEB"/>
+      <circle cx="422" cy="85" r="7" fill="#77BFEB"/>
+      <rect x="246" y="71" width="86" height="28" rx="3" fill="#222829" stroke="#343E3F"/>
+      <rect x="502" y="71" width="86" height="28" rx="3" fill="#222829" stroke="#343E3F"/>
+      <text x="289" y="90">519.400</text>
+      <text x="545" y="90">16.000</text>
+    </g>
   </g>
 </svg>

@@ -64,3 +64,7 @@ For the planned mechanical excitation and radiated output, use the following per
 - Use the [matched comparison procedure](../docs/physmod-imp/theory.md#comparing-the-results) and check complex spectra, first arrivals and resonance peaks.
 - For future methods with distinct responses, prepare a replacement engine off the audio thread when geometry or method changes. Keep the current model active until its replacement is ready. Crossfade the outputs of independent closed loops for either selector change, coalesce rapid requests and retire old state off the audio thread. Never mix feedback histories between models.
 - Test Matrix × Lip, Matrix × Reed, Waveguide × Lip and Waveguide × Reed. Exercise sustained notes, release, rapid switching, preset recall, different host block sizes and sample rates. Check for finite output, stable passive decay, clicks, unexpected timing shifts, callback allocations, locks and CPU overruns during transitions.
+
+### Playing techniques
+
+The [register maps](../source/audio-components/Technique.h) control fingering, slide length, air and tension. The [vent model](../source/audio-components/ToneHoles.h) prepares each bore away from the audio callback. See the [playing research](plan.md#7-segment-editing-and-playable-notes) for assumptions. Run TechniqueTest and HoleTest with C++20 and assertions enabled to check the maps and all 482 playable pitch/solver combinations.

@@ -39,7 +39,8 @@ public:
         fadeRemaining = 0;
         profiles[slot].reset();
         active = -1;
-        phase = increment = breath = target = dc = blend = 0.0;
+        focus = focusTarget = 0;
+        phase = increment = breath = target = dc = jetBlend = blend = 0.0;
     }
 
     void selectGeometry (int count, int seed) noexcept
@@ -58,12 +59,15 @@ public:
         return true;
     }
 
-    void noteOn (int note, float velocity) noexcept
+    void noteOn (int note, float velocity, float tension = 0, int harmonic = 1) noexcept
     {
         if (sampleRate <= 0.0) return;
         active = note;
         increment = 2.0 * std::numbers::pi * 440.0 * std::exp2 ((note - 69) / 12.0) / sampleRate;
         target = velocity;
+        // MIDI already specifies sounding pitch. Higher partials change the
+        // drive spectrum and aperture, without multiplying that pitch again.
+        focusTarget = 0.7 * tension + 0.04 * (harmonic - 1);
     }
 
     void noteOff (int note) noexcept
@@ -75,7 +79,7 @@ public:
         }
     }
 
-    float process (bool reed, bool waveguide) noexcept
+    float process (bool reed, bool waveguide, bool jet = false) noexcept
     {
         if (sampleRate <= 0.0) return 0.0f;
         // Finish a transition before following a newer automation request.
@@ -91,10 +95,12 @@ public:
 
         breath += smoothing * (target - breath);
         blend += smoothing * (double (reed) - blend);
+        jetBlend += smoothing * (double (jet) - jetBlend);
         phase += increment;
         if (phase >= 2.0 * std::numbers::pi) phase -= 2.0 * std::numbers::pi;
 
-        const double motion = std::sin (phase);
+        focus += smoothing * (focusTarget - focus);
+        const double motion = std::sin (phase) * (1.0 + 0.35 * focus * std::cos (phase));
         double inlet = render (profiles[slot], waveguide, motion);
         if (fadeRemaining > 0)
         {
@@ -119,14 +125,22 @@ private:
         const double returning = bore.feedback (waveguide);
         const double pressure = breath - returning;
         // Opposite valve directions. Clamp travel and smoothly change modes.
-        const double lipGap = std::clamp (0.24 + 0.32 * motion + 0.16 * pressure, 0.0, 1.0);
-        const double reedGap = std::clamp (0.52 + 0.48 * motion - 0.12 * pressure, 0.0, 1.0);
+        const double lipGap = std::clamp (0.24 - 0.07 * focus + 0.32 * motion + 0.16 * pressure, 0.0, 1.0);
+        const double reedGap = std::clamp (0.52 - 0.11 * focus + 0.48 * motion - 0.12 * pressure, 0.0, 1.0);
         const double gap = 0.35 * (lipGap + blend * (reedGap - lipGap));
         // Solve |flow| = gap * sqrt(|pressure| - |flow|) including the
         // instantaneous inlet impedance. Rationalized root avoids cancellation.
         const double magnitude = std::abs (pressure);
         const double flow = gap > 0.0 ? 2.0 * gap * magnitude / (std::sqrt (gap*gap + 4.0*magnitude) + gap) : 0.0;
-        return bore.process (static_cast<float> (std::copysign (flow, pressure)), waveguide);
+        double drive = std::copysign (flow, pressure);
+        if (jetBlend > 1.0e-8)
+        {
+            // MIDI deflects a jet across the edge. A saturating split sends
+            // signed flow into the bore, with weak acoustic feedback.
+            const double jetFlow = 0.12 * breath * std::tanh ((1.4 + focus) * motion - 0.5 * returning);
+            drive = std::lerp (drive, jetFlow, jetBlend);
+        }
+        return bore.process (static_cast<float> (drive), waveguide);
     }
 
     struct Geometry
@@ -140,5 +154,6 @@ private:
     int fadeSamples = 1, fadeRemaining = 0;
     int active = -1;
     double sampleRate {}, smoothing {}, dcPole {};
-    double phase {}, increment {}, breath {}, target {}, dc {}, blend {};
+    double focus {}, focusTarget {};
+    double phase {}, increment {}, breath {}, target {}, dc {}, blend {}, jetBlend {};
 };

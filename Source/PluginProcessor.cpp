@@ -8,6 +8,7 @@
 
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "../source/audio-components/ToneHoles.h"
 
 //==============================================================================
 LDSP_Horn2AudioProcessor::LDSP_Horn2AudioProcessor()
@@ -22,11 +23,18 @@ LDSP_Horn2AudioProcessor::LDSP_Horn2AudioProcessor()
                        )
 #endif
 {
+    for (auto* param : getParameters())
+        if (auto* identified = dynamic_cast<juce::AudioProcessorParameterWithID*> (param))
+            parameters.addParameterListener (identified->paramID, this);
 }
 
 LDSP_Horn2AudioProcessor::~LDSP_Horn2AudioProcessor()
 {
+    cancelPendingUpdate();
     builder = {};
+    for (auto* param : getParameters())
+        if (auto* identified = dynamic_cast<juce::AudioProcessorParameterWithID*> (param))
+            parameters.removeParameterListener (identified->paramID, this);
 }
 
 //==============================================================================
@@ -92,15 +100,140 @@ void LDSP_Horn2AudioProcessor::changeProgramName (int, const juce::String&)
 }
 
 //==============================================================================
+void LDSP_Horn2AudioProcessor::applyInstrument (int id)
+{
+    revision = 0;
+    geometryBase = id;
+    setValue ("fingering", float (id));
+    if (!id) return;
+    const auto& preset = Instruments::bank[id];
+    setValue ("excitation", preset.source == Instruments::Source::jet ? 2.0f
+                            : preset.source == Instruments::Source::reed ? 1.0f : 0.0f);
+    setValue ("inputMm", float (preset.inputMm));
+    setValue ("outputMm", float (preset.outputMm));
+    setValue ("attenuationDb", 0);
+    setValue ("boreMethod", 1);
+}
+
+void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
+{
+    // VST3 suppresses nested value notifications during incoming automation.
+    // Republish the current dependent values after that callback returns.
+    if (loading.exchange (true)) return;
+    for (auto* id : { "fingering", "excitation", "inputMm", "outputMm", "attenuationDb", "boreMethod" })
+    {
+        auto* parameter = parameters.getParameter (id);
+        parameter->beginChangeGesture();
+        parameter->sendValueChangedMessageToListeners (parameter->getValue());
+        parameter->endChangeGesture();
+    }
+    loading = false;
+}
+
+void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float value)
+{
+    if (loading || editing) return;
+    if (key == "instrument")
+    {
+        loading = true;
+        applyInstrument (int (value));
+        loading = false;
+        triggerAsyncUpdate();
+        return;
+    }
+    // Detach the menu selection but retain the measured cylinders until a
+    // generator control explicitly replaces them.
+    if (key == "segmentCount" || key == "extendedCount" || key == "totalLength"
+        || key == "geometrySeed" || key == "lengthSeed" || key == "diameterSeed")
+    {
+        geometryBase = 0;
+        revision = 0;
+    }
+    if (displayInstrument())
+    {
+        loading = true;
+        setValue ("instrument", 0);
+        loading = false;
+    }
+}
+
 Profile LDSP_Horn2AudioProcessor::profile() const
 {
-    const int id = int (instrument->load());
-    if (id != 0)
-        return { Instruments::segmentCount (id), 0, 0, 0, Instruments::lengthMm (id), attenuation->load(), id };
-
+    const int id = geometryBase.load();
     const int overrideCount = int (extended->load());
-    return { overrideCount ? overrideCount : int (segmentCount->load()), int (geometrySeed->load()),
-             int (lengthSeed->load()), int (diameterSeed->load()), int (totalLength->load()), attenuation->load() };
+    Profile result { overrideCount ? overrideCount : int (segmentCount->load()), int (geometrySeed->load()),
+                     int (lengthSeed->load()), int (diameterSeed->load()), int (totalLength->load()), attenuation->load() };
+    if (id != 0)
+        result = { Instruments::segmentCount (id), 0, 0, 0, Instruments::lengthMm (id), attenuation->load(), id };
+    result.revision = revision.load();
+    if (result.revision)
+    {
+        result.editedMm = editedLength.load();
+        result.count = editedCount.load();
+    }
+    result.fingering = fingeringIndex();
+    result.midi = result.fingering ? held.load() : -1;
+    result.setOffsets (input->load(), output->load());
+    return result;
+}
+
+// Vector copies and allocation stay on the UI, state and builder threads.
+std::vector<Bore::Segment> LDSP_Horn2AudioProcessor::fullGeometry (const Profile& state) const
+{
+    if (!state.revision) return state.geometry();
+    std::lock_guard lock (segmentLock);
+    return edited;
+}
+
+std::vector<Bore::Segment> LDSP_Horn2AudioProcessor::playingGeometry (const Profile& state) const
+{
+    auto sections = state.trim (fullGeometry (state));
+    if (!state.fingering || state.midi < 0 || sections.empty()) return sections;
+    const auto note = Technique::lookup (state.fingering, state.midi);
+    if (note.playable)
+    {
+        ToneHoles::apply (sections, state.fingering, note.openMask, note.halfMask);
+        for (auto& part : sections) part.length *= note.lengthRatio;
+    }
+    return sections;
+}
+
+double LDSP_Horn2AudioProcessor::editSegment (int index, bool diameter, double mm)
+{
+    auto state = profile();
+    auto sections = fullGeometry (state);
+    if (index < 0 || size_t (index) >= sections.size() || !std::isfinite (mm)) return mm;
+    auto& section = sections[size_t (index)];
+    mm = std::clamp (mm, 0.001, diameter ? 200.0 : 3000.0);
+    if (diameter) section.radius = mm / 2000;
+    else
+    {
+        double other = 0;
+        for (const auto& part : sections)
+            if (&part != &section) other += part.length * 1000;
+        const double lower = std::max (0.001, std::ceil ((1 - other) * 1000 - 1e-7) / 1000);
+        const double upper = std::max (lower, std::floor ((3000 - other) * 1000 + 1e-7) / 1000);
+        mm = std::clamp (mm, lower, upper);
+        section.length = mm / 1000;
+    }
+    double total = 0;
+    for (auto part : sections) total += part.length * 1000;
+
+    {
+        std::lock_guard lock (segmentLock);
+        edited = std::move (sections);
+        editedLength = total;
+        editedCount = int (edited.size());
+        revision = ++nextRevision;
+    }
+    if (displayInstrument())
+    {
+        loading = true;
+        selectInstrument (0);
+        loading = false;
+    }
+    updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+    return mm;
 }
 
 void LDSP_Horn2AudioProcessor::setValue (const char* id, float value)
@@ -115,6 +248,9 @@ void LDSP_Horn2AudioProcessor::setValue (const char* id, float value)
 
 void LDSP_Horn2AudioProcessor::setCount (int n)
 {
+    revision = 0;
+    if (!editing && geometryBase.exchange (0) != 0)
+        selectInstrument (0);
     const bool legacy = n >= 3 && n <= 128;
     if (legacy) setValue ("segmentCount", float (n));
     setValue ("extendedCount", legacy ? 0.0f : float (n));
@@ -134,7 +270,7 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
         {
             next = old.roll (locks, unsigned (rng.nextInt()));
             const double rate = getSampleRate() > 0 ? getSampleRate() : 48000.0;
-            probe.prepare (rate, next.geometry(), next.loss);
+            probe.prepare (rate, next.activeGeometry(), next.loss);
             const int samples = 64 + int (4.0 * rate * next.mm / 347230.0);
             for (int i = 0; i < samples && probe.healthy(); ++i)
                 probe.process (i == 0 ? 1.0f : 0.0f, false);
@@ -143,6 +279,10 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
         }
     }
     editing = true;
+    revision = 0;
+    geometryBase = 0;
+    setValue ("inputMm", float (next.inputMm));
+    setValue ("outputMm", float (next.outputMm));
     if (resetGeometry || old.instrument != 0) setValue ("geometrySeed", 0);
     if (next.count != old.count || old.instrument != 0) setCount (next.count);
     setValue ("lengthSeed", float (next.lengths));
@@ -150,8 +290,9 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
     setValue ("totalLength", float (next.mm));
     if (resetGeometry || !(locks & Profile::damping)) setValue ("attenuationDb", next.loss);
     if (!resetGeometry && !(locks & Profile::method)) setValue ("boreMethod", float (rng.nextBool()));
-    if (!resetGeometry && !(locks & Profile::exciter)) setValue ("excitation", float (rng.nextBool()));
+    if (!resetGeometry && !(locks & Profile::exciter)) setValue ("excitation", float (rng.nextInt (3)));
     setValue ("instrument", 0);
+    if (resetGeometry) setValue ("fingering", 0);
     editing = false;
     return true;
 }
@@ -161,9 +302,10 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     juce::ignoreUnused (samplesPerBlock);
     builder = {};
     ready = false;
+    held = -1;
     voice.prepare (sampleRate);
     const auto initial = profile();
-    prepared.prepare (sampleRate, initial.geometry(), initial.loss);
+    prepared.prepare (sampleRate, playingGeometry (initial), initial.loss);
     voice.install (prepared);
     // A single producer owns the spare bore until the audio thread takes it.
     pending = initial;
@@ -176,7 +318,7 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
                 const auto next = profile();
                 if (next != pending)
                 {
-                    prepared.prepare (sampleRate, next.geometry(), next.loss);
+                    prepared.prepare (sampleRate, playingGeometry (next), next.loss);
                     if (!editing && next == profile())
                     {
                         pending = next;
@@ -224,7 +366,8 @@ bool LDSP_Horn2AudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
 void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
-    const bool reed = excitation->load() >= 0.5f;
+    const int source = excitationIndex();
+    const bool reed = source == 1;
     const bool waveguide = method->load() >= 0.5f;
     if (ready && !editing)
     {
@@ -236,12 +379,27 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         }
         else if (voice.install (prepared)) ready = false;
     }
+    const int preset = fingeringIndex();
+    auto play = [&] (int midi, float velocity)
+    {
+        held = midi;
+        lastVelocity = velocity;
+        const auto fingering = Technique::lookup (preset, midi);
+        if (!fingering.playable)
+        {
+            voice.reset();
+            return;
+        }
+        voice.noteOn (midi, velocity * fingering.air, fingering.tension, fingering.harmonic);
+    };
+    if (lastMap != preset && held.load() >= 0) play (held.load(), lastVelocity);
+    lastMap = preset;
     int cursor = 0;
     const auto renderTo = [&] (int end)
     {
         while (cursor < end)
         {
-            const auto sample = voice.process (reed, waveguide);
+            const auto sample = voice.process (reed, waveguide, source == 2);
             for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
                 buffer.setSample (ch, cursor, sample);
             ++cursor;
@@ -254,11 +412,14 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         renderTo (juce::jlimit (0, buffer.getNumSamples(), event.samplePosition));
         const auto message = event.getMessage();
         if (message.isNoteOn())
-            voice.noteOn (message.getNoteNumber(), message.getFloatVelocity());
+            play (message.getNoteNumber(), message.getFloatVelocity());
         else if (message.isNoteOff())
+        {
             voice.noteOff (message.getNoteNumber());
+            if (held == message.getNoteNumber()) held = -1;
+        }
         else if (message.isAllNotesOff() || message.isAllSoundOff())
-            voice.reset();
+            reset();
     }
     renderTo (buffer.getNumSamples());
     midiMessages.clear();
@@ -278,7 +439,19 @@ juce::AudioProcessorEditor* LDSP_Horn2AudioProcessor::createEditor()
 //==============================================================================
 void LDSP_Horn2AudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    if (auto xml = parameters.copyState().createXml())
+    auto state = parameters.copyState();
+    state.setProperty ("geometryBase", geometryBase.load(), nullptr);
+    state.removeChild (state.getChildWithName ("Cylinders"), nullptr);
+    const auto current = profile();
+    if (current.revision)
+    {
+        juce::ValueTree rows ("Cylinders");
+        for (auto section : fullGeometry (current))
+            rows.appendChild (juce::ValueTree ("Section", { { "length", section.length },
+                                                            { "radius", section.radius } }), nullptr);
+        state.appendChild (rows, nullptr);
+    }
+    if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
 
@@ -289,10 +462,55 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
         {
             auto state = juce::ValueTree::fromXml (*xml);
             // Earlier presets have no overrides. Clear any previous roll.
-            for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks", "instrument" })
+            for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks", "instrument", "inputMm", "outputMm" })
                 if (!state.getChildWithProperty ("id", id).isValid())
                     state.appendChild (juce::ValueTree ("PARAM", { { "id", id }, { "value", juce::String (id) == "totalLength" ? 180 : 0 } }), nullptr);
+            // Before 0.4.4 the map always followed the retained geometry.
+            if (!state.getChildWithProperty ("id", "fingering").isValid())
+            {
+                const auto oldPreset = state.getChildWithProperty ("id", "instrument")["value"];
+                const int oldMap = state.getProperty ("geometryBase", oldPreset);
+                state.appendChild (juce::ValueTree ("PARAM", { { "id", "fingering" },
+                    { "value", juce::jlimit (0, Instruments::count, oldMap) } }), nullptr);
+            }
+            loading = true;
+            revision = 0;
+            auto rows = state.getChildWithName ("Cylinders");
+            if (rows.getNumChildren() > 0 && rows.getNumChildren() <= 512)
+            {
+                std::vector<Bore::Segment> restored;
+                double total = 0;
+                for (auto row : rows)
+                {
+                    const double l = row["length"], r = row["radius"];
+                    if (!(l > 0 && l <= 3 && r > 0 && r <= 0.1)) break;
+                    restored.push_back ({ l, r });
+                    total += l * 1000;
+                }
+                if (int (restored.size()) == rows.getNumChildren() && total >= 0.999999 && total <= 3000.000001)
+                {
+                    std::lock_guard lock (segmentLock);
+                    edited = std::move (restored);
+                    editedLength = total;
+                    editedCount = int (edited.size());
+                    revision = ++nextRevision;
+                }
+                state.removeChild (rows, nullptr);
+            }
             parameters.replaceState (state);
+            if (state.hasProperty ("geometryBase"))
+                geometryBase = juce::jlimit (0, Instruments::count, int (state["geometryBase"]));
+            else if (displayInstrument())
+            {
+                const auto& preset = Instruments::bank[displayInstrument()];
+                geometryBase = displayInstrument();
+                setValue ("excitation", preset.source == Instruments::Source::jet ? 2.0f
+                                        : preset.source == Instruments::Source::reed ? 1.0f : 0.0f);
+                setValue ("inputMm", float (preset.inputMm));
+                setValue ("outputMm", float (preset.outputMm));
+            }
+            else geometryBase = 0;
+            loading = false;
         }
 }
 

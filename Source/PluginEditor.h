@@ -2,7 +2,7 @@
 
 #include "PluginProcessor.h"
 
-class LDSP_Horn2AudioProcessorEditor final : public juce::AudioProcessorEditor, private juce::AsyncUpdater
+class LDSP_Horn2AudioProcessorEditor final : public juce::AudioProcessorEditor, private juce::AsyncUpdater, private juce::Timer
 {
 public:
     explicit LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioProcessor&);
@@ -25,8 +25,12 @@ private:
     {
         void paint (juce::Graphics&) override;
     };
+    juce::ComboBox fingering { "Fingering" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> mapAttachment;
     juce::ComboBox instrument { "Instrument" };
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> instrumentAttachment;
+    class SegmentWindow;
+    std::unique_ptr<SegmentWindow> segmentWindow;
+    juce::TextButton advanced { "Advanced" }, details { "Segment details" };
     juce::Slider segmentCount;
     AttenuationDial attenuation;
     juce::Label lossLabel;
@@ -44,9 +48,28 @@ private:
     void showChecklist (bool);
     bool keyPressed (const juce::KeyPress&) override;
     void updateProfile();
+    void timerCallback() override;
+    unsigned shownRevision = 0;
+    int shownNote = -1;
     void handleAsyncUpdate() override { updateProfile(); }
     void drawProfile (juce::Graphics&) const;
-    std::unique_ptr<ModeSwitch> excitation, bore;
+    struct PortMarker final : juce::Slider
+    {
+        explicit PortMarker (bool fromRight) : output (fromRight) {}
+        const bool output;
+        double limit = 0;
+        bool dragging = false;
+        void paint (juce::Graphics&) override;
+        bool keyPressed (const juce::KeyPress&) override;
+        double proportionOfLengthToValue (double) override;
+        double valueToProportionOfLength (double) override;
+        double snapValue (double value, DragMode) override { return std::clamp (value, 0.0, limit); }
+        float markerX() const { return float (getX()) + getPositionOfValue (getValue()); }
+    };
+    PortMarker inputMarker { false }, outputMarker { true };
+    void initialiseMarkers();
+    void updateMarkers (const Profile&);
+    std::unique_ptr<ModeSwitch> excitation;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LDSP_Horn2AudioProcessorEditor)
 };

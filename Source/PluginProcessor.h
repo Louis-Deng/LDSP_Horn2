@@ -12,11 +12,12 @@
 #include "audio-components/HornVoice.h"
 #include "audio-components/Profile.h"
 #include <thread>
+#include <mutex>
 
 //==============================================================================
 /**
 */
-class LDSP_Horn2AudioProcessor  : public juce::AudioProcessor
+class LDSP_Horn2AudioProcessor  : public juce::AudioProcessor, private juce::AudioProcessorValueTreeState::Listener, private juce::AsyncUpdater
 {
 public:
     //==============================================================================
@@ -32,7 +33,7 @@ public:
    #endif
 
     using AudioProcessor::processBlock;
-    void reset() override { voice.reset(); }
+    void reset() override { voice.reset(); held = -1; }
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     //==============================================================================
@@ -66,10 +67,17 @@ public:
         return names;
     }
 
+    static juce::StringArray fingeringNames()
+    {
+        auto names = instrumentNames();
+        names.set (0, "Unrestricted");
+        return names;
+    }
+
     juce::AudioProcessorValueTreeState parameters {
         *this, nullptr, "Horn2",
         { std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "excitation", 1 },
-              "Excitation", juce::StringArray { "Lip", "Reed" }, 0),
+              "Excitation", juce::StringArray { "Lip", "Reed", "Air Jet" }, 0),
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "boreMethod", 1 },
               "Bore method", juce::StringArray { "Matrix", "Waveguide" }, 1),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "segmentCount", 1 },
@@ -85,15 +93,45 @@ public:
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "extendedCount", 1 }, "Extended segments", 0, 512, 0),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "locks", 1 }, "Randomization locks", 0, 127, 0),
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "instrument", 1 },
-              "Bore preset", instrumentNames(), 0) }
+              "Bore preset", instrumentNames(), 0),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "inputMm", 1 }, "Input from left (mm)",
+              juce::NormalisableRange<float> (0, 3000, 0.01f), 0),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "outputMm", 1 }, "Output from right (mm)",
+              juce::NormalisableRange<float> (0, 3000, 0.01f), 0),
+          std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "fingering", 1 },
+              "Fingering", fingeringNames(), 0) }
     };
 
+    int fingeringIndex() const { return int (mapParameter->load()); }
+    int displayInstrument() const { return int (instrument->load()); }
+    int excitationIndex() const { return int (excitation->load()); }
+    void selectInstrument (int id) { setValue ("instrument", float (id)); }
+    double editSegment (int index, bool diameter, double mm);
+    std::vector<Bore::Segment> fullGeometry (const Profile&) const;
+    int currentNote() const { return held.load(); }
+    unsigned editRevision() const { return revision.load(); }
     Profile profile() const;
     void setValue (const char* id, float value);
     void setCount (int count);
     bool randomize (bool resetGeometry);
 
 private:
+    void parameterChanged (const juce::String&, float) override;
+    void applyInstrument (int);
+    void handleAsyncUpdate() override;
+    std::atomic<int> geometryBase { 0 };
+    std::atomic<bool> loading { false };
+    const std::atomic<float>* input = parameters.getRawParameterValue ("inputMm");
+    const std::atomic<float>* output = parameters.getRawParameterValue ("outputMm");
+    std::vector<Bore::Segment> playingGeometry (const Profile&) const;
+    mutable std::mutex segmentLock;
+    std::vector<Bore::Segment> edited;
+    unsigned nextRevision = 0;
+    std::atomic<unsigned> revision { 0 };
+    std::atomic<int> editedCount { 0 }, held { -1 };
+    std::atomic<double> editedLength { 0 };
+    int lastMap = 0;
+    float lastVelocity = 0;
     HornVoice voice;
     Bore prepared;
     Profile pending;
@@ -108,6 +146,7 @@ private:
     const std::atomic<float>* geometrySeed = parameters.getRawParameterValue ("geometrySeed");
     const std::atomic<float>* segmentCount = parameters.getRawParameterValue ("segmentCount");
     const std::atomic<float>* method = parameters.getRawParameterValue ("boreMethod");
+    const std::atomic<float>* mapParameter = parameters.getRawParameterValue ("fingering");
     const std::atomic<float>* instrument = parameters.getRawParameterValue ("instrument");
 
     //==============================================================================
