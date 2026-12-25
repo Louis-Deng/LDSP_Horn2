@@ -16,6 +16,13 @@ class Bore
 public:
     struct Segment { double length, radius; }; // metres, inlet to outlet
 
+    struct Mount
+    {
+        double reflection = 1.0;
+        bool stopped = false;
+        double rest {}, sounding {}, loopEnd {}, extra {};
+    };
+
     static std::vector<Segment> makeSegments (int count, int seed = 0)
     {
         std::vector<Segment> result;
@@ -34,15 +41,23 @@ public:
     // MATLAB regression fixture with individually rounded cylinder delays.
     void prepare (double sampleRate)
     {
+        mount = {};
         prepareGeometry (sampleRate, { { 0.020, 0.015 }, { 0.070, 0.010 }, { 0.090, 0.008 } }, true);
     }
 
     void prepare (double sampleRate, const std::vector<Segment>& geometry, double lossDb = 0)
     {
+        prepare (sampleRate, geometry, lossDb, {});
+    }
+
+    void prepare (double sampleRate, const std::vector<Segment>& geometry, double lossDb, Mount mounting)
+    {
+        mount = mounting;
         prepareGeometry (sampleRate, geometry, false, lossDb);
     }
 
 private:
+    Mount mount;
     bool failed = false;
     std::vector<Segment> generated;
 
@@ -142,6 +157,11 @@ private:
         const double scale = 1.0 / a[0];
         for (auto& c : a) c *= scale;
         for (auto& c : b) c *= scale;
+        if (mount.stopped)
+        {
+            a = { 1, 0, 0 };
+            b = { 0.98, 0, 0 };
+        }
         prepareMatrix();
         reset();
     }
@@ -151,7 +171,8 @@ public:
     {
         failed = false;
         std::fill (line.begin(), line.end(), Waves {});
-        for (auto& section : sections) section.cursor = 0;
+        for (auto& section : sections) { section.cursor = 0; section.endPressure = 0; }
+        inletPressure = 0;
         filter1 = filter2 = 0.0;
         std::fill (history.begin(), history.end(), 0.0);
         head = 0;
@@ -162,11 +183,36 @@ public:
     float feedback (bool waveguide) const noexcept
     {
         if (history.empty()) return 0.0f;
-        return static_cast<float> (waveguide ? 2.0 * line[sections.front().cursor].backward
+        return static_cast<float> (waveguide ? (1.0 + mount.reflection) * line[sections.front().cursor].backward
                                              : matrixReturn);
     }
 
     bool healthy() const noexcept { return !failed && !history.empty(); }
+
+    // Both solvers advance the waveguide. Read the most recent sample at
+    // a fraction of the active (trimmed and fingered) acoustic length.
+    double pressureAt (double fraction) const noexcept
+    {
+        if (!healthy()) return 0;
+        if (fraction <= 0) return inletPressure;
+        if (fraction >= 1) return sections.back().endPressure;
+        const double distance = fraction * double (line.size());
+        const auto i = static_cast<std::size_t> (distance);
+        return std::lerp (pressureAtSample (i), pressureAtSample (i + 1), distance - double (i));
+    }
+
+    // Positions refer to the resting body. Folded slide and valve loops add
+    // path before downstream taps. Beyond a vent, monitor its radiation
+    // with distance rolloff instead of moving the microphone to that hole.
+    double pickupAt (double fraction) const noexcept
+    {
+        if (mount.rest <= 0) return pressureAt (fraction);
+        const double x = fraction * mount.rest;
+        if (x > mount.sounding)
+            return pressureAt (1) / (1 + (x - mount.sounding) / 0.25);
+        const double path = x + (x >= mount.loopEnd ? mount.extra : 0);
+        return pressureAt (path / (mount.sounding + mount.extra));
+    }
 
     float process (float drive, bool waveguide) noexcept
     {
@@ -182,7 +228,8 @@ public:
             failed = true;
             return 0;
         }
-        return static_cast<float> (waveguide ? q2 : q1);
+        inletPressure = waveguide ? q2 : q1;
+        return static_cast<float> (inletPressure);
     }
 
 private:
@@ -193,17 +240,35 @@ private:
         double impedance; // relative to the first section
         std::size_t cursor {};
         double gain = 1.0;
+        double endPressure {};
     };
     std::vector<Section> sections;
     std::vector<Waves> line;
     std::array<double, 3> a {}, b {};
     double filter1 {}, filter2 {};
 
+    double inletPressure {};
+    double pressureAtSample (std::size_t index) const noexcept
+    {
+        if (index == 0) return inletPressure;
+        const auto& s = *std::lower_bound (sections.begin(), sections.end(), index,
+            [] (const Section& section, std::size_t n) { return section.start + section.delay < n; });
+        const auto d = index - s.start;
+        if (d == s.delay) return s.endPressure;
+        // cursor points to the oldest slot after processing. The two waves
+        // at the pickup left opposite ends d and delay-d samples ago.
+        auto wave = [&] (std::size_t age) -> const Waves&
+        {
+            return line[s.start + (s.cursor + s.delay - 1 - age) % s.delay];
+        };
+        return wave (d).forward + wave (s.delay - d).backward;
+    }
+
     double waveguideSample (double drive) noexcept
     {
         // Cache the two arriving waves before overwriting each ring slot.
         const double returning = line[sections.front().cursor].backward;
-        double forward = drive + returning;
+        double forward = drive + mount.reflection * returning;
         for (std::size_t i = 0; i < sections.size(); ++i)
         {
             auto& section = sections[i];
@@ -226,10 +291,11 @@ private:
                 filter2 = b[2]*x - a[2]*y;
                 slot.backward = y;
             }
+            section.endPressure = x + slot.backward;
             slot.backward *= section.gain;
             if (++section.cursor == section.delay) section.cursor = 0;
         }
-        return drive + 2.0 * returning;
+        return drive + (1.0 + mount.reflection) * returning;
     }
 
     struct Tap { std::size_t lag; double numerator, denominator; };
@@ -272,6 +338,11 @@ private:
             }
             terms += lag;
         }
+
+        // At the input, outgoing = drive + R * incoming.
+        // Thus drive = ((1-R)P + (1+R)U)/2 in normalized units.
+        for (std::size_t k = 0; k < terms; ++k)
+            u[k] = std::lerp (p[k], u[k], (1.0 + mount.reflection) * 0.5);
 
         // Realize P/U directly as a sparse IIR. P[0]/U[0] = Zc1/Zc1 = 1.
         taps.clear();

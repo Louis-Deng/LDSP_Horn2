@@ -21,15 +21,19 @@ inline double fraction (int preset, int hole)
     return std::exp2 (-double (steps) / 12.0) - ventCorrection;
 }
 
-// Work on a private copy of the active section list on the builder thread.
-// The first open vent terminates the column. Closed holes have no shunt.
-inline void apply (std::vector<Bore::Segment>& active, int preset, unsigned openMask,
-                   unsigned halfMask = 0)
+// Returns the hole count for a closed fingering.
+inline int firstOpen (int preset, unsigned openMask)
 {
     const int count = Technique::holeCount (preset);
     int first = 0;
     while (first < count && !(openMask & (1u << first))) ++first;
-    if (first == count) return;
+    return first;
+}
+
+inline double soundingFraction (int preset, unsigned openMask, unsigned halfMask)
+{
+    const auto first = firstOpen (preset, openMask);
+    if (first == Technique::holeCount (preset)) return 1.0;
 
     double ratio = fraction (preset, first) + ventCorrection;
     // The seventh vent is a normally closed D-sharp key.
@@ -39,6 +43,16 @@ inline void apply (std::vector<Bore::Segment>& active, int preset, unsigned open
     if (preset <= 3 && (fork || (halfMask & (1u << first))))
         ratio *= std::exp2 (1.0 / 12.0);
 
+    return ratio;
+}
+
+// Work on a private copy of the active section list on the builder thread.
+// The first open vent terminates the column. Closed holes have no shunt.
+inline void apply (std::vector<Bore::Segment>& active, int preset, unsigned openMask,
+                   unsigned halfMask = 0)
+{
+    const double ratio = soundingFraction (preset, openMask, halfMask);
+    if (ratio >= 1.0) return;
     double span = 0;
     for (auto section : active) span += section.length;
     double remaining = ratio * span;

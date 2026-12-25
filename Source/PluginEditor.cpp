@@ -1,11 +1,44 @@
 #include "PluginEditor.h"
-#include "../source/audio-components/ToneHoles.h"
+#include "../source/audio-components/PlayingBore.h"
 
 namespace
 {
 const juce::Colour background { 0xff171b1c }, surface { 0xff222829 }, recess { 0xff111718 };
 const juce::Colour primary { 0xffeaf0ee }, secondary { 0xffa6b6b2 };
+// Percent along the available pickup region. Chamber and Concert use
+// normalized spacings for a nominal 600 mm instrument.
+std::array<float, 2> micPair (int choice, Instruments::Source body)
+{
+    switch (choice)
+    {
+        case 2: return { 36, 64 };
+        case 3: return { 8, 92 };
+        case 4:
+            if (body == Instruments::Source::jet) return { 0, 50 };
+            return { 50, 100 };
+        default: return { 0, 100 };
+    }
+}
+
 const juce::Colour teal { 0xff63d4bc }, blue { 0xff77bfeb };
+
+void drawPanel (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& title)
+{
+    const auto bounds = area.toFloat().reduced (0.5f);
+    g.setColour (surface);
+    g.fillRoundedRectangle (bounds, 9.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.8f));
+    g.drawRoundedRectangle (bounds, 9.0f, 1.0f);
+
+    const juce::Font font { juce::FontOptions (18.0f, juce::Font::bold) };
+    const int width = juce::GlyphArrangement::getStringWidthInt (font, title) + 16;
+    const juce::Rectangle<int> heading (area.getX() + 14, area.getY() - 10, width, 20);
+    g.setColour (background);
+    g.fillRect (heading);
+    g.setFont (font);
+    g.setColour (blue);
+    g.drawText (title, heading, juce::Justification::centred);
+}
 }
 
 class LDSP_Horn2AudioProcessorEditor::ModeSwitch final : public juce::Component
@@ -100,7 +133,7 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds().reduced (20, 0).withTrimmedTop (42).withHeight (48);
+        auto area = getLocalBounds().reduced (20, 0).withTrimmedTop (28).withHeight (30);
         const int width = area.getWidth() / 3;
         lip.setBounds (area.removeFromLeft (width));
         jet.setBounds (area.removeFromRight (width));
@@ -226,7 +259,7 @@ class LDSP_Horn2AudioProcessorEditor::SegmentWindow final : public juce::Documen
                                   + (isDiameter ? " diameter in mm" : " length in mm"));
                 slider->setSliderStyle (juce::Slider::LinearHorizontal);
                 slider->setTextBoxStyle (juce::Slider::TextBoxRight, false, 86, 28);
-                slider->setRange (0.001, isDiameter ? 200.0 : 3000.0, 0.001);
+                slider->setRange (0.001, isDiameter ? 200.0 : Instruments::maxLengthMm, 0.001);
                 slider->setSkewFactorFromMidPoint (isDiameter ? 18.0 : 50.0);
                 slider->setNumDecimalPlacesToDisplay (3);
                 slider->setScrollWheelEnabled (false);
@@ -366,7 +399,61 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     instrument.setColour (juce::ComboBox::arrowColourId, blue);
     instrument.setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff343e3f));
     instrument.setColour (juce::ComboBox::focusedOutlineColourId, blue);
-    fingering.setTitle ("Fingering map");
+    for (auto* box : { &pickup, &placement })
+    {
+        instrument.copyAllExplicitColoursTo (*box);
+        addAndMakeVisible (*box);
+    }
+    pickup.setTitle ("Pickup method");
+    placement.setTitle ("Mic placement");
+    pickup.addItemList ({ "Stereo mic", "Mono mic" }, 1);
+    placement.addItemList ({ "Instrument default", "Chamber", "Concert", "Soloist" }, 1);
+    placement.onChange = [this]
+    {
+        if (const auto id = placement.getSelectedId())
+        {
+            const auto pair = micPair (id, horn.bodyType());
+            horn.setValue ("micLeft", pair[0]);
+            horn.setValue ("micRight", pair[1]);
+        }
+    };
+    pickupAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>
+        (p.parameters, "pickup", pickup);
+    for (std::size_t i = 0; i < mic.size(); ++i)
+    {
+        auto& slider = mic[i];
+        slider.setName (i == 0 ? "Left mic position" : "Right mic position");
+        slider.setSliderStyle (juce::Slider::LinearHorizontal);
+        slider.right = i == 1;
+        slider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+        slider.setWantsKeyboardFocus (true);
+        slider.setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
+        auto& value = micValues[i];
+        value.setTitle (slider.getName() + " (%)");
+        value.setEditable (false, true);
+        value.setColour (juce::Label::textColourId, i == 0 ? teal : blue);
+        value.setColour (juce::Label::backgroundWhenEditingColourId, recess);
+        value.onTextChange = [this, i]
+        {
+            const auto text = micValues[i].getText().trimCharactersAtEnd ("% ").trim();
+            if (text.isNotEmpty() && text.containsOnly ("0123456789."))
+                horn.setValue (i == 0 ? "micLeft" : "micRight",
+                               juce::jlimit (0.0f, 100.0f, text.getFloatValue()));
+            updatePickup();
+        };
+        addAndMakeVisible (value);
+        addAndMakeVisible (slider);
+        micAttachments[i] = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>
+            (p.parameters, i == 0 ? "micLeft" : "micRight", slider);
+        slider.setTextValueSuffix (" %");
+    }
+    bodyType.setTitle ("Instrument type and end conditions");
+    instrument.copyAllExplicitColoursTo (bodyType);
+    bodyType.addItemList (LDSP_Horn2AudioProcessor::typeNames(), 1);
+    addAndMakeVisible (bodyType);
+    typeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>
+        (p.parameters, "bodyType", bodyType);
+    fingering.setTitle ("Key mapping scheme");
     instrument.copyAllExplicitColoursTo (fingering);
     fingering.addItemList (LDSP_Horn2AudioProcessor::fingeringNames(), 1);
     addAndMakeVisible (fingering);
@@ -398,7 +485,7 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     addAndMakeVisible (segmentCount);
 
     const juce::Colour amber (0xffefb36e);
-    attenuation.setTitle ("Attenuation in dB");
+    attenuation.setTitle ("Specific damping in dB");
     attenuation.setWantsKeyboardFocus (true);
     attenuation.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     attenuation.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
@@ -442,7 +529,7 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     // Refresh once after the complete parameter gesture.
     for (const auto* id : { "geometrySeed", "lengthSeed", "diameterSeed", "segmentCount",
                             "extendedCount", "totalLength", "locks", "instrument", "excitation",
-                            "attenuationDb", "boreMethod", "fingering", "inputMm", "outputMm" })
+                            "attenuationDb", "boreMethod", "bodyType", "fingering", "inputMm", "outputMm" })
         listeners.push_back (std::make_unique<juce::ParameterAttachment> (*p.parameters.getParameter (id),
                              [this] (float) { triggerAsyncUpdate(); }));
     updateProfile();
@@ -452,7 +539,10 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     resetShape.setTitle ("Reset bore geometry at the current segment count");
     resetShape.onClick = [this] { rejected = false; horn.randomize (true); repaint(); };
     addAndMakeVisible (resetShape);
-    setSize (720, 474);
+    for (auto* id : { "pickup", "micLeft", "micRight" })
+        listeners.push_back (std::make_unique<juce::ParameterAttachment> (*p.parameters.getParameter (id),
+                             [this] (float) { triggerAsyncUpdate(); }));
+    setSize (720, 640);
     startTimerHz (30);
 }
 
@@ -462,9 +552,24 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
     drawProfile (g);
+
+    drawPanel (g, { 368, 134, 332, 56 }, "Physics");
+    drawPanel (g, { 20, 552, 680, 68 }, "Microphones");
     g.setColour (primary);
-    g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
-    g.drawText ("Attenuation", 413, 401, 84, 21, juce::Justification::centredLeft);
+    g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
+    g.drawText ("Pickup method:", 40, 571, 120, 36, juce::Justification::centredLeft);
+    g.drawText ("Mic placement:", 368, 571, 120, 36, juce::Justification::centredLeft);
+    if (!placement.isVisible())
+    {
+        g.setColour (secondary);
+        g.setFont (juce::FontOptions (16.0f));
+        g.drawText (horn.bodyType() == Instruments::Source::lip ? "Fixed at bell" : "Fixed at outlet",
+                    492, 571, 188, 36, juce::Justification::centredLeft);
+    }
+
+    g.setColour (primary);
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText ("Specific damping", 388, 144, 120, 21, juce::Justification::centredLeft);
     juce::Path wave;
     wave.startNewSubPath (21, 29);
     for (auto point : { juce::Point<float> { 25, 29 }, { 29, 20 }, { 34, 38 }, { 39, 13 },
@@ -477,29 +582,55 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
     g.drawText ("TootYourOwnHorn", 65, 10, 220, 34, juce::Justification::centredLeft);
     g.setColour (blue);
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
-    g.drawText ("Fingering", 368, 66, 90, 36, juce::Justification::centredLeft);
-    g.drawText ("Instrument", 290, 11, 88, 32, juce::Justification::centredRight);
+    g.drawText ("Preset", 20, 54, 220, 20, juce::Justification::centredLeft);
+    g.drawText ("Key mapping", 250, 54, 220, 20, juce::Justification::centredLeft);
+    g.drawText ("Instrument type", 480, 54, 220, 20, juce::Justification::centredLeft);
+    const auto note = Technique::lookup (horn.fingeringIndex(), shownNote);
+    if (note.playable && horn.fingeringIndex())
+    {
+        juce::String detail = "Breath " + juce::String (note.air, 2) + "x";
+        if (note.position)
+        {
+            const auto state = horn.profile();
+            const double rest = state.totalMm() - state.inputMm - state.outputMm;
+            detail += "   |   Slide travel " + juce::String (rest * (note.lengthRatio - 1) / 2, 1) + " mm";
+        }
+        if (Technique::valveMap (horn.fingeringIndex()))
+        {
+            detail += "   |   Valves ";
+            if (!note.valves) detail += "open";
+            for (int i = 0; i < 3; ++i)
+                if (note.valves & (1u << i)) detail += juce::String (i + 1);
+        }
+        g.setColour (teal);
+        g.drawText (detail, 280, 10, 310, 28, juce::Justification::centred);
+    }
     g.setColour (secondary);
     g.drawText ("v" JucePlugin_VersionString, getWidth() - 130, 10, 110, 34, juce::Justification::centredRight);
 }
 
 void LDSP_Horn2AudioProcessorEditor::resized()
 {
-    auto area = getLocalBounds().reduced (20).withTrimmedTop (34).withHeight (112);
+    auto area = getLocalBounds().reduced (20).withTrimmedTop (102).withHeight (68);
     excitation->setBounds (area.removeFromLeft ((area.getWidth() - 16) / 2));
-    fingering.setBounds (462, 66, 238, 36);
-    advanced.setBounds (368, 118, 160, 48);
-    details.setBounds (540, 118, 160, 48);
-    instrument.setBounds (390, 11, 216, 32);
-    segmentCount.setBounds (134, 400, 212, 42);
-    attenuation.setBounds (351, 390, 62, 62);
-    lossLabel.setBounds (413, 420, 82, 21);
-    menu.setBounds (564, 405, 42, 32);
-    checklist.setBounds (356, 118, 250, 280);
+    pickup.setBounds (165, 571, 166, 36);
+    placement.setBounds (492, 571, 188, 36);
+    micValues[0].setBounds (64, 427, 64, 24);
+    micValues[1].setBounds (146, 427, 68, 24);
+    fingering.setBounds (250, 75, 220, 32);
+    bodyType.setBounds (480, 75, 220, 32);
+    advanced.setBounds (577, 147, 108, 34);
+    details.setBounds (356, 475, 132, 32);
+    instrument.setBounds (20, 75, 220, 32);
+    segmentCount.setBounds (134, 470, 212, 42);
+    attenuation.setBounds (510, 136, 52, 52);
+    lossLabel.setBounds (388, 162, 120, 21);
+    menu.setBounds (564, 475, 42, 32);
+    checklist.setBounds (356, 146, 250, 280);
     for (size_t i = 0; i < checks.size(); ++i)
         checks[i].setBounds (12, 51 + int (i)*31, 228, 30);
-    randomize.setBounds (498, 405, 62, 32);
-    resetShape.setBounds (614, 405, 68, 32);
+    randomize.setBounds (498, 475, 62, 32);
+    resetShape.setBounds (614, 475, 68, 32);
 }
 
 void LDSP_Horn2AudioProcessorEditor::showChecklist (bool show)
@@ -554,10 +685,36 @@ void LDSP_Horn2AudioProcessorEditor::timerCallback()
     }
 }
 
+void LDSP_Horn2AudioProcessorEditor::updatePickup()
+{
+    const bool stereo = horn.parameters.getRawParameterValue ("pickup")->load() < 0.5f;
+    for (auto& slider : mic) slider.setVisible (stereo);
+    placement.setVisible (stereo);
+    for (std::size_t i = 0; i < mic.size(); ++i)
+    {
+        micValues[i].setVisible (stereo);
+        if (!micValues[i].isBeingEdited())
+            micValues[i].setText (juce::String (mic[i].getValue(), 1) + "%", juce::dontSendNotification);
+    }
+    const auto left = horn.parameters.getRawParameterValue ("micLeft")->load();
+    const auto right = horn.parameters.getRawParameterValue ("micRight")->load();
+    for (int id = 1; id <= 4; ++id)
+    {
+        const auto pair = micPair (id, horn.bodyType());
+        if (std::abs (left - pair[0]) < 0.05f && std::abs (right - pair[1]) < 0.05f)
+        {
+            placement.setSelectedId (id, juce::dontSendNotification);
+            return;
+        }
+    }
+    placement.setText ("Custom", juce::dontSendNotification);
+}
+
 void LDSP_Horn2AudioProcessorEditor::updateProfile()
 {
     const auto state = horn.profile();
     rejected = false;
+    updatePickup();
     excitation->refresh();
     instrument.setSelectedItemIndex (horn.displayInstrument(), juce::dontSendNotification);
     segmentCount.setValue (state.count, juce::dontSendNotification);
@@ -565,10 +722,11 @@ void LDSP_Horn2AudioProcessorEditor::updateProfile()
     segments = horn.fullGeometry (state);
     if (segmentWindow) segmentWindow->refresh();
     updateMarkers (state);
+    positionMarkers();
     const int locks = int (horn.parameters.getRawParameterValue ("locks")->load());
     const int mask = Profile::effective (locks);
     randomize.setEnabled (state.canRoll (locks));
-    const char* names[] { "Segment count", "Segment lengths", "Bore diameters", "Attenuation",
+    const char* names[] { "Segment count", "Segment lengths", "Bore diameters", "Specific damping",
                           "Total length", "Bore method", "Excitation" };
     for (size_t i = 0; i < checks.size(); ++i)
     {
@@ -582,22 +740,16 @@ void LDSP_Horn2AudioProcessorEditor::updateProfile()
 
 void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
 {
-    g.setColour (surface);
-    g.fillRoundedRectangle (20.5f, 194.5f, 679, 259, 9);
-    g.setColour (juce::Colours::white.withAlpha (0.8f));
-    g.drawRoundedRectangle (20.5f, 194.5f, 679, 259, 9, 1);
-    g.setColour (background);
-    g.fillRect (34, 184, 122, 20);
-    g.setColour (blue);
-    g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
-    g.drawText ("Bore profile", 34, 184, 122, 20, juce::Justification::centred);
+    drawPanel (g, { 20, 222, 680, 302 }, "Bore profile");
     g.setColour (recess);
-    g.fillRoundedRectangle (36, 216, 648, 168, 7);
+    g.fillRoundedRectangle (36, 244, 648, 210, 7);
 
     g.setColour (primary);
     g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
-    g.drawText ("Segments", 40, 400, 94, 42, juce::Justification::centredLeft);
+    g.drawText ("Segments", 40, 470, 94, 42, juce::Justification::centredLeft);
 
+    const int preset = horn.fingeringIndex();
+    const auto note = Technique::lookup (preset, shownNote);
     double length = 0.0, radius = 0.0;
     for (const auto& section : segments)
     {
@@ -611,16 +763,24 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
 
     // A fixed horizontal scale keeps the entire marker travel usable, even
     // for a short, wide pipe. Cap radial magnification to fit between tracks.
+    const double rest = length - (inputMarker.getValue() + outputMarker.getValue()) * 0.001;
+    const double extension = rest * (note.lengthRatio - 1.0);
+    const auto moving = PlayingBore::variableSection (preset, segments.size());
+    auto playingLength = [&] (const Bore::Segment& s)
+    {
+        return s.length + (&s == &segments[moving] ? extension : 0.0);
+    };
+    length += extension;
     const auto scale = 600.0 / length;
     const auto radialScale = std::min (scale, 41.0 / radius);
-    constexpr float inlet = 60, centre = 310;
+    constexpr float inlet = 60, centre = 338;
     double distance = 0.0;
     float x = inlet;
     juce::Path walls;
     const auto dense = segments.size() > 8;
     for (const auto& section : segments)
     {
-        distance += section.length;
+        distance += playingLength (section);
         const auto end = inlet + static_cast<float> (distance * scale);
         const auto r = static_cast<float> (section.radius * radialScale);
         const auto width = end - x;
@@ -655,28 +815,111 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     };
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     g.setColour (primary);
-    g.drawText ("Total " + mm (length * 1000.0), 254, 220, 212, 22, juce::Justification::centred);
+    g.drawText ("Total " + mm (length * 1000.0), 254, 248, 212, 22, juce::Justification::centred);
+    g.setColour (juce::Colour (0xff343e3f));
+    g.drawLine (inlet, 282, 660, 282);
+    using Instruments::Source;
+    const auto body = horn.bodyType();
+    if (!outputMarker.isVisible())
+    {
+        juce::String outlet = "By fingering";
+        if (note.playable)
+        {
+            const auto first = ToneHoles::firstOpen (preset, note.openMask);
+            if (first < Technique::holeCount (preset))
+                outlet = "Hole " + juce::String (first + 1);
+            else
+                outlet = body == Source::stopped ? "Closed" : body == Source::jet ? "Foot" : "Bell";
+        }
+        g.setColour (juce::Colour (0xffefb36e));
+        g.drawText ("Pressure out: " + outlet, 462, 248, 206, 22, juce::Justification::centredRight);
+    }
     for (const auto* marker : { &inputMarker, &outputMarker })
     {
+        if (!marker->isVisible()) continue;
         const bool out = marker->output;
         const auto colour = out ? blue : teal;
         g.setColour (colour);
-        g.drawText ((out ? "Output " : "Input ") + mm (marker->getValue()),
-                    out ? 462 : 52, 220, 206, 22,
+        g.drawText ((out ? "Pressure out " : "Pressure in ") + mm (marker->getValue()),
+                    out ? 462 : 52, 248, 206, 22,
                     out ? juce::Justification::centredRight : juce::Justification::centredLeft);
         const auto y = float (marker->getBounds().getCentreY());
         const auto px = marker->markerX();
-        g.setColour (juce::Colour (0xff343e3f));
-        g.drawLine (inlet, y, 660, y);
-        g.setColour (colour);
-        g.drawLine (out ? 660.0f : inlet, y, px, y, 1.5f);
+        g.drawLine (out ? 660.0f : inlet, 282, px, 282, 1.5f);
         g.drawLine (px, y, px, centre, 1.5f);
     }
-    const int preset = horn.fingeringIndex();
+    if (body == Source::stopped)
+    {
+        g.setColour (juce::Colour (0xffefb36e));
+        const auto h = float (segments.back().radius * radialScale);
+        g.fillRect (outputMarker.markerX() - 2, centre - h - 2, 5.0f, 2 * h + 4);
+        g.drawText ("Stopped", int (outputMarker.markerX()) - 40, 358, 78, 20, juce::Justification::centred);
+    }
+    else if (body != Source::manual)
+    {
+        const bool cork = body == Source::jet;
+        const float inputX = inputMarker.markerX();
+        const float boundary = cork ? inlet : inputX;
+        float r = 0, edge = inlet;
+        for (const auto& section : segments)
+        {
+            r = float (section.radius * radialScale);
+            edge += float (playingLength (section) * scale);
+            if (edge >= inputX) break;
+        }
+        const auto amber = juce::Colour (0xffefb36e);
+        g.setColour (amber);
+        if (cork)
+        {
+            const auto head = float (segments.front().radius * radialScale);
+            g.fillRoundedRectangle (inlet - 5, centre - head - 2, 6, 2 * head + 4, 1.5f);
+            g.setColour (recess);
+            g.fillEllipse (inputX - 6, centre - r - 3, 12, 6);
+            g.setColour (teal);
+            g.drawEllipse (inputX - 6, centre - r - 3, 12, 6, 1.5f);
+        }
+        else
+        {
+            // The lip or reed behaves as a high-impedance valve, not a plug.
+            const auto h = std::max (r, 5.0f);
+            for (float dx : { -4.f, 4.f })
+            {
+                g.drawLine (boundary + dx, centre - h, boundary, centre, 2.5f);
+                g.drawLine (boundary, centre, boundary + dx, centre + h, 2.5f);
+            }
+        }
+        g.setColour (amber);
+        g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
+        g.drawText (cork ? "Cork" : body == Source::reed ? "Reed valve" : "Lip valve",
+                    std::min (int (boundary) - 4, 582), 360, 92, 18, juce::Justification::centredLeft);
+
+    }
+
+    g.setColour (juce::Colour (0xff465455));
+    g.drawLine (float (pickupRange.getStart()), 393, float (pickupRange.getEnd()), 393, 2);
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    if (mic[0].isVisible())
+    {
+        g.setColour (teal);
+        g.drawText ("L", 52, 427, 14, 24, juce::Justification::centredLeft);
+        g.setColour (blue);
+        g.drawText ("R", 134, 427, 14, 24, juce::Justification::centredLeft);
+    }
+    else
+    {
+        const auto end = pickupRange.getEnd();
+        g.setColour (recess);
+        g.fillEllipse (float (end - 10), 383, 20, 20);
+        g.setColour (blue);
+        g.drawEllipse (float (end - 10), 383, 20, 20, 1.5f);
+        g.drawText ("M", end - 10, 383, 20, 20, juce::Justification::centred);
+        g.drawText (body == Source::lip ? "Mono at bell" : "Mono at outlet",
+                    52, 427, 158, 24, juce::Justification::centredLeft);
+    }
     if (preset && !rejected)
     {
         const auto map = Technique::mapFor (preset);
-        const auto note = Technique::lookup (preset, shownNote);
+
         juce::String info = "MIDI " + juce::String (map.lowest) + "-" + juce::String (map.highest);
         if (preset == 7) info = "MIDI 74, 81, 86, 90, 93, 96, 98";
         if (shownNote >= 0)
@@ -690,11 +933,16 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
             }
         }
         if (map.holes) info += "   |   Filled = closed";
-        const int width = std::min (518, juce::GlyphArrangement::getStringWidthInt (g.getCurrentFont(), info) + 16);
-        g.setColour (background);
-        g.fillRect (686 - width, 184, width, 20);
         g.setColour (secondary);
-        g.drawText (info, 160, 183, 518, 22, juce::Justification::centredRight);
+        g.drawText (info, 216, 427, 452, 24, juce::Justification::centredRight);
+        if (map.holes && note.playable && (note.openMask || body != Source::stopped))
+        {
+            const auto active = ToneHoles::soundingFraction (preset, note.openMask, note.halfMask);
+            const float vent = inputMarker.markerX() + float (active) * (outputMarker.markerX() - inputMarker.markerX());
+            g.setColour (juce::Colour (0xffefb36e));
+            g.drawLine (vent, centre - 24, vent, centre - 10, 2);
+            g.fillEllipse (vent - 3, centre - 12, 6, 6);
+        }
         for (int hole = 0; hole < map.holes; ++hole)
         {
             const float left = inputMarker.markerX();
@@ -709,9 +957,47 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     if (rejected)
     {
         g.setColour (primary);
-        g.drawText ("Roll rejected. Previous settings retained.", 190, 184, 482, 20,
+        g.drawText ("Roll rejected. Previous settings retained.", 218, 427, 450, 24,
                     juce::Justification::centredRight);
     }
+}
+
+void LDSP_Horn2AudioProcessorEditor::positionMarkers()
+{
+    const auto start = inputMarker.markerX();
+    const auto width = outputMarker.markerX() - start;
+    // Stagger coincident handles so either remains independently draggable.
+    outputMarker.setTopLeftPosition (48, width < 24 ? 292 : 270);
+    // Mounts are fixed on the reference body, even when a vent opens.
+    const auto span = width;
+    const int first = juce::roundToInt (start + span * Instruments::pickupFraction (horn.bodyType(), 0));
+    const int last = juce::roundToInt (start + span);
+    pickupRange = { first, last };
+    const int pixels = std::max (1, last - first);
+    const bool stacked = std::abs (mic[0].getValue() - mic[1].getValue()) * pixels < 2400;
+    for (auto& slider : mic)
+        slider.setBounds (first - 12, slider.right && stacked ? 403 : 381, pixels + 24, 24);
+}
+
+void LDSP_Horn2AudioProcessorEditor::MicMarker::paint (juce::Graphics& g)
+{
+    const auto x = getPositionOfValue (getValue());
+    g.setColour (recess);
+    g.fillEllipse (x - 10, 2, 20, 20);
+    g.setColour (hasKeyboardFocus (true) ? primary : right ? blue : teal);
+    g.drawEllipse (x - 10, 2, 20, 20, 1.5f);
+    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+    g.drawText (right ? "R" : "L", juce::roundToInt (x) - 10, 2, 20, 20, juce::Justification::centred);
+}
+
+bool LDSP_Horn2AudioProcessorEditor::MicMarker::keyPressed (const juce::KeyPress& key)
+{
+    if (key.getKeyCode() != juce::KeyPress::leftKey && key.getKeyCode() != juce::KeyPress::rightKey)
+        return Slider::keyPressed (key);
+    const double step = key.getModifiers().isShiftDown() ? 0.1 : 1.0;
+    setValue (getValue() + (key.getKeyCode() == juce::KeyPress::rightKey ? step : -step),
+              juce::sendNotificationSync);
+    return true;
 }
 
 void LDSP_Horn2AudioProcessorEditor::initialiseMarkers()
@@ -720,14 +1006,14 @@ void LDSP_Horn2AudioProcessorEditor::initialiseMarkers()
     {
         const auto* id = marker->output ? "outputMm" : "inputMm";
         auto* param = horn.parameters.getParameter (id);
-        marker->setTitle (marker->output ? "Output distance from right end" : "Input distance from left end");
+        marker->setTitle (marker->output ? "Pressure out distance from right end" : "Pressure in distance from left end");
         marker->setSliderStyle (juce::Slider::LinearHorizontal);
         marker->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
         marker->setTextValueSuffix (" mm");
         marker->setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
         marker->setWantsKeyboardFocus (true);
         marker->setDoubleClickReturnValue (true, 0);
-        marker->setBounds (48, marker->output ? 353 : 242, 624, 24);
+        marker->setBounds (48, 270, 624, 24);
         marker->onDragStart = [marker, param] { marker->dragging = true; param->beginChangeGesture(); };
         marker->onDragEnd = [marker, param] { marker->dragging = false; param->endChangeGesture(); };
         marker->onValueChange = [this, marker, param, id]
@@ -745,6 +1031,7 @@ void LDSP_Horn2AudioProcessorEditor::initialiseMarkers()
 
 void LDSP_Horn2AudioProcessorEditor::updateMarkers (const Profile& state)
 {
+    outputMarker.setVisible (Technique::holeCount (state.fingering) == 0);
     const auto total = state.totalMm();
     for (auto* marker : { &inputMarker, &outputMarker })
     {
@@ -787,7 +1074,7 @@ void LDSP_Horn2AudioProcessorEditor::PortMarker::paint (juce::Graphics& g)
     handle.lineTo (0, 9);
     handle.lineTo (-9, 1);
     handle.closeSubPath();
-    handle.applyTransform (juce::AffineTransform::scale (1, output ? -1.0f : 1.0f).translated (px, 12));
+    handle.applyTransform (juce::AffineTransform::translation (px, 12));
     g.setColour (output ? blue : teal);
     g.fillPath (handle);
     if (hasKeyboardFocus (true))

@@ -6,7 +6,7 @@ Horn2 is a monophonic MIDI instrument. It starts with Lip, Waveguide and 64 seed
 
 ## Hosted capture
 
-The current Linux host test records only a six-second chromatic clarinet phrase. Load instrument 4 and check that Fingering follows it automatically. Send twelve consecutive MIDI notes 60–71, velocity 0.8, at 500 ms intervals. Release each preceding note 20 ms after the next attack. Release the final note at 5.95 s. The transition from 68 to 69 exercises the clarion register. Check finite stereo samples, audible attacks and sustained output on every note. Earlier captures below are historical records.
+The Linux Debug VST3 host plays every supported MIDI key in ascending order for each of the 16 factory instruments, skipping gaps in the lab trumpet map. It sends 465 notes at velocity 0.8. Each note lasts 200 ms and attacks are 180 ms apart, including preset transitions. At 48 kHz this gives 9,600 samples per gate and 960 samples of overlap. The final note ends at 83.72 s, followed by 40 ms of release. The host checks automatic key mapping and instrument type selection, finite stereo samples and sustained output on both channels for every note. Earlier captures below are historical records.
 
 ## Development priorities
 
@@ -142,7 +142,7 @@ The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 suppo
 
 [ToneHoles.h](../source/audio-components/ToneHoles.h) places effective vents by the equal-tempered length ratio for each interval. It subtracts a two-percent chimney correction from the station, assuming a half-diameter opening and effective chimney depth of 0.5% of the active span. The first open hole ends the resonator with this correction restored. Half holes and forks lower the result by one semitone where mapped. This approximation excludes downstream reflections, full tone-hole scattering and individual register vent acoustics. Slide positions scale all cylinder lengths together. Positions are relative to the current port span, including the previous clarinet outlet approximation.
 
-MIDI sets sounding pitch directly. The selected register modifies the drive spectrum, valve opening or jet deflection and breath level. No second transposition is applied. The background bore rebuild can lag a fast note change. An unsupported note resets the monophonic voice at the MIDI event and silences the previous note.
+Mapped MIDI keys select fingering, slide position and register. Only the partial changes the excitation frequency within a map. Airflow and tension shape the drive. The background bore rebuild can lag a fast note change. An unsupported note resets the monophonic voice at the MIDI event and silences the previous note.
 
 ### Playing techniques and evidence for register maps
 
@@ -170,3 +170,114 @@ All six standalone tests and the Linux Debug VST3 capture passed. The host verif
 ### 9. Incremental JUCE builds
 
 The [build configuration](../SETUP.md#incremental-builds) separates framework objects from version-dependent plugin code. A Linux Debug test using a temporary 0.4.5 version with ccache disabled changed the VST3 manifest while preserving all 23 framework compile commands, object timestamps and the static archive. Restoring 0.4.4 preserved the archive again. Touching PluginEditor.cpp scheduled only that source for compilation. Version changes still update the plugin sources, format wrappers and manifest helper. These checks cover the Linux Ninja build only.
+
+### 10. Excitation by partial and full legato sweep
+
+Each fingering map supplies a fixed fundamental. The three flutes and the lab trumpet use MIDI 62, clarinet 50, soprano sax 56, oboe 58, tenor 34 and alto 39. These are model assumptions based on the lowest mapped woodwind note, nominal trumpet fundamental or closed slide position. Multiply its A440 frequency by the selected partial. For example, the clarinet stays at 146.83 Hz from keys 50 through 68 and steps to 440.50 Hz at key 69. The incoming key still owns note-off and selects the bore configuration. Unrestricted follows MIDI directly.
+
+All six standalone tests passed, including both solvers on 241 mapped keys and an isolated 48 kHz legato comparison with identical geometry and pressure. The [hosted capture](#hosted-capture) passed. Both streams lasted 43.44 seconds with 1,086 video frames. Reviewed all nine preset displays and checked decoded stereo signal in every note window. Drive Hz shows the expected input frequency. These checks do not establish concert tuning of the simulated output. The host, recording and timing CSV remain outside Git.
+
+### 11. Pulse excitation
+
+Historical experiment, superseded by [breath pressure](#16-microphones-and-breath-pressure). The PulseComb prototype replaced the sinusoidal modulation at the valve or jet. A finite approximation to a Dirac comb provides regularly spaced pressure-driving pulses. The drive still has pitch because it repeats. Fingering and slide changes alter the responding tube. Register changes alter the pulse rate without restarting phase. Breath pressure, bore feedback and the lip, reed or jet flow laws still determine the injected flow.
+
+The pulse shape uses a Fejér kernel with DC removed and a normalized peak of one. Smoothed focus blends a broad six-harmonic pulse toward a narrower twelve-harmonic pulse. Both truncate at 40% of the sample rate before the nonlinear inlet. These are synthesis choices. Real instruments can lock to the bore through self-oscillation, which the fixed pulse clock cannot reproduce. Drive Hz in the recording denotes the repetition rate.
+
+The former PulseCombTest checked DC removal, harmonic weights, high-frequency truncation, peak amplitude and phase continuity on a register change.
+
+All seven standalone tests and the Linux Debug VST3 capture passed with pulse excitation. Reviewed all nine instrument displays and verified finite stereo audio with sustained signal for all 241 keys in the 43.44 s capture. The separate 12 s comparison plays the previous drive then the pulse train for Lissieu flute, clarinet and Franck tenor, with gain adjusted per excerpt.
+
+### 12. Microphones and recording references
+
+The Pickup panel defaults to Stereo mic when a factory instrument loads. Each mic reads local pressure at a percentage of the active column, after port offsets, vent shortening and slide extension. The left pickup starts at the neck or flute mouthpiece. The right starts at the effective outlet. Mono mic uses only that outlet on both channels. With a flute, this follows the first open vent including the existing acoustic correction, or the foot when all holes are closed. A mono host bus also uses the outlet.
+
+The following presets translate recording practice into positions on a single instrument. These percentages are design choices. The chamber and concert widths are rounded from nominal spacings on a 600 mm column, and scale as fingering changes. They do not simulate a hall, directionality, polar patterns or free-field propagation.
+
+| Placement | L / R | Recording basis |
+| --- | --- | --- |
+| Instrument | 0 / 100% | Requested neck or embouchure and outlet pair. |
+| Chamber | 36 / 64% | [Mary Mazurek](https://www.dpamicrophones.com/masters-club/members/mary-mazurek/) describes paired microphones for chamber recording. The [SCHOEPS MSTC 74](https://schoeps.de/en/products/stereo/stereo-microphones/mstc-74.html) uses 170 mm spacing and a 110° ORTF angle. Only spacing guides this narrower pair. |
+| Concert | 8 / 92% | [DPA orchestral A/B guidance](https://www.dpamicrophones.com/mic-university/how-to-mic/how-to-ab-stereo-mic-an-orchestra/) suggests a main pair spaced 400–600 mm above or behind the conductor. The model takes 500 mm as a reference. |
+| Soloist | Air Jet 0 / 50%, Reed 50 / 100%, Lip 85 / 100% | [Shure, Microphone Techniques for Recording, pp. 13–14](https://www.shure.com/damfiles/default/global/documents/publications/en/performance-production/microphone_techniques_for_recording_english.pdf-bb0469316afdb6118691d2f3f5e3ff01.pdf#page=13) describes flute embouchure and open holes, reed holes and bell, and brass bell radiation. [Neumann woodwinds](https://www.neumann.com/en-us/knowledge-base/neumann-im-homestudio/homestudio-academy/recording-woodwinds) and [brass](https://www.neumann.com/en-gb/knowledge-base/neumann-im-homestudio/homestudio-academy/recording-brass) describe external distances and angles. We use source regions only. |
+
+The host saves pickup mode and both positions. The menu identifies matching pairs and shows Custom for other positions. Switching to mono preserves both sliders. Older sessions default to the endpoint pair. The waveguide runs alongside both solver selections. Interior pickups sum counterpropagating waves with spatial interpolation. The outlet sums incident and reflected waves at the termination. Differences in pressure can produce unequal levels, especially near a pressure node at the open end. Mic moves slew across the column in up to 5 ms. Mono changes crossfade over 5 ms.
+
+All eight standalone tests passed. [PickupTest](../tests/PickupTest.cpp) verifies travel time, fractional interpolation, channel reversal, mono equality and transitions for both solver choices. The Linux Debug VST3 sweep passed with 241 distinct left/right note windows in the decoded 43.44 s recording. Reviewed all nine instruments against the editor design. Separate hosted interactions exercised Chamber, Concert, Soloist, both sliders, mono and return to stereo with 31.9% and 71.0% retained.
+
+### 13. Closed ends and pickup regions
+
+The [port evidence](#instrument-bore-research-log) identifies a cork behind the embouchure on the three transverse flutes. The reed and lip instruments have a high-impedance upstream valve during playing. None of the nine geometries has a permanently stopped downstream end. The amber cork bar indicates a physical cap and the paired strokes indicate a valve. For partial geometries the valve symbol represents the source boundary, even when a mouthpiece was omitted from the measurements. A closed finger hole remains a filled circle.
+
+The stereo sliders now span a body-specific region. The table supersedes the full-column placement values above. Percentages in the table refer to the trimmed, sounding column.
+
+| Retained body | Slider 0% | Slider 100% and mono |
+| --- | --- | --- |
+| Lissieu, Assisi, Haka | Embouchure, downstream of the cork | First effective open vent or foot |
+| Clarinet, soprano sax, oboe | 33%, toward the tone holes | First effective open vent or outlet |
+| Lab trumpet, Franck tenor, Fiebig alto | 85%, toward the flare | Bell |
+| Generated tube | Inlet | Outlet |
+
+The starting points for reeds and brass are design approximations based on the recording guidance in section 12. They are not measured radiation boundaries. Chamber and Concert retain their relative widths within each region. Soloist uses the first half for flutes and the last half otherwise. Stored slider percentages are preserved, so older reed and brass sessions sound different. Changing excitation or fingering alone leaves the body type intact. Mono still uses a single outlet tap.
+
+L/R or M marks the pressure sampling positions. The diagram and DSP use the same open-vent length correction. Slide extension scales the column uniformly, so the diagram uses fractional positions on the reference tube. The flute cork stub is excluded from playback as before. The graphic does not add a separate resonator behind the embouchure.
+
+All eight standalone tests passed, including stereo checks for 241 fingerings on both solvers. The 43.44 s Debug VST3 capture passed with distinct left and right channels for every note. Reviewed all nine diagrams and checked mono and custom stereo indicators separately. During rapid transitions the editor timer can show the previous key briefly after the host meter advances.
+
+### 14. Inline bore controls
+
+The 720 × 516 editor puts Pickup and the stereo placement menu to the right of Bore profile. The teal input and blue output share the top track. The lower track spans the allowed pickup region and follows the sounding length. Drag L and R to position the stereo mics. Arrow keys change the selected mic by one percentage point, or 0.1 with Shift. Double-click a percentage to type it. Mono shows a fixed M at the active outlet. Both tracks stagger close handles vertically so users can still move them independently. MIDI and fingering details sit below the lower track. The audio parameters and saved positions are unchanged.
+
+The Linux Debug VST3 host passed all 241 notes. Reviewed all nine layouts in the 43.44 s capture against the SVG. Separate hosted checks moved both ports, changed placement, switched between stereo and mono, entered 0% for the right pickup and separated coincident mic markers and closely spaced ports.
+
+### 15. Orchestral models and key mapping
+
+Preset loads the dimensions, excitation, offsets, playing scheme, type and pickup defaults. Key mapping uses concert MIDI to select pressure multiplier, tension, partial, effective vent and variable tubing. Instrument type controls the boundary conditions and pickup region. These menus can be changed independently. Either change selects Custom while preserving the current geometry. The die picks a different named mapping on a successful roll. Host state retains the original fingering ID and saves the type separately. When restoring older states, infer type from the geometry base. The first nine bank IDs still refer to the original profiles. A longer 6 m editing range accommodates the new low brass.
+
+#### Sources and scope
+
+The first nine profiles use the publications cited in sections 1–7. The [bore data](../docs/physmod-imp/bores.csv) includes all 58 section lengths, representative diameters, calculated characteristic impedances and offsets. The [playing chart](../docs/physmod-imp/fingerings.csv) includes all 465 combinations, valve numbers, calculated path length, slide travel and corrected vent positions.
+
+I checked the published [music21 10.5.3 distribution](https://pypi.org/project/music21/10.5.3/) in music21/instrument.py for the lowest notes and transpositions. Flute C4, piccolo written D4 up an octave, English horn written B3 down a fifth, bassoon B♭1 and B♭ trumpet written F♯3 down a tone give the lower bounds below. The horn and tuba use the three-valve subset obtainable from nominal F1 and B♭0 fundamentals on partials 2–8, omitting the low seventh harmonic. The tuba subset starts above music21's D1 lower bound. The [OpenWind 0.12.4 distribution](https://pypi.org/project/openwind/0.12.4/) distinguishes reed mouth pressure and flute jet controls in technical/default_excitator_parameters.py. The displayed air factors are relative drive controls, not physical pressure measurements.
+
+| Added preset | Concert MIDI | Resting path mm | Playing model |
+| --- | --- | ---: | --- |
+| Concert flute | 60–96 | 660 | 17 mm cork offset, octave registers |
+| Piccolo | 74–103 | 295 | 9 mm cork offset, octave registers |
+| English horn | 52–83 | 790 | Conical double reed |
+| Bassoon | 34–65 | 2540 | Unfolded conical double reed |
+| B♭ trumpet | 52–82 | 1480 | Three valves, B♭2 fundamental |
+| Horn in F | 35–65 | 3700 | F side only, three valves |
+| BB♭ tuba | 28–58 | 5500 | Three valves, B♭0 fundamental |
+
+These seven are nominal models. Lengths approximate the half-wave scale at the reference fundamental, rounded for representative construction and end effects. Diameters and segment breaks are engineering estimates guided by the prior flute, oboe, trumpet and trombone reductions. The trumpet retains the laboratory model's straight tube diameter and two flare sections. The piccolo offset scales the existing 17 mm proxy. The woodwind maps use equivalent vents and octave overblowing, not mechanical finger charts. No new measured bore datasets were available. The upper limits describe the implemented registers. They do not establish concert intonation.
+
+#### Length, boundaries and microphone position
+
+For Carter's tenor and alto profiles the first section alone gains L × (2^(n/12) − 1), where L is the resting air path and n is position minus one. Two parallel legs make hand travel half the added length. Position seven gives 3786.56 mm with 554.53 mm travel for the tenor and 2830.55 mm with 414.52 mm travel for the alto. These are equal-temperament estimates from the cited closed lengths. The receiver and flare stay unchanged. For valved brass, add the compensated length to the second section. The sequence for lowering by 0–6 semitones is open, 2, 1, 12, 23, 13, 123. Real valve combinations require tuning corrections. Segment details preserves the resting dimensions while the diagram shows the live total.
+
+Both solvers use the selected pressure reflection coefficient at the drive plane. Open and corked transverse instruments use −0.96 at the active opening, reed valves +0.98 and lip valves +1. The custom Open / stopped option reflects +0.98 at the far end unless an earlier vent opens. These are simplified lossy boundaries. The physical cork behind the embouchure is outside the active column.
+
+The fixed mic rule supersedes the earlier note-relative placement. Both stereo mounts and the mono mount use the resting column. Opening a vent changes the pressure path only. Beyond that vent the pickup uses outlet pressure with a distance factor 1/(1 + d/0.25 m), a heuristic without propagation delay. Folded extra tubing adds acoustic path before downstream pickups. The bell mount remains on the bell. Motion of the external instrument and room acoustics are outside this model.
+
+#### Verification
+
+Nine standalone tests passed. PlayingBoreTest covers boundary returns, the two Carter slide lengths and fixed impulse arrival time across four fingerings. HoleTest checks both stereo taps with both solvers for all 465 notes. The hosted Linux Debug VST3 test passed all 16 map and type checks. Audio and video lasted 83.76 seconds with 2,094 frames. Sampling one frame per note gave exactly one pair of horizontal mic-marker coordinates per preset across the entire sweep. Decoded audio had finite nonzero signal in each channel of every note window. Levels vary considerably. These tests do not validate tuning or loudness against acoustic recordings. A separate hosted interaction changed Lissieu to the Assisi map, retained the Custom bore when changing type, then rolled an English horn map.
+
+
+### 16. Microphones and breath pressure
+
+The 720 × 640 editor gives Pickup method and Mic placement their own Microphones panel. The stereo menu identifies Instrument default, Chamber, Concert, Soloist and unmatched Custom positions. A hosted check selected Chamber, edited the left position to 25%, observed Custom and switched to mono and back. The 25% and 64% positions survived the switch. Mono displays its fixed destination.
+
+The [player model and spectral checks](dsp.md#player-parameters) supersede section 11. The host shows the requested partial. Aperiodic pressure feeds a lip valve, reed or delayed air jet. Fingering, tubing, overblowing and feedback determine which resonance sounds. The controlled comparison uses the first ten playable keys each of Concert flute, Clarinet body and Franck tenor. Listen to the comb first, then the pressure model for each instrument. The listening excerpts use individual gain adjustment. The full recording preserves plugin levels.
+
+### 17. Physics and automatic outlets
+
+Physics places Specific damping next to Advanced. The existing automation ID `attenuationDb`, 0–48 dB of total one-way loss and 0 dB double-click reset remain unchanged. This display rename introduces no length normalization. Segment details now sits beside the segment count.
+
+Pressure in measures from the left. Key mapping controls outlet behaviour independently of edited geometry and boundary type. All ten hole maps replace the blue Pressure out slider with an amber readout. Hole numbers count from the inlet. The dot shows the effective end after the chimney and fingering corrections in [ToneHoles](../source/audio-components/ToneHoles.h). It can sit downstream of the first open hole. With all holes closed the span ends at the reference termination. The model approximates the vent network with one effective outlet. It does not compute radiation from every open hole.
+
+Both solvers ignore manual `outputMm` for those ten maps and keep the loaded bore’s reference trim, including the clarinet’s 54.3 mm. The stored parameter remains available to legacy sessions and returns to use with Unrestricted or any of the six brass maps. Microphone mounts stay at their resting positions when the fingering changes.
+
+In the hosted Lissieu check, dragging the hidden outlet had no effect. Pressure in moved from 17 to 58.87 mm. Specific damping moved from 0 to 3.05 dB and double-click restored 0. Switching to Unrestricted brought the right handle back and dragging it set 121.19 mm. The final check ran without JUCE assertions. Nine standalone C++20 tests passed, including the first-open-hole rule and reference offsets in HoleTest.
+
+The final Linux Debug VST3 recording passed at 48 kHz stereo and 25 fps, 2,094 frames over 83.76 s. The host played all 465 mapped keys on 16 instruments, 200 ms each with 20 ms overlap. Sampling the readout once per note confirmed amber automatic outlets for all 303 woodwind notes and blue manual outlets for all 162 brass notes. Each preset retained one pair of microphone coordinates. Both channels had finite, nonzero RMS during 60–180 ms of every note. This legato check includes any residual energy from the preceding note. The separate isolated-note test above assesses tonal concentration.

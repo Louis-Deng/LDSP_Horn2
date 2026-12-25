@@ -8,7 +8,7 @@
 
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
-#include "../source/audio-components/ToneHoles.h"
+#include "../source/audio-components/PlayingBore.h"
 
 //==============================================================================
 LDSP_Horn2AudioProcessor::LDSP_Horn2AudioProcessor()
@@ -105,6 +105,7 @@ void LDSP_Horn2AudioProcessor::applyInstrument (int id)
     revision = 0;
     geometryBase = id;
     setValue ("fingering", float (id));
+    setValue ("bodyType", float (Instruments::bank[id].source));
     if (!id) return;
     const auto& preset = Instruments::bank[id];
     setValue ("excitation", preset.source == Instruments::Source::jet ? 2.0f
@@ -113,6 +114,9 @@ void LDSP_Horn2AudioProcessor::applyInstrument (int id)
     setValue ("outputMm", float (preset.outputMm));
     setValue ("attenuationDb", 0);
     setValue ("boreMethod", 1);
+    setValue ("pickup", 0);
+    setValue ("micLeft", 0);
+    setValue ("micRight", 100);
 }
 
 void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
@@ -120,7 +124,7 @@ void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
     // VST3 suppresses nested value notifications during incoming automation.
     // Republish the current dependent values after that callback returns.
     if (loading.exchange (true)) return;
-    for (auto* id : { "fingering", "excitation", "inputMm", "outputMm", "attenuationDb", "boreMethod" })
+    for (auto* id : { "fingering", "bodyType", "excitation", "inputMm", "outputMm", "attenuationDb", "boreMethod", "pickup", "micLeft", "micRight" })
     {
         auto* parameter = parameters.getParameter (id);
         parameter->beginChangeGesture();
@@ -172,8 +176,9 @@ Profile LDSP_Horn2AudioProcessor::profile() const
         result.count = editedCount.load();
     }
     result.fingering = fingeringIndex();
+    result.type = bodyType();
     result.midi = result.fingering ? held.load() : -1;
-    result.setOffsets (input->load(), output->load());
+    result.setPlayingOffsets (input->load(), output->load());
     return result;
 }
 
@@ -185,17 +190,11 @@ std::vector<Bore::Segment> LDSP_Horn2AudioProcessor::fullGeometry (const Profile
     return edited;
 }
 
-std::vector<Bore::Segment> LDSP_Horn2AudioProcessor::playingGeometry (const Profile& state) const
+void LDSP_Horn2AudioProcessor::preparePlayingBore (const Profile& state, double rate)
 {
     auto sections = state.trim (fullGeometry (state));
-    if (!state.fingering || state.midi < 0 || sections.empty()) return sections;
-    const auto note = Technique::lookup (state.fingering, state.midi);
-    if (note.playable)
-    {
-        ToneHoles::apply (sections, state.fingering, note.openMask, note.halfMask);
-        for (auto& part : sections) part.length *= note.lengthRatio;
-    }
-    return sections;
+    const auto mount = PlayingBore::configure (sections, state.fingering, state.midi, state.type);
+    prepared.prepare (rate, sections, state.loss, mount);
 }
 
 double LDSP_Horn2AudioProcessor::editSegment (int index, bool diameter, double mm)
@@ -204,7 +203,7 @@ double LDSP_Horn2AudioProcessor::editSegment (int index, bool diameter, double m
     auto sections = fullGeometry (state);
     if (index < 0 || size_t (index) >= sections.size() || !std::isfinite (mm)) return mm;
     auto& section = sections[size_t (index)];
-    mm = std::clamp (mm, 0.001, diameter ? 200.0 : 3000.0);
+    mm = std::clamp (mm, 0.001, diameter ? 200.0 : 6000.0);
     if (diameter) section.radius = mm / 2000;
     else
     {
@@ -212,7 +211,7 @@ double LDSP_Horn2AudioProcessor::editSegment (int index, bool diameter, double m
         for (const auto& part : sections)
             if (&part != &section) other += part.length * 1000;
         const double lower = std::max (0.001, std::ceil ((1 - other) * 1000 - 1e-7) / 1000);
-        const double upper = std::max (lower, std::floor ((3000 - other) * 1000 + 1e-7) / 1000);
+        const double upper = std::max (lower, std::floor ((6000 - other) * 1000 + 1e-7) / 1000);
         mm = std::clamp (mm, lower, upper);
         section.length = mm / 1000;
     }
@@ -292,7 +291,17 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
     if (!resetGeometry && !(locks & Profile::method)) setValue ("boreMethod", float (rng.nextBool()));
     if (!resetGeometry && !(locks & Profile::exciter)) setValue ("excitation", float (rng.nextInt (3)));
     setValue ("instrument", 0);
-    if (resetGeometry) setValue ("fingering", 0);
+    if (resetGeometry)
+    {
+        setValue ("fingering", 0);
+        setValue ("bodyType", 0);
+    }
+    else
+    {
+        // Draw a different named scheme on every successful roll.
+        const int map = 1 + (old.fingering + rng.nextInt (Instruments::count - 1)) % Instruments::count;
+        setValue ("fingering", float (map));
+    }
     editing = false;
     return true;
 }
@@ -305,7 +314,7 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     held = -1;
     voice.prepare (sampleRate);
     const auto initial = profile();
-    prepared.prepare (sampleRate, playingGeometry (initial), initial.loss);
+    preparePlayingBore (initial, sampleRate);
     voice.install (prepared);
     // A single producer owns the spare bore until the audio thread takes it.
     pending = initial;
@@ -318,7 +327,7 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
                 const auto next = profile();
                 if (next != pending)
                 {
-                    prepared.prepare (sampleRate, playingGeometry (next), next.loss);
+                    preparePlayingBore (next, sampleRate);
                     if (!editing && next == profile())
                     {
                         pending = next;
@@ -379,6 +388,10 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         }
         else if (voice.install (prepared)) ready = false;
     }
+    const auto body = bodyType();
+    voice.setPickups (pickup->load() >= 0.5f || buffer.getNumChannels() == 1,
+                      Instruments::pickupFraction (body, micLeft->load()),
+                      Instruments::pickupFraction (body, micRight->load()));
     const int preset = fingeringIndex();
     auto play = [&] (int midi, float velocity)
     {
@@ -390,7 +403,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             voice.reset();
             return;
         }
-        voice.noteOn (midi, velocity * fingering.air, fingering.tension, fingering.harmonic);
+        voice.noteOn (midi, velocity, preset, fingering);
     };
     if (lastMap != preset && held.load() >= 0) play (held.load(), lastVelocity);
     lastMap = preset;
@@ -399,9 +412,9 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     {
         while (cursor < end)
         {
-            const auto sample = voice.process (reed, waveguide, source == 2);
+            const auto sample = voice.processStereo (reed, waveguide, source == 2);
             for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
-                buffer.setSample (ch, cursor, sample);
+                buffer.setSample (ch, cursor, sample[std::size_t (ch)]);
             ++cursor;
         }
     };
@@ -465,6 +478,16 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
             for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks", "instrument", "inputMm", "outputMm" })
                 if (!state.getChildWithProperty ("id", id).isValid())
                     state.appendChild (juce::ValueTree ("PARAM", { { "id", id }, { "value", juce::String (id) == "totalLength" ? 180 : 0 } }), nullptr);
+            for (auto* id : { "pickup", "micLeft", "micRight" })
+                if (!state.getChildWithProperty ("id", id).isValid())
+                    state.appendChild (juce::ValueTree ("PARAM", { { "id", id },
+                        { "value", juce::String (id) == "micRight" ? 100 : 0 } }), nullptr);
+            if (!state.getChildWithProperty ("id", "bodyType").isValid())
+            {
+                const int base = state.getProperty ("geometryBase", state.getChildWithProperty ("id", "instrument")["value"]);
+                const auto type = Instruments::bank[juce::jlimit (0, Instruments::count, base)].source;
+                state.appendChild (juce::ValueTree ("PARAM", { { "id", "bodyType" }, { "value", int (type) } }), nullptr);
+            }
             // Before 0.4.4 the map always followed the retained geometry.
             if (!state.getChildWithProperty ("id", "fingering").isValid())
             {
@@ -483,11 +506,11 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
                 for (auto row : rows)
                 {
                     const double l = row["length"], r = row["radius"];
-                    if (!(l > 0 && l <= 3 && r > 0 && r <= 0.1)) break;
+                    if (!(l > 0 && l <= 6 && r > 0 && r <= 0.1)) break;
                     restored.push_back ({ l, r });
                     total += l * 1000;
                 }
-                if (int (restored.size()) == rows.getNumChildren() && total >= 0.999999 && total <= 3000.000001)
+                if (int (restored.size()) == rows.getNumChildren() && total >= 0.999999 && total <= 6000.000001)
                 {
                     std::lock_guard lock (segmentLock);
                     edited = std::move (restored);

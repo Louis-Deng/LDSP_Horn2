@@ -1,48 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="474" viewBox="0 0 720 474" font-family="sans-serif" font-weight="bold">
-  <rect width="720" height="474" fill="#171B1C"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="640" viewBox="0 0 720 640" font-family="sans-serif" font-weight="bold">
+  <rect width="720" height="640" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <g id="instrument-selector" transform="translate(390 11)">
-    <text x="-12" y="21" text-anchor="end" fill="#77BFEB" font-size="14">Instrument</text>
-    <rect width="216" height="32" rx="4" fill="#111718" stroke="#343E3F"/>
-    <text x="8" y="21" fill="#EAF0EE" font-size="14" font-weight="normal">Custom</text>
-    <path d="M195 14l6 5 6-5" stroke="#77BFEB" stroke-width="2" fill="none"/>
+  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.5.0</text>
+  <g id="playing-controls" transform="translate(0 14)" fill="#77BFEB" font-size="14">
+    <text x="20" y="56">Preset</text><text x="250" y="56">Key mapping</text><text x="480" y="56">Instrument type</text>
+    <g fill="#111718" stroke="#343E3F">
+      <rect x="20" y="61" width="220" height="32" rx="4"/>
+      <rect x="250" y="61" width="220" height="32" rx="4"/>
+      <rect x="480" y="61" width="220" height="32" rx="4"/>
+    </g>
+    <g fill="#EAF0EE"><text x="30" y="82">Franck tenor</text><text x="260" y="82">Franck tenor</text><text x="490" y="82">Lip valve / open</text></g>
+    <path d="M220 75l5 5 5-5M450 75l5 5 5-5M680 75l5 5 5-5" fill="none" stroke="#77BFEB"/>
   </g>
-  <text x="700" y="34" text-anchor="end" font-size="14" fill="#A6B6B2">v0.4.4</text>
-  <g id="excitation" transform="translate(20 66)">
-    <rect width="332" height="100" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
+  <g id="excitation" transform="translate(20 134)">
+    <rect width="332" height="56" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="14" y="-10" width="98" height="20" fill="#171B1C"/>
     <text x="63" y="6" text-anchor="middle" fill="#63D4BC" font-size="16">Excitation</text>
-    <rect x="16" y="26" width="300" height="56" rx="7" fill="#111718"/>
-    <rect x="20" y="30" width="97" height="48" rx="5" fill="#63D4BC"/>
-    <g text-anchor="middle" font-size="17">
-      <text x="68" y="60" fill="#111718">Lip</text>
-      <text x="166" y="60" fill="#A6B6B2">Reed</text>
-      <text x="263" y="60" fill="#A6B6B2">Air Jet</text>
-    </g>
+    <rect x="16" y="13" width="300" height="36" rx="7" fill="#111718"/>
+    <rect x="20" y="16" width="97" height="30" rx="5" fill="#63D4BC"/>
+    <g text-anchor="middle" font-size="16"><text x="68" y="37" fill="#111718">Lip</text><text x="166" y="37" fill="#A6B6B2">Reed</text><text x="263" y="37" fill="#A6B6B2">Air Jet</text></g>
   </g>
-  <g id="fingering" transform="translate(368 66)">
-    <text y="23" font-size="16" fill="#77BFEB">Fingering</text>
-    <rect x="94" width="238" height="36" rx="4" fill="#111718" stroke="#343E3F"/>
-    <text x="102" y="24" fill="#EAF0EE" font-size="15">Unrestricted</text>
-    <path d="M310 16l6 5 6-5" stroke="#77BFEB" stroke-width="2" fill="none"/>
+  <g id="physics" transform="translate(368 134)">
+    <rect width="332" height="56" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
+    <rect x="14" y="-10" width="80" height="20" fill="#171B1C"/>
+    <text x="54" y="6" text-anchor="middle" fill="#77BFEB" font-size="16">Physics</text>
+    <rect x="209" y="13" width="108" height="34" rx="7" fill="#343E3F"/>
+    <text x="263" y="35" text-anchor="middle" font-size="16" fill="#EAF0EE">Advanced</text>
+  <g id="specific-damping" transform="translate(168 28)">
+    <title>Specific damping, total one-way loss in dB</title>
+    <circle r="18" fill="#111718"/>
+    <path d="M-15 15 A21.21 21.21 0 1 1 15 15" stroke="#343E3F" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-15 15 A21.21 21.21 0 0 1 -17.64 -11.79" stroke="#EFB36E" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-13 -8.69L-8 -5.35" stroke="#EAF0EE" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="-148" y="-1" fill="#EAF0EE" font-size="13">Specific damping</text>
+    <text x="-148" y="17" fill="#EFB36E" font-size="14" font-weight="normal">3.00 dB</text>
+    <desc>The example shows 3 dB at a quarter turn of the square-law control range. Show lock-menu-open to inspect the checklist.</desc>
   </g>
-  <g id="tools" transform="translate(368 118)" text-anchor="middle" font-size="16">
-    <rect width="160" height="48" rx="7" fill="#343E3F"/>
-    <text x="80" y="30" fill="#EAF0EE">Advanced</text>
-    <rect x="172" width="160" height="48" rx="7" fill="#77BFEB"/>
-    <text x="252" y="30" fill="#111718">Segment details</text>
   </g>
-  <g id="bore-profile">
-    <desc>Input is measured from the left and output from the right. Drag the top and bottom markers to change the active span.</desc>
-    <rect x="20" y="194" width="680" height="260" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
+  <g id="bore-profile" transform="translate(0 28)">
+    <desc>Input is measured from the left and output from the right. Tone-hole mappings replace the right handle and distance with a read-only outlet and amber sounding point.</desc>
+    <rect x="20" y="194" width="680" height="302" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="34" y="184" width="122" height="20" fill="#171B1C"/>
     <text x="95" y="200" font-size="16" text-anchor="middle" fill="#77BFEB">Bore profile</text>
-    <rect x="36" y="216" width="648" height="168" rx="7" fill="#111718"/>
+    <rect x="36" y="216" width="648" height="210" rx="7" fill="#111718"/>
     <g font-size="15">
-      <text x="52" y="237" fill="#63D4BC">Input 18 mm</text>
+      <text x="52" y="237" fill="#63D4BC">Pressure in 18 mm</text>
       <text x="360" y="237" text-anchor="middle" fill="#EAF0EE">Total 180 mm</text>
-      <text x="668" y="237" text-anchor="end" fill="#77BFEB">Output 9 mm</text>
+      <g id="automatic-outlet" display="none" fill="#EFB36E">
+        <text x="668" y="237" text-anchor="end">Pressure out: Hole 3</text>
+        <circle cx="440" cy="301" r="3"/>
+      </g>
+      <text x="668" y="237" text-anchor="end" fill="#77BFEB">Pressure out 9 mm</text>
     </g>
     <defs>
       <linearGradient id="pipeFill" x1="0" y1="0" x2="0" y2="1">
@@ -58,25 +67,38 @@
     </g>
     <path stroke="#77BFEB" stroke-width="2" fill="none" d="M60 269H245V270H439V271H660 M60 351H245V350H439V349H660"/>
     <path stroke="#77BFEB" stroke-opacity=".45" d="M245 270v80 M439 271v78"/>
-    <path stroke="#343E3F" d="M60 254H660 M60 365H660"/>
+    <path stroke="#343E3F" d="M60 254H660 M120 365H630"/>
     <g id="input-marker" fill="#63D4BC">
       <path d="M111 247H129V255L120 263L111 255Z"/>
       <path d="M60 254H120V310" stroke="#63D4BC" fill="none"/>
     </g>
     <g id="output-marker" fill="#77BFEB">
-      <path d="M621 372H639V364L630 356L621 364Z"/>
-      <path d="M660 365H630V310" stroke="#77BFEB" fill="none"/>
+      <path d="M621 247H639V255L630 263L621 255Z"/>
+      <path d="M660 254H630V310" stroke="#77BFEB" fill="none"/>
     </g>
   </g>
-  <g id="woodwind-fingering" display="none">
-    <rect x="290" y="184" width="390" height="20" fill="#171B1C"/>
-    <text x="672" y="199" text-anchor="end" fill="#A6B6B2">MIDI 69   ·   Partial 1   ·   Open ○   Closed ●</text>
+  <g id="instrument-boundaries" transform="translate(0 28)" font-size="13" fill="#EFB36E" display="none">
+    <desc>Flute variant. The cork seals the head, the mouth hole opens through the upper wall. L and R stay mounted on the resting body.</desc>
+    <rect x="56" y="299" width="6" height="22" rx="2"/>
+    <text x="57" y="343">Cork</text>
+    <ellipse cx="80" cy="301" rx="6" ry="3" fill="#111718" stroke="#63D4BC" stroke-width="2"/>
+    <g id="valve-boundary" display="none">
+      <path d="M56 302L60 310L56 318 M64 302L60 310L64 318" stroke="#EFB36E" stroke-width="3"/>
+      <text x="57" y="343">Reed valve</text>
+    </g>
+    <text x="80" y="370" text-anchor="middle" fill="#63D4BC">L</text>
+    <text x="660" y="370" text-anchor="middle" fill="#77BFEB">R</text>
+  </g>
+  <g id="woodwind-fingering" transform="translate(0 28)" display="none">
+    <rect x="290" y="402" width="390" height="20" fill="#171B1C"/>
+    <text x="672" y="417" text-anchor="end" fill="#A6B6B2">MIDI 69   ·   Partial 1   ·   Open ○   Closed ●</text>
     <g stroke="#63D4BC" stroke-width="2" fill="#111718">
       <circle cx="376" cy="310" r="5"/><circle cx="405" cy="310" r="5"/>
       <circle cx="427" cy="310" r="5"/><circle cx="470" cy="310" r="5"/>
       <circle cx="521" cy="310" r="5"/><circle cx="585" cy="310" r="5" fill="#63D4BC"/>
     </g>
   </g>
+  <g transform="translate(0 70)">
   <g id="segment-count">
     <text x="40" y="426" fill="#EAF0EE" font-size="15">Segments</text>
     <rect x="146" y="418" width="136" height="6" rx="3" fill="#343E3F"/>
@@ -85,16 +107,8 @@
     <text x="320" y="426" fill="#EAF0EE" text-anchor="middle" font-size="15">3</text>
     <desc>The shared slider selects 1 to 512 segments. Draw one division for each internal boundary.</desc>
   </g>
-  <g id="attenuation" transform="translate(382 421)">
-    <title>Attenuation, total one-way loss in dB</title>
-    <circle r="18" fill="#111718"/>
-    <path d="M-15 15 A21.21 21.21 0 1 1 15 15" stroke="#343E3F" fill="none" stroke-width="3" stroke-linecap="round"/>
-    <path d="M-15 15 A21.21 21.21 0 0 1 -17.64 -11.79" stroke="#EFB36E" fill="none" stroke-width="3" stroke-linecap="round"/>
-    <path d="M-13 -8.69L-8 -5.35" stroke="#EAF0EE" stroke-width="2.5" stroke-linecap="round"/>
-    <text x="31" y="-3" fill="#EAF0EE" font-size="13">Attenuation</text>
-    <text x="31" y="15" fill="#EFB36E" font-size="14" font-weight="normal">3.00 dB</text>
-    <desc>The example shows 3 dB at a quarter turn of the square-law control range. Show lock-menu-open to inspect the checklist.</desc>
-  </g>
+  <rect x="356" y="405" width="132" height="32" rx="5" fill="#77BFEB"/>
+  <text x="422" y="426" font-size="15" text-anchor="middle" fill="#111718">Segment details</text>
   <g id="geometry" font-size="14" font-weight="normal" text-anchor="middle">
     <g id="roll">
       <title>Randomize unlocked settings</title>
@@ -112,7 +126,8 @@
     <rect x="614" y="405" width="68" height="32" rx="5" fill="#343E3F"/>
     <text x="648" y="426" fill="#EAF0EE">Reset</text>
   </g>
-  <g id="lock-menu-open" display="none" font-size="14" font-weight="normal" fill="#EAF0EE">
+  </g>
+  <g id="lock-menu-open" transform="translate(0 28)" display="none" font-size="14" font-weight="normal" fill="#EAF0EE">
     <desc>Hide this group to review the closed state. Example locks keep total length and excitation fixed.</desc>
     <rect x="356" y="118" width="250" height="280" rx="9" fill="#111718" stroke="#77BFEB"/>
     <text x="372" y="143" font-weight="bold">Randomization locks</text>
@@ -121,7 +136,7 @@
     <g transform="translate(372 198)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><text x="28">Segment count</text></g>
     <g transform="translate(372 228)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><text x="28">Segment lengths</text></g>
     <g transform="translate(372 258)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><text x="28">Bore diameters</text></g>
-    <g transform="translate(372 288)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><text x="28">Attenuation</text></g>
+    <g transform="translate(372 288)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><text x="28">Specific damping</text></g>
     <g transform="translate(372 318)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><path d="M3 -4l4 4 6-8" fill="none" stroke="#63D4BC" stroke-width="2.5"/><text x="28">Total length</text></g>
     <g transform="translate(372 348)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><text x="28">Bore method</text></g>
     <g transform="translate(372 378)"><rect y="-12" width="16" height="16" rx="3" fill="#222829" stroke="#A6B6B2"/><path d="M3 -4l4 4 6-8" fill="none" stroke="#63D4BC" stroke-width="2.5"/><text x="28">Excitation</text></g>
@@ -148,5 +163,25 @@
       <text x="289" y="90">519.400</text>
       <text x="545" y="90">16.000</text>
     </g>
+  </g>
+  <g id="microphones" transform="translate(20 552)" font-size="15" fill="#EAF0EE">
+    <rect width="680" height="68" rx="9" fill="#222829" stroke="#FFFFFF" stroke-opacity=".8"/>
+    <rect x="14" y="-10" width="134" height="20" fill="#171B1C"/>
+    <text x="81" y="6" text-anchor="middle" fill="#77BFEB" font-size="17">Microphones</text>
+    <text x="20" y="42">Pickup method:</text>
+    <text x="348" y="42">Mic placement:</text>
+    <g fill="#111718" stroke="#343E3F">
+      <rect x="145" y="19" width="166" height="36" rx="4"/>
+      <rect x="472" y="19" width="188" height="36" rx="4"/>
+    </g>
+    <text x="156" y="42" font-weight="normal">Stereo mic</text>
+    <text x="483" y="42" font-weight="normal">Instrument default</text>
+    <path d="M287 35l6 5 6-5M636 35l6 5 6-5" stroke="#77BFEB" fill="none" stroke-width="2"/>
+  </g>
+  <g id="mic-markers" transform="translate(0 28)" font-size="14" fill="#111718" text-anchor="middle">
+    <circle cx="120" cy="365" r="10" stroke="#63D4BC" stroke-width="2"/>
+    <circle cx="630" cy="365" r="10" stroke="#77BFEB" stroke-width="2"/>
+    <text x="120" y="370" fill="#63D4BC">L</text><text x="630" y="370" fill="#77BFEB">R</text>
+    <text x="52" y="417" text-anchor="start" fill="#A6B6B2">L 0.0%    R 100.0%</text>
   </g>
 </svg>

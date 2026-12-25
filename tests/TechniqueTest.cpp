@@ -1,12 +1,13 @@
 #include "../source/audio-components/Technique.h"
+#include "../Source/audio-components/HornVoice.h"
 #include <cassert>
 
 int main()
 {
     using namespace Technique;
-    assert (!lookup (-1, 60).playable && !lookup (10, 60).playable);
-    constexpr int expected[] { 128, 25, 25, 25, 33, 32, 32, 7, 31, 31 };
-    for (int id = 0; id < 10; ++id)
+    assert (!lookup (-1, 60).playable && !lookup (17, 60).playable);
+    constexpr int expected[] { 128, 25, 25, 25, 33, 32, 32, 7, 31, 31, 37, 30, 32, 32, 31, 31, 31 };
+    for (int id = 0; id < int (maps.size()); ++id)
     {
         int count = 0;
         assert (lookup (id, example (id)).playable);
@@ -15,14 +16,17 @@ int main()
             const auto note = lookup (id, key);
             if (!note.playable) continue;
             ++count;
+            constexpr int roots[] { 0, 62, 62, 62, 50, 56, 58, 62, 34, 39, 60, 74, 52, 34, 46, 29, 22 };
+            assert (fundamentalMidi (id, key) == (id ? roots[id] : key));
             assert (key >= 0 && key <= 127);
             assert ((note.openMask >> holeCount (id)) == 0);
             assert ((note.halfMask & ~note.openMask) == 0);
             assert (note.air > 0 && note.tension >= 0 && note.tension <= 1);
-            if (id >= 8)
+            if (slideMap (id) || valveMap (id))
             {
-                assert (note.position >= 1 && note.position <= 7);
-                const int fundamental = id == 8 ? 34 : 39;
+                if (slideMap (id)) assert (note.position >= 1 && note.position <= 7);
+                else assert (note.position == 0 && note.valves <= 7);
+                const int fundamental = roots[id];
                 assert (std::lround (fundamental + 12 * std::log2 (note.harmonic / note.lengthRatio)) == key);
             }
         }
@@ -36,4 +40,18 @@ int main()
     assert (lookup (6, 74).harmonic == 2 && lookup (6, 86).harmonic == 4);
     assert (!lookup (7, 75).playable && lookup (7, 81).harmonic == 3);
     assert (lookup (8, 40).position == 7 && lookup (9, 51).position == 1);
+
+    // Hold geometry and breath constant to check that key changes do not reseed the pressure history.
+    HornVoice held, legato;
+    for (auto* voice : { &held, &legato })
+    {
+        voice->prepare (48000);
+        voice->noteOn (62, 0.8f, 1, lookup (1, 62));
+    }
+    for (int sample = 0; sample < 18240; ++sample)
+    {
+        if (sample == 8640) legato.noteOn (63, 0.8f, 1, lookup (1, 62));
+        if (sample == 9600) legato.noteOff (62);
+        assert (held.process (false, false) == legato.process (false, false));
+    }
 }

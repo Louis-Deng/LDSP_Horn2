@@ -1,5 +1,6 @@
 #pragma once
 #include "Bore.h"
+#include "../../source/audio-components/Technique.h"
 #include "../../source/audio-components/InstrumentPresets.h"
 
 struct Profile
@@ -12,10 +13,17 @@ struct Profile
     unsigned revision = 0;
     double editedMm = 0;
     int midi = -1, fingering = 0;
+    Instruments::Source type = Instruments::Source::manual;
 
     double totalMm() const
     {
         return revision ? editedMm : (instrument ? Instruments::totalMm (instrument) : mm);
+    }
+
+    void setPlayingOffsets (double input, double manualOutput)
+    {
+        // Vent positions reference the original all-closed span of this bore.
+        setOffsets (input, Technique::holeCount (fingering) ? Instruments::bank[instrument].outputMm : manualOutput);
     }
 
     void setOffsets (double input, double output)

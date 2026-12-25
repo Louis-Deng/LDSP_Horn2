@@ -67,6 +67,11 @@ public:
         return names;
     }
 
+    static juce::StringArray typeNames()
+    {
+        return { "Open / open", "Cork + jet / open", "Reed valve / open", "Lip valve / open", "Open / stopped" };
+    }
+
     static juce::StringArray fingeringNames()
     {
         auto names = instrumentNames();
@@ -87,21 +92,30 @@ public:
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "lengthSeed", 1 }, "Length seed", 0, 65535, 0),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "diameterSeed", 1 }, "Diameter seed", 0, 65535, 0),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "totalLength", 1 }, "Length (mm)", 30, 540, 180),
-          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "attenuationDb", 1 }, "Attenuation",
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "attenuationDb", 1 }, "Specific damping",
               juce::NormalisableRange<float> (0, 48, 0.01f, 0.5f), 0.0f,
               juce::AudioParameterFloatAttributes().withLabel ("dB")),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "extendedCount", 1 }, "Extended segments", 0, 512, 0),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "locks", 1 }, "Randomization locks", 0, 127, 0),
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "instrument", 1 },
               "Bore preset", instrumentNames(), 0),
-          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "inputMm", 1 }, "Input from left (mm)",
-              juce::NormalisableRange<float> (0, 3000, 0.01f), 0),
-          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "outputMm", 1 }, "Output from right (mm)",
-              juce::NormalisableRange<float> (0, 3000, 0.01f), 0),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "inputMm", 1 }, "Pressure in from left (mm)",
+              juce::NormalisableRange<float> (0, 6000, 0.01f), 0),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "outputMm", 1 }, "Pressure out from right (mm)",
+              juce::NormalisableRange<float> (0, 6000, 0.01f), 0),
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "fingering", 1 },
-              "Fingering", fingeringNames(), 0) }
+              "Fingering", fingeringNames(), 0),
+          std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "pickup", 1 },
+              "Pickup", juce::StringArray { "Stereo mic", "Mono mic" }, 0),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "micLeft", 1 }, "Left mic (%)",
+              juce::NormalisableRange<float> (0, 100, 0.1f), 0),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "micRight", 1 }, "Right mic (%)",
+              juce::NormalisableRange<float> (0, 100, 0.1f), 100),
+          std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "bodyType", 1 },
+              "Instrument type", typeNames(), 0) }
     };
 
+    Instruments::Source bodyType() const { return static_cast<Instruments::Source> (int (typeParameter->load())); }
     int fingeringIndex() const { return int (mapParameter->load()); }
     int displayInstrument() const { return int (instrument->load()); }
     int excitationIndex() const { return int (excitation->load()); }
@@ -123,7 +137,8 @@ private:
     std::atomic<bool> loading { false };
     const std::atomic<float>* input = parameters.getRawParameterValue ("inputMm");
     const std::atomic<float>* output = parameters.getRawParameterValue ("outputMm");
-    std::vector<Bore::Segment> playingGeometry (const Profile&) const;
+    const std::atomic<float>* typeParameter = parameters.getRawParameterValue ("bodyType");
+    void preparePlayingBore (const Profile&, double);
     mutable std::mutex segmentLock;
     std::vector<Bore::Segment> edited;
     unsigned nextRevision = 0;
@@ -132,6 +147,9 @@ private:
     std::atomic<double> editedLength { 0 };
     int lastMap = 0;
     float lastVelocity = 0;
+    const std::atomic<float>* pickup = parameters.getRawParameterValue ("pickup");
+    const std::atomic<float>* micLeft = parameters.getRawParameterValue ("micLeft");
+    const std::atomic<float>* micRight = parameters.getRawParameterValue ("micRight");
     HornVoice voice;
     Bore prepared;
     Profile pending;

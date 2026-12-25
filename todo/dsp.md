@@ -12,12 +12,12 @@ See the [shared plan](plan.md) and [acoustic theory](../docs/physmod-imp/theory.
 - [x] [Bore.h](../Source/audio-components/Bore.h) implements the Q1 and Q2 inlet responses with the same integer delays and radiation filter. Both run continuously on one drive. Changing the bore selector switches between mathematically equivalent outputs, so expect little or no audible difference with this fixture.
 - [x] Q1 multiplies the transmission matrices as delay polynomials and realizes their pressure/flow ratio as a sparse IIR. This avoids IFFT truncation and block latency for each prepared geometry. Q2 uses circular buffers and scattering. Both adapt the 8 mm reflection filter by frequency warping, an approximation pending validation against reflpoly.m.
 - [x] [BoreTest.cpp](../tests/BoreTest.cpp) passed at 32, 44.1, 48, 88.2, 96 and 192 kHz. The test checks inlet scaling, first junction return, decay, feedback, reset and parity during sustained switching. Run from the repository root with `c++ -std=c++20 -O2 tests/BoreTest.cpp -o Builds/test-bore && Builds/test-bore`.
-- [x] [HornVoice.h](../Source/audio-components/HornVoice.h) is a monophonic prototype. MIDI pitch periodically modulates the valve opening. Inlet feedback and breath pressure act on lip and reed openings in opposite directions. A closed-form Bernoulli flow solution includes instantaneous bore impedance. The listener hears DC-filtered, limited inlet pressure.
-- [x] [VoiceTest.cpp](../tests/VoiceTest.cpp) passed for Matrix and Waveguide with both Lip and Reed at 44.1, 48, 88.2 and 96 kHz. The test checks reset silence, bounded finite output, MIDI notes 57/69/81 at 220/440/880 Hz, stale note-offs and decay after release. Run `c++ -std=c++20 -O2 tests/VoiceTest.cpp -o Builds/test-voice && Builds/test-voice`.
-- [ ] Replace periodic opening modulation with self-oscillating mechanical lip and reed dynamics. Verify onset and stability across playing pressures.
+- [x] [HornVoice.h](../Source/audio-components/HornVoice.h) drives a monophonic bore from [aperiodic pressure](../source/audio-components/PressureDrive.h). See [player parameters](#player-parameters) below.
+- [x] [VoiceTest](../tests/VoiceTest.cpp) covers both solvers and all three sources at 44.1, 48, 88.2 and 96 kHz. It checks reinitialization, stale note-offs, bounded output, release and identical Unrestricted output for keys 45 and 93 under identical pressure and geometry.
+- [ ] Compare onset, register selection and pitch stability with recorded players across a wider range of blowing pressures.
 - [x] Compared the three-section impulse against the [updated MATLAB functions](../matlab/README.md) in GNU Octave 9.4. [ReferenceTest.cpp](../tests/ReferenceTest.cpp) passed at 32, 44.1, 48, 88.2, 96 and 192 kHz. The largest normalized C++ error was under 2.73 × 10⁻⁸. With the same IIR termination, the Q1 and Q2 complex spectra differed by less than 2.15 × 10⁻¹⁰ after normalization.
 - [x] Verified the 350 mm single-cylinder fixture at 44.1 kHz. [BoreTest.cpp](../tests/BoreTest.cpp) also exercises generated profiles at 3, 4, 128 and 257 sections. The last case checks the shared generator beyond the legacy 128-section limit.
-- [ ] Add thermoviscous losses and compute radiated sound. The current bore output is normalized inlet pressure only.
+- [ ] Add thermoviscous losses and external radiation. The current microphones estimate normalized pressure at selected positions.
 - [x] The 0.4.1 development build of the hosted Debug VST3 passed the MIDI audio smoke test and UI automation and preset checks. The host reported finite stereo output.
 - [ ] Compare rendered audio for all four combinations in a DAW and test switching under sustained notes.
 
@@ -31,17 +31,17 @@ The segment count describes the requested geometry. The effective number of prop
 
 ## Host sample rate
 
-On every `prepareToPlay`, pass the current host rate to `HornVoice::prepare`. Recompute the 5 ms control smoothing, 20 Hz DC blocker, integer section delays and radiation biquad. Rebuild the Q1 transfer polynomials from those delays and coefficients. A new note sets phase increment in radians per sample using the current rate. Preparation clears active notes, filter states and delay histories. A held note needs a new note-on after a host rate change.
+On every `prepareToPlay`, pass the current host rate to `HornVoice::prepare`. Recompute the 5 ms control smoothing, 20 Hz DC blocker, integer section delays and radiation biquad. Rebuild the Q1 transfer polynomials from those delays and coefficients. Prepare the breath filters and recompute jet travel in samples at the current rate. Preparation clears active notes, filter states and delay histories. A held note needs a new note-on after a host rate change.
 
-The 44.1 kHz constant is the calibration rate of Scavone’s 8 mm filter. For an outlet radius $a$ in metres, the frequency substitution uses the effective rate $f_s a / 0.008$ to approximate the low-frequency delay. It does not refit the radiation response at high frequencies. The original three-cylinder fixture rounds each one-way delay to the nearest sample, so resonances can shift with rate. MIDI valve frequency remains independent of those shifts.
+The 44.1 kHz constant is the calibration rate of Scavone’s 8 mm filter. For an outlet radius $a$ in metres, the frequency substitution uses the effective rate $f_s a / 0.008$ to approximate the low-frequency delay. It does not refit the radiation response at high frequencies. The original three-cylinder fixture rounds each one-way delay to the nearest sample, so resonances can shift with rate.
 
-The bore and voice tests reuse an instance across rate increases and decreases. The bore test checks the first odd-sample echo against the warped radiation filter's second impulse sample, which isolates the outlet from even-length junction reflections. The voice test checks silence after reconfiguration, the first sample against the expected smoothing, DC and pitch coefficients, and the sustained MIDI frequencies.
+The bore and voice tests reuse an instance across rate increases and decreases. The bore test checks the first odd-sample echo against the warped radiation filter's second impulse sample, which isolates the outlet from even-length junction reflections. [PressureDriveTest](../tests/PressureDriveTest.cpp) checks repeatable noise after reset, fluctuations without 50 ms repetition, settling under constant drive and response to returning pressure at five rates from 32 to 192 kHz.
 
 ## Shared acoustic interface
 
 Use `Bore::prepare(sampleRate)` for the original three-cylinder regression fixture and `reset()` to clear all acoustic state. Before calling `process(U, waveguide)`, read `feedback(waveguide)` for the returning contribution to normalized pressure. The result of processing is $p_{in}/Z_{c,1}=U+\text{feedback}$.
 
-For variable geometry, configure each bore from the same inlet-to-outlet list of lengths and radii, air properties, sample rate, losses and termination. Keep geometry in metres, pressure in Pa and volume flow in m³/s. Prepare storage before playback. Put new audio headers in `Source/audio-components/`.
+For variable geometry, configure each bore from the same inlet-to-outlet list of lengths and radii, air properties, sample rate, losses and termination. Keep geometry in metres, pressure in Pa and volume flow in m³/s. Prepare storage before playback. Put new audio headers in `source/audio-components/`.
 
 For the planned mechanical excitation and radiated output, use the following per-sample sequence regardless of host block size.
 
@@ -57,7 +57,7 @@ For the planned mechanical excitation and radiated output, use the following per
 3. **Fractional delays.** Retain integer mode for regression tests. Add stable fractional delays to Q2 and use the same physical lengths for Q1. Check tuning and phase at multiple sample rates, including short sections where a naive delay would round to zero.
 4. **Propagation losses.** Add matched thermoviscous attenuation and dispersion to both engines, with a bypass for the MATLAB baseline. Check resonance widths and passive decay.
 5. **Radiation.** Fit the outlet reflection for each supported radius and sample rate against the Levine–Schwinger approximation. Reserve the supplied IIR coefficients for the 8 mm, 44.1 kHz fixture. Derive outlet flow in Q2 from incident and reflected pressure waves and compare it with Q1 before applying the shared listener model.
-6. **Excitation and integration.** Implement independent lip and reed models with distinct opening dynamics, pressure-dependent flow and closure. First exercise both with a prescribed returning wave, then close the loop with each bore. Prepare resources in `prepareToPlay`, render in `processBlock` and restore both selections from plugin state.
+6. **Excitation and integration.** Validate the implemented one-degree-of-freedom lip and reed valves against recorded transient and steady-state behaviour. Compare the reduced jet model against a measured jet response.
 
 ## Verification and switching
 
@@ -67,4 +67,18 @@ For the planned mechanical excitation and radiated output, use the following per
 
 ### Playing techniques
 
-The [register maps](../source/audio-components/Technique.h) control fingering, slide length, air and tension. The [vent model](../source/audio-components/ToneHoles.h) prepares each bore away from the audio callback. See the [playing research](plan.md#7-segment-editing-and-playable-notes) for assumptions. Run TechniqueTest and HoleTest with C++20 and assertions enabled to check the maps and all 482 playable pitch/solver combinations.
+The [register maps](../source/audio-components/Technique.h) control fingering, slide length, air and tension. The [vent model](../source/audio-components/ToneHoles.h) prepares each bore away from the audio callback. See the [playing research](plan.md#7-segment-editing-and-playable-notes) for assumptions. Run TechniqueTest, PlayingBoreTest and HoleTest with C++20 and assertions enabled to check fixed microphone positions, boundaries, mappings and all 930 playable pitch/solver combinations. See the [orchestral model notes](plan.md#15-orchestral-models-and-key-mapping).
+
+### Player parameters
+
+The parameter references come from [OpenWind 0.12.4](https://pypi.org/project/openwind/0.12.4/), file `openwind/technical/default_excitator_parameters.py`. These examples supply starting points for the three source families. They do not measure each preset instrument.
+
+| Source | Reference values | Horn2 choices |
+| --- | --- | --- |
+| Air jet | FLUTE gives 25 m/s, 4 mm to the edge and convection at half jet speed | Interpolate delay at 0.008 m divided by speed. Focus scales speed and the 400 and 900 Hz filter corners. The −25 feedback gain accounts for the model’s −0.96 inlet reflection and jet direction. |
+| Reed | WOODWIND_REED_SCALED cites Chabassier and Auvray, DAFx20in22, table 1. It uses 2700 Hz, Q 6, 5 kPa closure, γ 0.45 and ζ 0.35 | Keep the frequency, closure scale and ζ. Use a pressure coefficient of 0.55 before velocity and air scaling. Effective Q 0.65 damps excessive high modes in this reduced model. |
+| Lip | LIPS and LIPS_SCALED cite Fréour et al., JASA 2020. Rest frequency 382 Hz, Q about 3.33, pressure scale 1152 Pa and mouth pressure 5500 Pa | Brass maps set rest frequency from the resting tube and requested partial. Focus adjusts stiffness. Other mappings use 382 Hz as the starting value. |
+
+Velocity and mapped air drive a 5 ms envelope with synthesized drift and turbulence filtered at 9 Hz and 4.5 kHz. These modulation levels and filters are design choices. The valves respond to pressure difference with opposite opening directions. The jet responds to a delayed perturbation. No MIDI-frequency pulse generator remains. The current algorithm estimates mechanical force using the previous flow and then solves a simplified Bernoulli relation.
+
+For each of 465 isolated notes at 48 kHz and velocity 0.8, subtract the mean over 250–500 ms, apply a Hann window and measure the strongest bin as a share of power from 40 Hz up at 4 Hz resolution. Median shares were 0.344% for mouth pressure, 50.97% for left output and 40.12% for right output. The first four clarinet left peaks were 188, 196, 208 and 220 Hz. Six of 30 piccolo notes had no left bin above 10%. Some bassoon and lab trumpet notes favor higher modes. Spectral concentration shows that the coupled model generates tones from aperiodic pressure. It does not establish intonation or realism.

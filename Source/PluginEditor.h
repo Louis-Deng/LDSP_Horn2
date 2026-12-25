@@ -25,8 +25,23 @@ private:
     {
         void paint (juce::Graphics&) override;
     };
-    juce::ComboBox fingering { "Fingering" };
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> mapAttachment;
+    juce::ComboBox pickup { "Pickup method" }, placement { "Mic placement" };
+    struct MicMarker final : juce::Slider
+    {
+        bool right = false;
+        void paint (juce::Graphics&) override;
+        bool hitTest (int x, int) override { return std::abs (float (x) - getPositionOfValue (getValue())) <= 12; }
+        bool keyPressed (const juce::KeyPress&) override;
+    };
+    std::array<MicMarker, 2> mic;
+    std::array<juce::Label, 2> micValues;
+    void positionMarkers();
+    juce::Range<int> pickupRange;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> pickupAttachment;
+    std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, 2> micAttachments;
+    void updatePickup();
+    juce::ComboBox fingering { "Key mapping" }, bodyType { "Instrument type" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> mapAttachment, typeAttachment;
     juce::ComboBox instrument { "Instrument" };
     class SegmentWindow;
     std::unique_ptr<SegmentWindow> segmentWindow;
@@ -57,6 +72,7 @@ private:
     {
         explicit PortMarker (bool fromRight) : output (fromRight) {}
         const bool output;
+        bool hitTest (int x, int) override { return std::abs (float (x) - getPositionOfValue (getValue())) <= 12; }
         double limit = 0;
         bool dragging = false;
         void paint (juce::Graphics&) override;

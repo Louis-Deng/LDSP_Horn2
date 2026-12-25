@@ -8,23 +8,31 @@ See [SETUP.md](SETUP.md) for installation, platform builds, and editor configura
 
 Play a MIDI note and select **Lip**, **Reed** or **Air Jet**. Waveguide is the default. Open **Advanced** to compare it with Matrix.
 
-Choose **Instrument** to load a [published bore approximation](todo/plan.md#instrument-bore-research-log) with its excitation, port positions and fingering map. Use **Fingering** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Any edit switches the selector to **Custom**. Source, loss, method and port changes keep the loaded cylinders. Changing segment count generates a new bore.
+Choose **Preset** to load one of [16 instrument models](todo/plan.md#15-orchestral-models-and-key-mapping). **Instrument type** selects the inlet and outlet conditions independently of excitation. Use **Key mapping** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Any edit switches the selector to **Custom**. Source, loss, method and port changes keep the loaded cylinders. Changing segment count generates a new bore.
 
-Drag the top marker to set the input from the left and the bottom marker to set the output from the right. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers use the span between markers. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 3000 mm.
+Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot marks the effective acoustic outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers use the same active span. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
 
 See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. Filled holes are closed, hollow holes open and barred holes half open. Unsupported notes mute the voice. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
 
-Set **Segments** from 1 to 512. Click the die to roll a new sound. Open the checklist beside it to keep checked settings fixed. Locking lengths also preserves count and total length. Locking diameters preserves count. **Reset** keeps the count, selectors and locks while restoring the seed-zero profile, 180 mm, ports at both ends and 0 dB added loss.
+Set **Segments** from 1 to 512. Click the die to roll a new sound and a different key mapping. Open the checklist beside it to keep checked settings fixed. Locking lengths also preserves count and total length. Locking diameters preserves count. **Reset** keeps the count, excitation, solver and locks while restoring the seed-zero profile, 180 mm, ports at both ends and 0 dB added loss.
 
-**Attenuation** controls the total one-way loss from 0 to 48 dB. The default and minimum are 0 dB, which preserves the existing outlet reflection. Double-click to restore 0 dB. Each section receives the same share. The diagram shows the requested geometry, which can have more sections than the delay line resolves. See [selective randomization](todo/randomize.md).
+In **Physics**, **Specific damping** controls the total one-way loss from 0 to 48 dB. The default and minimum are 0 dB, which preserves the existing outlet reflection. Double-click to restore 0 dB. Each section receives the same share. The diagram shows the requested geometry, which can have more sections than the delay line resolves. See [selective randomization](todo/randomize.md).
 
-The monophonic prototype monitors inlet pressure. MIDI drives periodic jet deflection or valve motion with pressure feedback. Mechanical excitation models and radiated output are in development.
+In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The diagram marks the flute cork or the reed or lip valve in amber. Stereo starts at the flute embouchure, reed tone-hole region or brass flare and ends at the resting outlet. In stereo, **Mic placement** offers Instrument default, Chamber, Concert and Soloist. Moving a marker to an unmatched position selects Custom. For custom placement, drag L and R below the bore within the [available pickup region](todo/plan.md#13-closed-ends-and-pickup-regions) or double-click either percentage to type a position. Mono stays at the resting outlet. Fingerings move the effective vent (amber dot) independently of the mics. The slide or valve tubing changes the live total length. Segment details edits the resting geometry. See [placement references and limitations](todo/plan.md#12-microphones-and-recording-references).
+
+The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The [pressure model](todo/dsp.md) is a synthesis approximation. Output can favor a different resonance from the requested partial.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
-Hosted tests use the [12-note legato clarinet sequence](todo/plan.md#hosted-capture).
+Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-capture).
 
 ## Features and major updates
+
+### 0.5.0
+
+- Expanded the bank to 16 instruments with 465 playable fingerings, automatic tone-hole outlets and variable slide and valve lengths.
+- Replaced periodic excitation with a breath-pressure model for lips, reeds and air jets.
+- Added microphone placement presets, independent key mapping and instrument type controls, and a Physics panel with Specific damping.
 
 ### 0.4.4
 

@@ -1,10 +1,11 @@
 #pragma once
 
 #include "Bore.h"
+#include "../../source/audio-components/PressureDrive.h"
+#include "../../source/audio-components/Technique.h"
 #include <numbers>
 
-// Monophonic prototype. MIDI drives periodic valve motion until a mechanical
-// model replaces it. Pressure and flow use a common normalized Zc = 1 scale.
+// Monophonic pressure-driven voice with one feedback path per active bore.
 class HornVoice
 {
 public:
@@ -16,6 +17,7 @@ public:
     void prepare (double rate)
     {
         sampleRate = rate;
+        mouth.prepare (rate);
         // Reserve both render slots at maximum resolution before playback.
         for (auto& bore : profiles)
             bore.prepareRandom (rate, maxSegments, 0);
@@ -40,7 +42,13 @@ public:
         profiles[slot].reset();
         active = -1;
         focus = focusTarget = 0;
-        phase = increment = breath = target = dc = jetBlend = blend = 0.0;
+        mouth.reset();
+        drivers = {};
+        lipRest = lipTarget = 382;
+        dc = {};
+        positions = targets;
+        monoMix = mono ? 1.0 : 0.0;
+        breath = target = jetBlend = blend = 0.0;
     }
 
     void selectGeometry (int count, int seed) noexcept
@@ -53,21 +61,24 @@ public:
     {
         if (fadeRemaining != 0 || !ready.healthy()) return false;
         std::swap (profiles[1 - slot], ready);
+        drivers[1 - slot] = {};
         destination = current;
-        if (breath < 1e-12 && std::abs (dc) < 1e-12) finishTransition();
+        if (breath < 1e-12 && std::abs (dc[0]) < 1e-12) finishTransition();
         else fadeRemaining = fadeSamples;
         return true;
     }
 
-    void noteOn (int note, float velocity, float tension = 0, int harmonic = 1) noexcept
+    void noteOn (int note, float velocity, int map = 0, Technique::Note technique = {}) noexcept
     {
         if (sampleRate <= 0.0) return;
+        // Key identity is used only for legato note ownership. Brass
+        // embouchure stiffness follows the register on the resting tube.
         active = note;
-        increment = 2.0 * std::numbers::pi * 440.0 * std::exp2 ((note - 69) / 12.0) / sampleRate;
-        target = velocity;
-        // MIDI already specifies sounding pitch. Higher partials change the
-        // drive spectrum and aperture, without multiplying that pitch again.
-        focusTarget = 0.7 * tension + 0.04 * (harmonic - 1);
+        const bool brass = map == 7 || Technique::slideMap (map) || Technique::valveMap (map);
+        lipTarget = brass ? 440.0 * std::exp2 ((Technique::fundamentalMidi (map, 0) - 69) / 12.0)
+                              * technique.harmonic : 382.0;
+        target = velocity * technique.air;
+        focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
     }
 
     void noteOff (int note) noexcept
@@ -81,13 +92,30 @@ public:
 
     float process (bool reed, bool waveguide, bool jet = false) noexcept
     {
-        if (sampleRate <= 0.0) return 0.0f;
+        return processStereo (reed, waveguide, jet)[0];
+    }
+
+    void setPickups (bool monoMic, double left, double right) noexcept
+    {
+        mono = monoMic;
+        targets = { left, right };
+        if (active < 0 && breath < 1e-12)
+        {
+            positions = targets;
+            monoMix = mono ? 1.0 : 0.0;
+        }
+    }
+
+    std::array<float, 2> processStereo (bool reed, bool waveguide, bool jet) noexcept
+    {
+        if (sampleRate <= 0.0) return {};
         // Finish a transition before following a newer automation request.
         if (fadeRemaining == 0 && requested != current)
         {
             destination = requested;
+            drivers[1 - slot] = {};
             profiles[1 - slot].prepareRandom (sampleRate, destination.count, destination.seed);
-            if (breath < 1.0e-12 && std::abs (dc) < 1.0e-12)
+            if (breath < 1.0e-12 && std::abs (dc[0]) < 1.0e-12)
                 finishTransition();
             else
                 fadeRemaining = fadeSamples;
@@ -96,51 +124,53 @@ public:
         breath += smoothing * (target - breath);
         blend += smoothing * (double (reed) - blend);
         jetBlend += smoothing * (double (jet) - jetBlend);
-        phase += increment;
-        if (phase >= 2.0 * std::numbers::pi) phase -= 2.0 * std::numbers::pi;
-
         focus += smoothing * (focusTarget - focus);
-        const double motion = std::sin (phase) * (1.0 + 0.35 * focus * std::cos (phase));
-        double inlet = render (profiles[slot], waveguide, motion);
+        lipRest += smoothing * (lipTarget - lipRest);
+        const auto air = mouth.next (breath);
+        for (std::size_t i = 0; i < 2; ++i)
+            positions[i] += std::clamp (targets[i] - positions[i], -1.0 / fadeSamples, 1.0 / fadeSamples);
+        monoMix = std::clamp (monoMix + (mono ? 1.0 : -1.0) / fadeSamples, 0.0, 1.0);
+
+        // Advance each bore once, regardless of the number of microphones.
+        auto capture = [&] (std::size_t index)
+        {
+            auto& bore = profiles[index];
+            const auto drive = drivers[index].flow (air, bore.feedback (waveguide), sampleRate,
+                                                    focus, blend, jetBlend, lipRest);
+            bore.process (static_cast<float> (drive), waveguide);
+            return std::array { bore.pickupAt (positions[0]), bore.pickupAt (positions[1]),
+                                bore.pickupAt (1.0) };
+        };
+        auto pressure = capture (slot);
         if (fadeRemaining > 0)
         {
-            const double next = render (profiles[1 - slot], waveguide, motion);
+            const auto next = capture (1 - slot);
             --fadeRemaining;
-            inlet = std::lerp (next, inlet, double (fadeRemaining) / fadeSamples);
+            for (std::size_t i = 0; i < pressure.size(); ++i)
+                pressure[i] = std::lerp (next[i], pressure[i], double (fadeRemaining) / fadeSamples);
             if (fadeRemaining == 0) finishTransition();
         }
-        dc += (1.0 - dcPole) * (inlet - dc);
-        return static_cast<float> (0.35 * std::tanh (inlet - dc));
+        for (std::size_t i = 0; i < pressure.size(); ++i)
+        {
+            dc[i] += (1.0 - dcPole) * (pressure[i] - dc[i]);
+            pressure[i] -= dc[i];
+        }
+        auto channel = [&] (double p)
+        {
+            return float (0.35 * std::tanh (std::lerp (p, pressure[2], monoMix)));
+        };
+        return { channel (pressure[0]), channel (pressure[1]) };
     }
 
 private:
+    bool mono {};
+    double monoMix {};
+    std::array<double, 2> positions {}, targets {};
+    std::array<double, 3> dc {};
     void finishTransition() noexcept
     {
         slot = 1 - slot;
         current = destination;
-    }
-
-    double render (Bore& bore, bool waveguide, double motion) const noexcept
-    {
-        const double returning = bore.feedback (waveguide);
-        const double pressure = breath - returning;
-        // Opposite valve directions. Clamp travel and smoothly change modes.
-        const double lipGap = std::clamp (0.24 - 0.07 * focus + 0.32 * motion + 0.16 * pressure, 0.0, 1.0);
-        const double reedGap = std::clamp (0.52 - 0.11 * focus + 0.48 * motion - 0.12 * pressure, 0.0, 1.0);
-        const double gap = 0.35 * (lipGap + blend * (reedGap - lipGap));
-        // Solve |flow| = gap * sqrt(|pressure| - |flow|) including the
-        // instantaneous inlet impedance. Rationalized root avoids cancellation.
-        const double magnitude = std::abs (pressure);
-        const double flow = gap > 0.0 ? 2.0 * gap * magnitude / (std::sqrt (gap*gap + 4.0*magnitude) + gap) : 0.0;
-        double drive = std::copysign (flow, pressure);
-        if (jetBlend > 1.0e-8)
-        {
-            // MIDI deflects a jet across the edge. A saturating split sends
-            // signed flow into the bore, with weak acoustic feedback.
-            const double jetFlow = 0.12 * breath * std::tanh ((1.4 + focus) * motion - 0.5 * returning);
-            drive = std::lerp (drive, jetFlow, jetBlend);
-        }
-        return bore.process (static_cast<float> (drive), waveguide);
     }
 
     struct Geometry
@@ -155,5 +185,8 @@ private:
     int active = -1;
     double sampleRate {}, smoothing {}, dcPole {};
     double focus {}, focusTarget {};
-    double phase {}, increment {}, breath {}, target {}, dc {}, blend {}, jetBlend {};
+    MouthPressure mouth;
+    std::array<PressureDrive, 2> drivers {};
+    double lipRest {}, lipTarget {};
+    double breath {}, target {}, blend {}, jetBlend {};
 };

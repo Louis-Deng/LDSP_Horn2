@@ -5,13 +5,18 @@
 
 int main()
 {
-    constexpr double totals[] { 0, 519.4, 597, 662, 509, 396, 506, 600, 2677.5, 2001.5 };
+    constexpr double totals[] { 0, 519.4, 597, 662, 509, 396, 506, 600, 2677.5, 2001.5, 677, 304, 790, 2540, 1480, 3700, 5500 };
     static_assert (std::size (totals) == Instruments::count + 1);
     for (int id = 1; id <= Instruments::count; ++id)
     {
         using Instruments::Source;
         const auto source = Instruments::bank[id].source;
-        assert (source == (id <= 3 ? Source::jet : id <= 6 ? Source::reed : Source::lip));
+        assert (source == (id <= 3 || id == 10 || id == 11 ? Source::jet :
+                           (id >= 4 && id <= 6) || id == 12 || id == 13 ? Source::reed : Source::lip));
+        const double start = source == Source::jet ? 0.0 : source == Source::reed ? 0.33 : 0.85;
+        assert (Instruments::pickupFraction (source, 0) == start);
+        assert (Instruments::pickupFraction (source, 100) == 1.0);
+        assert (std::abs (Instruments::pickupFraction (source, 50) - (start + 1) * 0.5) < 1e-12);
         Profile p;
         p.instrument = id;
         p.count = Instruments::segmentCount (id);
@@ -21,13 +26,13 @@ int main()
         assert (p.roll (0, 1).instrument == 0);
         const auto& preset = Instruments::bank[id];
         p.setOffsets (preset.inputMm, preset.outputMm);
-        constexpr double active[] { 0, 502.4, 580, 645, 454.7, 396, 487, 600, 2677.5, 2001.5 };
+        constexpr double active[] { 0, 502.4, 580, 645, 454.7, 396, 487, 600, 2677.5, 2001.5, 660, 295, 790, 2540, 1480, 3700, 5500 };
         const auto sections = p.activeGeometry();
         double span = 0;
         for (auto s : sections) span += s.length * 1000;
         assert (std::abs (span - active[id]) < 1e-8);
         auto extreme = p;
-        extreme.setOffsets (3000, 3000);
+        extreme.setOffsets (6000, 6000);
         double minimum = 0;
         for (auto s : extreme.activeGeometry()) minimum += s.length * 1000;
         assert (std::abs (minimum - 1) < 1e-8);

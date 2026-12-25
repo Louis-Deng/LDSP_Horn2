@@ -5,7 +5,7 @@ The [instrument selector and hosted checks](plan.md#instrument-bore-research-log
 
 [0.4.2 selective randomization](randomize.md).
 
-The 720 × 474 editor keeps Lip, Reed and Air Jet visible together. Advanced selects Waveguide (default) or Matrix. Segment details opens a live table of full cylinders. See the [port controls](../README.md#impedance-based-physical-modeling) for mouse and keyboard gestures.
+The 720 × 640 editor keeps Lip, Reed and Air Jet visible together. Physics groups Specific damping and Advanced. Advanced selects Waveguide (default) or Matrix. Segment details opens a live table of full cylinders. The [Microphones panel](plan.md#16-microphones-and-breath-pressure) groups Pickup method and Mic placement. In mono the placement readout identifies the fixed pickup. See the [port controls](../README.md#impedance-based-physical-modeling) for mouse and keyboard gestures.
 
 ## Progress
 
@@ -16,16 +16,18 @@ The 720 × 474 editor keeps Lip, Reed and Air Jet visible together. Advanced sel
 - [ ] Check accessible announcements and focus in target DAWs. Verify that the selected models agree with the audible output during sustained switching.
 - [ ] When adding model-specific controls, keep common controls in place and retain inactive model settings across switches. Update the SVG alongside the editor.
 
-Use the [legato capture](plan.md#hosted-capture). Verify both Instrument and Fingering show Clarinet body and the hole display follows each note. Manually changing Fingering should preserve bore geometry and select Custom.
+Use the [legato capture](plan.md#hosted-capture). Verify that Preset, Key mapping and Instrument type agree across all 16 presets and that the hole or slide display follows each note. Check the requested partial in the host against the playing chart. Manually changing Key mapping should preserve bore geometry and select Custom.
 
 ## Bore profile
 
-- [x] Show the input marker above and output marker below the tube. Display the total length and both offsets.
+- [x] Show Pressure in above the tube and microphones below. Keep total length centered. Brass and Unrestricted offer Pressure out from the right. For tone-hole maps, replace the outlet slider with a read-only fingering label and an amber marker at the effective end. See [automatic outlets](plan.md#17-physics-and-automatic-outlets).
 - [x] Share one count across Matrix and Waveguide using the [legacy parameter and extended override](randomize.md#presets-and-automation). The slider and editable number span 1 to 512, with 64 selected initially.
 - [x] Use `Profile::geometry` to draw the same section lengths and radii as the DSP. Mark internal boundaries even where adjacent radii match. Use the separate Segment details window for dimensions. The solver uses only the interval between markers.
 - [x] Before 0.4.2, verified 3 and 128 sections via slider clicks, 16 and 128 via host automation, and two successive randomizations. Reset restored the original three-section drawing pixel for pixel. The 16-section drawing also matched after preset recall and editor recreation.
-- [x] Implement the [die, lock checklist, attenuation readout and Reset](randomize.md). Lock dependencies preserve physical dimensions. The three-section layout is an example.
+- [x] Implement the [die, lock checklist, Specific damping readout and Reset](randomize.md). Lock dependencies preserve physical dimensions. The three-section layout is an example.
 
 ### Editable dimensions and fingering
 
 Use the length and diameter sliders or their text boxes in Segment details. Values use millimetres with three decimal places. Loaded presets retain their instrument technique after dimensional edits. The diagram shows equivalent acoustic vents from left to right and reports the current MIDI note, harmonic or slide position. See the [chart](../docs/physmod-imp/fingerings.csv).
+
+The [boundary symbols and pickup markers](plan.md#13-closed-ends-and-pickup-regions) follow the independently selected Instrument type. Check that the cork stays at the left wall when moving a flute input, and that all pickup markers stay fixed as different vents open.
