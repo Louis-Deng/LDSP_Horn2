@@ -1,5 +1,5 @@
 // Feed the output of matlab/compareBores.m as ASCII on stdin.
-#include "../Source/audio-components/Bore.h"
+#include "../Source/Audio/Bore/Bore.h"
 #include <cstdlib>
 #include <iostream>
 

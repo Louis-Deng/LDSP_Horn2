@@ -1,5 +1,5 @@
 #pragma once
-#include "../../Source/audio-components/Bore.h"
+#include "../Bore/Bore.h"
 #include <initializer_list>
 
 namespace Instruments

@@ -1,5 +1,5 @@
-#include "../source/audio-components/Technique.h"
-#include "../Source/audio-components/HornVoice.h"
+#include "../Source/Audio/Instruments/Technique.h"
+#include "../Source/Audio/Voice/HornVoice.h"
 #include <cassert>
 
 int main()

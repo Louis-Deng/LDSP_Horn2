@@ -1,6 +1,6 @@
 #pragma once
 
-#include "InstrumentPresets.h"
+#include "../Instruments/InstrumentPresets.h"
 #include "ToneHoles.h"
 
 namespace PlayingBore

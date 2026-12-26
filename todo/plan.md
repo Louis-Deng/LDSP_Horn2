@@ -80,7 +80,7 @@ For both trombones the first length is the slide air column without mouthpiece. 
 
 ### 3. Preset and editor integration
 
-The [bank](../source/audio-components/InstrumentPresets.h) stores mm pairs and converts to metres and radii for both solvers. Presets bypass the 30–540 mm custom length range. The diagram shows requested geometry, with decimals rounded for display. Cumulative delay rounding can collapse short sections. In particular the 3 mm trumpet cup receives a minimum one-sample inlet delay at 44.1 kHz.
+The [bank](../Source/Audio/Instruments/InstrumentPresets.h) stores mm pairs and converts to metres and radii for both solvers. Presets bypass the 30–540 mm custom length range. The diagram shows requested geometry, with decimals rounded for display. Cumulative delay rounding can collapse short sections. In particular the 3 mm trumpet cup receives a minimum one-sample inlet delay at 44.1 kHz.
 
 The host parameter `instrument` uses 0 for Custom and the IDs above. Old sessions default to Custom. Selecting a bore overrides the manual excitation while preserving the stored Custom settings, solver and attenuation. Return to Custom to resume editing. Reset creates a seed-zero custom bore with the selected count. A successful roll also switches to Custom. Clear length, total length and diameter locks before rolling a preset because seeds cannot preserve those measurements. Count alone can stay locked.
 
@@ -128,7 +128,7 @@ The four standalone tests passed. Both methods reproduced the expected active le
 
 Each row in **Segment details** accepts direct millimetre entry and slider changes. The processor stores the complete edited cylinder list in host state. The existing builder thread prepares its audio representation. Editing retains the source instrument's fingering map when the label changes to Custom. Loading a preset again restores its dimensions. Changing the generator or using Reset discards the manual list. A generated Custom bore plays MIDI 0–127.
 
-The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 supported instrument and pitch pairs from [Technique.h](../source/audio-components/Technique.h). Read holes from the inlet to the outlet. X means closed, O open and H half open. The diagram shows filled, hollow and barred circles respectively. The playing chart represents effective vents. It does not prescribe the exact finger or key on a particular historical instrument.
+The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 supported instrument and pitch pairs from [Technique.h](../Source/Audio/Instruments/Technique.h). Read holes from the inlet to the outlet. X means closed, O open and H half open. The diagram shows filled, hollow and barred circles respectively. The playing chart represents effective vents. It does not prescribe the exact finger or key on a particular historical instrument.
 
 | Instrument | Sounding MIDI | Model |
 |---|---|---|
@@ -140,7 +140,7 @@ The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 suppo
 | Lab trumpet | 74, 81, 86, 90, 93, 96, 98 | Partials 2–8 on a fixed tube |
 | Tenor and alto trombones | 40–70 and 45–75 | Seven slide positions, partials 2–6 and 8 |
 
-[ToneHoles.h](../source/audio-components/ToneHoles.h) places effective vents by the equal-tempered length ratio for each interval. It subtracts a two-percent chimney correction from the station, assuming a half-diameter opening and effective chimney depth of 0.5% of the active span. The first open hole ends the resonator with this correction restored. Half holes and forks lower the result by one semitone where mapped. This approximation excludes downstream reflections, full tone-hole scattering and individual register vent acoustics. Slide positions scale all cylinder lengths together. Positions are relative to the current port span, including the previous clarinet outlet approximation.
+[ToneHoles.h](../Source/Audio/Bore/ToneHoles.h) places effective vents by the equal-tempered length ratio for each interval. It subtracts a two-percent chimney correction from the station, assuming a half-diameter opening and effective chimney depth of 0.5% of the active span. The first open hole ends the resonator with this correction restored. Half holes and forks lower the result by one semitone where mapped. This approximation excludes downstream reflections, full tone-hole scattering and individual register vent acoustics. Slide positions scale all cylinder lengths together. Positions are relative to the current port span, including the previous clarinet outlet approximation.
 
 Mapped MIDI keys select fingering, slide position and register. Only the partial changes the excitation frequency within a map. Airflow and tension shape the drive. The background bore rebuild can lag a fast note change. An unsupported note resets the monophonic voice at the MIDI event and silences the previous note.
 
@@ -274,7 +274,7 @@ The [player model and spectral checks](dsp.md#player-parameters) supersede secti
 
 Physics places Specific damping next to Advanced. The existing automation ID `attenuationDb`, 0–48 dB of total one-way loss and 0 dB double-click reset remain unchanged. This display rename introduces no length normalization. Segment details now sits beside the segment count.
 
-Pressure in measures from the left. Key mapping controls outlet behaviour independently of edited geometry and boundary type. All ten hole maps replace the blue Pressure out slider with an amber readout. Hole numbers count from the inlet. The dot shows the effective end after the chimney and fingering corrections in [ToneHoles](../source/audio-components/ToneHoles.h). It can sit downstream of the first open hole. With all holes closed the span ends at the reference termination. The model approximates the vent network with one effective outlet. It does not compute radiation from every open hole.
+Pressure in measures from the left. Key mapping controls outlet behaviour independently of edited geometry and boundary type. All ten hole maps replace the blue Pressure out slider with an amber readout. Hole numbers count from the inlet. The dot shows the effective end after the chimney and fingering corrections in [ToneHoles](../Source/Audio/Bore/ToneHoles.h). It can sit downstream of the first open hole. With all holes closed the span ends at the reference termination. The model approximates the vent network with one effective outlet. It does not compute radiation from every open hole.
 
 Both solvers ignore manual `outputMm` for those ten maps and keep the loaded bore’s reference trim, including the clarinet’s 54.3 mm. The stored parameter remains available to legacy sessions and returns to use with Unrestricted or any of the six brass maps. Microphone mounts stay at their resting positions when the fingering changes.
 

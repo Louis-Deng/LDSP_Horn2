@@ -1,5 +1,26 @@
 # LDSP_Horn2 setup
 
+## Repository layout
+
+Never give sibling files or directories names that differ only in capitalization. Use the exact spelling below in includes, scripts and documentation.
+
+| Path | Purpose |
+| --- | --- |
+| `Source/Plugin/` | JUCE processor and editor |
+| `Source/Design/` | Editable editor layout |
+| `Source/Audio/Bore/` | Bore solvers, geometry, vents and variable tubing |
+| `Source/Audio/Instruments/` | Presets and fingering maps |
+| `Source/Audio/Excitation/` | Breath, valves, air jet and player resonance |
+| `Source/Audio/Voice/` | Voice rendering, pickups and transitions |
+| `Source/Audio/Reverb/` | Spatializer and room data integration |
+| `Builds/<format>-<configuration>/` | CMake work trees such as `Builds/vst3-debug/` and `Builds/vst3-release/`, including per-preset JUCE build files |
+| `Builds/tests/` | Locally compiled DSP tests and reference data |
+| `Output/<configuration>/<format>/` | Finished plugin bundles and applications |
+
+After updating an older checkout, configure the preset again. CMake caches contain absolute paths. Run `python3 scripts/check_paths.py` to check for case conflicts before committing.
+
+## Prerequisites
+
 Use Git, CMake 3.22 or later, and a C++20 toolchain. Run the commands from the repository root. The project version comes from `ProjectVersion.cmake`.
 
 ## Default development build
@@ -71,7 +92,7 @@ lipo -archs Output/Release/AU/LDSP_Horn2.component/Contents/MacOS/LDSP_Horn2
 Both `lipo` commands should list `arm64` and `x86_64` for the universal build. To validate the Audio Unit, install it for your user and run `auval`.
 
 ```sh
-cmake --install build/au-release --component AudioUnit \
+cmake --install Builds/au-release --component AudioUnit \
   --prefix "$HOME/Library/Audio/Plug-Ins/Components"
 auval -v augn Hrn2 LDSP
 ```
@@ -89,8 +110,8 @@ winget install --exact --id Microsoft.VisualStudio.2022.BuildTools --override '-
 Open a fresh **Developer PowerShell for VS 2022**, return to the repository root, and build.
 
 ```powershell
-cmake -S . -B build/windows-x64 -G 'Visual Studio 17 2022' -A x64
-cmake --build build/windows-x64 --config Release --parallel 3
+cmake -S . -B Builds/windows-x64-multi-config -G 'Visual Studio 17 2022' -A x64
+cmake --build Builds/windows-x64-multi-config --config Release --parallel 3
 dumpbin /headers Output/Release/VST3/LDSP_Horn2.vst3/Contents/x86_64-win/LDSP_Horn2.vst3 | Select-String '8664 machine'
 ```
 
@@ -100,9 +121,9 @@ The `dumpbin` check should print the x64 machine entry. To use the Ninja presets
 
 If `pluginval` is on your path at configure time, run `ctest --preset vst3-debug` after building. You can also set `PLUGINVAL_EXECUTABLE` to its full path.
 
-The Ninja presets generate a compile database. Point clangd at `build/vst3-debug/compile_commands.json` and restart the language server if it still reports JUCE header errors. To debug the standalone, point your local launch configuration at the executable or app bundle under `Output/Debug/Standalone/`.
+The Ninja presets generate a compile database. Point clangd at `Builds/vst3-debug/compile_commands.json` and restart the language server if it still reports JUCE header errors. To debug the standalone, point your local launch configuration at the executable or app bundle under `Output/Debug/Standalone/`.
 
-Build trees live under `build/` when using the presets. JUCE puts products under `Output/<configuration>/<format>/`. Products for the same configuration and format share an output directory, so save a copy before building the same format for a different architecture in the same checkout. To reset a preset build, remove its build tree and corresponding product directory, then configure again.
+Build trees live under `Builds/` when using the presets. JUCE puts products under `Output/<configuration>/<format>/`. Products for the same configuration and format share an output directory, so save a copy before building the same format for a different architecture in the same checkout. To reset a preset build, remove its build tree and corresponding product directory, then configure again.
 
 ## HybridReverb2 dependency
 

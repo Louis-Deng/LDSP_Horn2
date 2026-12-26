@@ -1,5 +1,5 @@
 #include <Spatializer.h>
-#include "../Source/PluginProcessor.h"
+#include "../Source/Plugin/PluginProcessor.h"
 #include <iostream>
 #include <stdexcept>
 

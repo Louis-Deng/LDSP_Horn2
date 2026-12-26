@@ -1,7 +1,7 @@
 // c++ -std=c++20 -O3 tests/PitchTest.cpp -o /tmp/pitch && /tmp/pitch
-#include "../Source/audio-components/HornVoice.h"
-#include "../Source/audio-components/Profile.h"
-#include "../source/audio-components/PlayingBore.h"
+#include "../Source/Audio/Voice/HornVoice.h"
+#include "../Source/Audio/Bore/Profile.h"
+#include "../Source/Audio/Bore/PlayingBore.h"
 #include <complex>
 #include <iostream>
 

@@ -1,5 +1,5 @@
-#include "../Source/audio-components/HornVoice.h"
-#include "../Source/audio-components/Profile.h"
+#include "../Source/Audio/Voice/HornVoice.h"
+#include "../Source/Audio/Bore/Profile.h"
 #include <cassert>
 #include <iostream>
 

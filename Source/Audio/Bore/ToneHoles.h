@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../../Source/audio-components/Bore.h"
-#include "Technique.h"
+#include "Bore.h"
+#include "../Instruments/Technique.h"
 
 // Equivalent pressure-release vents, ordered from the input. These positions
 // are synthesized from intervals, not measurements of the historic specimens.

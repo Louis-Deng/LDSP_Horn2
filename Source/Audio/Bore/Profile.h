@@ -1,7 +1,7 @@
 #pragma once
 #include "Bore.h"
-#include "../../source/audio-components/Technique.h"
-#include "../../source/audio-components/InstrumentPresets.h"
+#include "../Instruments/Technique.h"
+#include "../Instruments/InstrumentPresets.h"
 
 struct Profile
 {

@@ -9,7 +9,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <Spatializer.h>
-#include "../source/audio-components/PlayingBore.h"
+#include "../Audio/Bore/PlayingBore.h"
 
 //==============================================================================
 LDSP_Horn2AudioProcessor::LDSP_Horn2AudioProcessor()

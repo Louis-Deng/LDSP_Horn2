@@ -1,5 +1,5 @@
 #include "PluginEditor.h"
-#include "../source/audio-components/PlayingBore.h"
+#include "../Audio/Bore/PlayingBore.h"
 
 namespace
 {

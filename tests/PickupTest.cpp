@@ -1,4 +1,4 @@
-#include "../Source/audio-components/HornVoice.h"
+#include "../Source/Audio/Voice/HornVoice.h"
 #include <cassert>
 
 int main()

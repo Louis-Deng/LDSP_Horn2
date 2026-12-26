@@ -1,8 +1,8 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.6.1**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.6.2**.
 
-See [SETUP.md](SETUP.md) for installation, platform builds, and editor configuration.
+See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
 ## Impedance-based physical modeling
 
@@ -31,6 +31,10 @@ Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-captur
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.6.2
+
+- Consolidated plugin, audio and design files under `Source/`, grouped build trees by preset under `Builds/`, and added automated checks for case conflicts.
 
 ### 0.6.1
 
@@ -65,7 +69,7 @@ Each entry describes the changes in that version. The guide above describes curr
 ### 0.4.2
 
 - Added a seven-option randomization checklist, independent length and diameter seeds, 30–540 mm total lengths and a live attenuation dial. Presets retain locks and geometry.
-- Consolidated DSP headers under `Source/audio-components/`. A worker now prepares replacement profiles off the audio thread.
+- Consolidated DSP headers under `Source/Audio/`. A worker now prepares replacement profiles off the audio thread.
 - Fixed preset recall so older presets without randomization overrides no longer inherit settings from the previous roll.
 
 ### 0.4.1

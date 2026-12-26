@@ -98,8 +98,8 @@ endif()
 
 target_sources(LDSP_Horn2
     PRIVATE
-        Source/PluginEditor.cpp
-        Source/PluginProcessor.cpp)
+        Source/Plugin/PluginEditor.cpp
+        Source/Plugin/PluginProcessor.cpp)
 
 target_compile_definitions(LDSP_Horn2
     PUBLIC

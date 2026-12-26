@@ -1,6 +1,7 @@
 .DS_Store
 
 # CMake/JUCE generated output
+# Keep legacy preset caches out of Git on existing checkouts.
 /build/
 /Builds/
 /Output/

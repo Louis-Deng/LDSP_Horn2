@@ -1,4 +1,4 @@
-#include "../source/audio-components/PlayingBore.h"
+#include "../Source/Audio/Bore/PlayingBore.h"
 #include <cassert>
 
 int main()

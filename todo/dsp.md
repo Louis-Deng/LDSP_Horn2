@@ -9,10 +9,10 @@ See the [shared plan](plan.md) and [acoustic theory](../docs/physmod-imp/theory.
 
 ## Status
 
-- [x] [Bore.h](../Source/audio-components/Bore.h) implements the Q1 and Q2 inlet responses with the same integer delays and radiation filter. Both run continuously on one drive. Changing the bore selector switches between mathematically equivalent outputs, so expect little or no audible difference with this fixture.
+- [x] [Bore.h](../Source/Audio/Bore/Bore.h) implements the Q1 and Q2 inlet responses with the same integer delays and radiation filter. Both run continuously on one drive. Changing the bore selector switches between mathematically equivalent outputs, so expect little or no audible difference with this fixture.
 - [x] Q1 multiplies the transmission matrices as delay polynomials and realizes their pressure/flow ratio as a sparse IIR. This avoids IFFT truncation and block latency for each prepared geometry. Q2 uses circular buffers and scattering. Both adapt the 8 mm reflection filter by frequency warping, an approximation pending validation against reflpoly.m.
-- [x] [BoreTest.cpp](../tests/BoreTest.cpp) passed at 32, 44.1, 48, 88.2, 96 and 192 kHz. The test checks inlet scaling, first junction return, decay, feedback, reset and parity during sustained switching. Run from the repository root with `c++ -std=c++20 -O2 tests/BoreTest.cpp -o Builds/test-bore && Builds/test-bore`.
-- [x] [HornVoice.h](../Source/audio-components/HornVoice.h) drives a monophonic bore from [aperiodic pressure](../source/audio-components/PressureDrive.h). See [player parameters](#player-parameters) below.
+- [x] [BoreTest.cpp](../tests/BoreTest.cpp) passed at 32, 44.1, 48, 88.2, 96 and 192 kHz. The test checks inlet scaling, first junction return, decay, feedback, reset and parity during sustained switching. Run from the repository root with `mkdir -p Builds/tests && c++ -std=c++20 -O2 tests/BoreTest.cpp -o Builds/tests/BoreTest && Builds/tests/BoreTest`.
+- [x] [HornVoice.h](../Source/Audio/Voice/HornVoice.h) drives a monophonic bore from [aperiodic pressure](../Source/Audio/Excitation/PressureDrive.h). See [player parameters](#player-parameters) below.
 - [x] [VoiceTest](../tests/VoiceTest.cpp) covers both solvers and all three sources at 44.1, 48, 88.2 and 96 kHz. It checks reinitialization, stale note-offs, bounded output, release and identical Unrestricted output for keys 45 and 93 under identical pressure and geometry.
 - [ ] Compare onset, register selection and pitch stability with recorded players across a wider range of blowing pressures.
 - [x] Compared the three-section impulse against the [updated MATLAB functions](../matlab/README.md) in GNU Octave 9.4. [ReferenceTest.cpp](../tests/ReferenceTest.cpp) passed at 32, 44.1, 48, 88.2, 96 and 192 kHz. The largest normalized C++ error was under 2.73 × 10⁻⁸. With the same IIR termination, the Q1 and Q2 complex spectra differed by less than 2.15 × 10⁻¹⁰ after normalization.
@@ -23,7 +23,7 @@ See the [shared plan](plan.md) and [acoustic theory](../docs/physmod-imp/theory.
 
 ## Segment count and acoustic resolution
 
-The editor and solvers use [Profile](../Source/audio-components/Profile.h) to generate the same 1–512 cylinders, default 64. The [randomization specification](randomize.md) covers the extended range and locks. Without seed overrides, 3–128 sections retain the legacy boundary jitter and radius walk. The fixed MATLAB fixture remains separate.
+The editor and solvers use [Profile](../Source/Audio/Bore/Profile.h) to generate the same 1–512 cylinders, default 64. The [randomization specification](randomize.md) covers the extended range and locks. Without seed overrides, 3–128 sections retain the legacy boundary jitter and radius walk. The fixed MATLAB fixture remains separate.
 
 A worker builds replacement profiles. The audio thread swaps prepared buffers and crossfades for 5 ms. Both engines apply one-way gain per physical section, including when numerical delay intervals collapse.
 
@@ -41,7 +41,7 @@ The bore and voice tests reuse an instance across rate increases and decreases. 
 
 Use `Bore::prepare(sampleRate)` for the original three-cylinder regression fixture and `reset()` to clear all acoustic state. Before calling `process(U, waveguide)`, read `feedback(waveguide)` for the returning contribution to normalized pressure. The result of processing is $p_{in}/Z_{c,1}=U+\text{feedback}$.
 
-For variable geometry, configure each bore from the same inlet-to-outlet list of lengths and radii, air properties, sample rate, losses and termination. Keep geometry in metres, pressure in Pa and volume flow in m³/s. Prepare storage before playback. Put new audio headers in `source/audio-components/`.
+For variable geometry, configure each bore from the same inlet-to-outlet list of lengths and radii, air properties, sample rate, losses and termination. Keep geometry in metres, pressure in Pa and volume flow in m³/s. Prepare storage before playback. Put new audio headers in the corresponding category under `Source/Audio/`.
 
 For the planned mechanical excitation and radiated output, use the following per-sample sequence regardless of host block size.
 
@@ -67,7 +67,7 @@ For the planned mechanical excitation and radiated output, use the following per
 
 ### Playing techniques
 
-The [register maps](../source/audio-components/Technique.h) control fingering, slide length, air and tension. The [vent model](../source/audio-components/ToneHoles.h) prepares each bore away from the audio callback. See the [playing research](plan.md#7-segment-editing-and-playable-notes) for assumptions. Run TechniqueTest, PlayingBoreTest and HoleTest with C++20 and assertions enabled to check fixed microphone positions, boundaries, mappings and all 930 playable pitch/solver combinations. See the [orchestral model notes](plan.md#15-orchestral-models-and-key-mapping).
+The [register maps](../Source/Audio/Instruments/Technique.h) control fingering, slide length, air and tension. The [vent model](../Source/Audio/Bore/ToneHoles.h) prepares each bore away from the audio callback. See the [playing research](plan.md#7-segment-editing-and-playable-notes) for assumptions. Run TechniqueTest, PlayingBoreTest and HoleTest with C++20 and assertions enabled to check fixed microphone positions, boundaries, mappings and all 930 playable pitch/solver combinations. See the [orchestral model notes](plan.md#15-orchestral-models-and-key-mapping).
 
 ### Player parameters
 
@@ -85,7 +85,7 @@ In the original 0.5.0 comparison, for each of 465 isolated notes at 48 kHz and v
 
 ### Mapped pitch
 
-A mapped fingering sets a concert-pitch reference for a [Stuart–Landau oscillator](../source/audio-components/PlayerMode.h). The oscillator represents a mode of the player. Breath supplies energy, cubic damping limits amplitude, and turbulence and returning pressure perturb the motion. Its phase advances at the target frequency before the perturbation. Changing pitch preserves the state. When a new bore arrives, the next driver takes a copy of this state and starts a separate feedback history. Unrestricted bypasses the oscillator.
+A mapped fingering sets a concert-pitch reference for a [Stuart–Landau oscillator](../Source/Audio/Excitation/PlayerMode.h). The oscillator represents a mode of the player. Breath supplies energy, cubic damping limits amplitude, and turbulence and returning pressure perturb the motion. Its phase advances at the target frequency before the perturbation. Changing pitch preserves the state. When a new bore arrives, the next driver takes a copy of this state and starts a separate feedback history. Unrestricted bypasses the oscillator.
 
 The jet uses the motion inside its nonlinear split function alongside the delayed perturbation. For reeds and lips, the mode contributes flow alongside the Bernoulli valve and a resistive inlet load. The mix, coupling and growth coefficients are synthesis choices. This explicit pitch reference changes timbre and makes mapped pitch less sensitive to bore edits. It does not establish that these bores naturally resonate at concert pitch.
 

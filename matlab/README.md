@@ -22,8 +22,8 @@ See the [model equations and credits](../docs/physmod-imp/theory.md).
 From the repository root, export the normalized impulse in Octave and pass it to the C++ test. Use the same rate for both commands. No JUCE installation is required.
 
 ```sh
-mkdir -p Builds
-octave-cli --eval "addpath('matlab'); x=compareBores(48000); save('-ascii','-double','Builds/response.txt','x')"
-c++ -std=c++20 -O2 tests/ReferenceTest.cpp -o Builds/reference-test
-Builds/reference-test 48000 < Builds/response.txt
+mkdir -p Builds/tests
+octave-cli --eval "addpath('matlab'); x=compareBores(48000); save('-ascii','-double','Builds/tests/response.txt','x')"
+c++ -std=c++20 -O2 tests/ReferenceTest.cpp -o Builds/tests/ReferenceTest
+Builds/tests/ReferenceTest 48000 < Builds/tests/response.txt
 ```

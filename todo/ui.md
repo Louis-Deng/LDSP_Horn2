@@ -10,7 +10,7 @@ The 720 × 640 editor keeps Lip, Reed and Air Jet visible together. Physics grou
 ## Progress
 
 - [x] Draft the [editable layout](../Source/Design/EditorLayout.svg) with teal excitation and blue bore controls.
-- [x] Implement the [three-way selector](../Source/PluginEditor.cpp). Tab moves between groups and Left or Right chooses a source. Each segment has a descriptive accessible title and radio-button state.
+- [x] Implement the [three-way selector](../Source/Plugin/PluginEditor.cpp). Tab moves between groups and Left or Right chooses a source. Each segment has a descriptive accessible title and radio-button state.
 - [x] Append Air Jet after Lip and Reed. Saved parameter indices 0 and 1 retain their meanings. Normalized automation at 1.0 now selects Air Jet.
 - [x] Compare the Linux Debug VST3 recording with the SVG. Before 0.4.2 the JUCE host passed 16 checks comparing visible selections and parameter values during mouse clicks, Tab and arrow navigation, host changes across all four combinations, state restoration and editor reopening.
 - [ ] Check accessible announcements and focus in target DAWs. Verify that the selected models agree with the audible output during sustained switching.

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Bore.h"
-#include "../../source/audio-components/PressureDrive.h"
-#include "../../source/audio-components/Technique.h"
+#include "../Bore/Bore.h"
+#include "../Excitation/PressureDrive.h"
+#include "../Instruments/Technique.h"
 #include <numbers>
 
 // Monophonic pressure-driven voice with one feedback path per active bore.

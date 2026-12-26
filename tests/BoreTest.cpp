@@ -1,5 +1,5 @@
 // c++ -std=c++20 -O2 tests/BoreTest.cpp -o /tmp/test-bore && /tmp/test-bore
-#include "../Source/audio-components/Bore.h"
+#include "../Source/Audio/Bore/Bore.h"
 #include <cassert>
 #include <cmath>
 #include <random>

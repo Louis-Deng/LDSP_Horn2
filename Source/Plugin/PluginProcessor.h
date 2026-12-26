@@ -9,8 +9,8 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "audio-components/HornVoice.h"
-#include "audio-components/Profile.h"
+#include "../Audio/Voice/HornVoice.h"
+#include "../Audio/Bore/Profile.h"
 #include <thread>
 #include <mutex>
 
