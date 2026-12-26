@@ -61,7 +61,7 @@ public:
     {
         if (fadeRemaining != 0 || !ready.healthy()) return false;
         std::swap (profiles[1 - slot], ready);
-        drivers[1 - slot] = {};
+        resetIncomingDriver();
         destination = current;
         if (breath < 1e-12 && std::abs (dc[0]) < 1e-12) finishTransition();
         else fadeRemaining = fadeSamples;
@@ -71,12 +71,14 @@ public:
     void noteOn (int note, float velocity, int map = 0, Technique::Note technique = {}) noexcept
     {
         if (sampleRate <= 0.0) return;
-        // Key identity is used only for legato note ownership. Brass
-        // embouchure stiffness follows the register on the resting tube.
         active = note;
+        // Mapped keys are concert pitches. Unrestricted keys only gate the breath.
+        const double hz = technique.concertMidi < 0 ? 0.0
+            : 440.0 * std::exp2 ((technique.concertMidi - 69) / 12.0);
+        for (auto& driver : drivers) driver.setPitch (hz, sampleRate);
+
         const bool brass = map == 7 || Technique::slideMap (map) || Technique::valveMap (map);
-        lipTarget = brass ? 440.0 * std::exp2 ((Technique::fundamentalMidi (map, 0) - 69) / 12.0)
-                              * technique.harmonic : 382.0;
+        lipTarget = brass ? hz : 382.0;
         target = velocity * technique.air;
         focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
     }
@@ -113,7 +115,7 @@ public:
         if (fadeRemaining == 0 && requested != current)
         {
             destination = requested;
-            drivers[1 - slot] = {};
+            resetIncomingDriver();
             profiles[1 - slot].prepareRandom (sampleRate, destination.count, destination.seed);
             if (breath < 1.0e-12 && std::abs (dc[0]) < 1.0e-12)
                 finishTransition();
@@ -167,6 +169,14 @@ private:
     double monoMix {};
     std::array<double, 2> positions {}, targets {};
     std::array<double, 3> dc {};
+    void resetIncomingDriver() noexcept
+    {
+        // Keep the player's phase through geometry updates, but start a
+        // separate pressure history for the newly prepared bore.
+        drivers[1 - slot] = {};
+        drivers[1 - slot].inheritPitch (drivers[slot]);
+    }
+
     void finishTransition() noexcept
     {
         slot = 1 - slot;

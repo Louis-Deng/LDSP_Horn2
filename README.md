@@ -22,7 +22,7 @@ In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The d
 
 Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
 
-The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The [pressure model](todo/dsp.md) is a synthesis approximation. Output can favor a different resonance from the requested partial.
+The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. With a key map, a [pressure-driven resonance](todo/dsp.md#mapped-pitch) helps the player hold the requested concert pitch at A4 = 440 Hz. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
@@ -35,6 +35,10 @@ Each entry describes the changes in that version. The guide above describes curr
 ### 0.6.0
 
 - Added a Spatializer window with three rooms, late reverb and an automatable 0–50% dry/wet mix.
+
+### 0.5.1
+
+- Stabilized Air Jet register changes and improved concert pitch tracking across all 16 mapped instruments. Unrestricted mode keeps its original response.
 
 ### 0.5.0
 

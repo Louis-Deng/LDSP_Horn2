@@ -10,6 +10,7 @@ namespace Technique
 struct Note
 {
     bool playable = false;
+    int concertMidi = -1; // Unrestricted has no tuning target.
     unsigned openMask = 0;
     int harmonic = 1;
     float air = 1.0f, tension = 0.0f;
@@ -59,6 +60,7 @@ inline Note lookup (int preset, int midi)
     Note note;
     note.playable = true;
     if (preset == 0) return note;
+    note.concertMidi = midi;
     const int offset = midi - map.lowest;
     const float height = float (offset) / float (map.highest - map.lowest);
 
