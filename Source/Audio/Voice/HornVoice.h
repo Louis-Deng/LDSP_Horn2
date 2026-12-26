@@ -80,11 +80,13 @@ public:
         // Mapped keys are concert pitches. Unrestricted keys only gate the breath.
         const double hz = technique.concertMidi < 0 ? 0.0
             : 440.0 * std::exp2 ((technique.concertMidi - 69) / 12.0);
-        for (auto& driver : drivers) driver.setPitch (hz, sampleRate);
+        for (auto& driver : drivers) driver.setPitch (hz, sampleRate, piccolo);
 
         const bool brass = map == 7 || Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? hz : 382.0;
-        target = velocity * technique.air;
+        // Piccolo velocity shapes tonguing. Sustained pressure comes from CC11.
+        target = piccolo ? 1.0 : velocity * technique.air;
+        attack = piccolo ? smoothing * (0.35 + 0.65 * velocity) : smoothing;
         focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
     }
 
@@ -133,7 +135,7 @@ public:
                 fadeRemaining = fadeSamples;
         }
 
-        breath += smoothing * (target - breath);
+        breath += (target > breath ? attack : smoothing) * (target - breath);
         blend += smoothing * (double (reed) - blend);
         jetBlend += smoothing * (double (jet) - jetBlend);
         focus += smoothing * (focusTarget - focus);
@@ -150,7 +152,8 @@ public:
             auto& bore = profiles[index];
             const double returning = bore.feedback (waveguide);
             const auto drive = drivers[index].flow (air, returning, sampleRate,
-                                                    focus, blend, jetBlend, lipRest, modulation.pitch);
+                                                    focus, blend, jetBlend, lipRest, modulation.pitch,
+                                                    piccolo, modulation.octave);
             // Equivalent vent loss referred to the inlet. Solve u = drive - Y*p
             // with p = u + returning for either solver, without rebuilding a bore.
             const double flow = (drive - modulation.admittance * returning) / (1 + modulation.admittance);
@@ -215,5 +218,5 @@ private:
     MouthPressure mouth;
     std::array<PressureDrive, 2> drivers {};
     double lipRest {}, lipTarget {};
-    double breath {}, target {}, blend {}, jetBlend {};
+    double attack {}, breath {}, target {}, blend {}, jetBlend {};
 };

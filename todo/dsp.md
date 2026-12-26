@@ -100,3 +100,16 @@ In a separate 48 kHz Waveguide sweep at velocity 0.8, the strongest left-channel
 The bend is a reduced model. Squared wheel displacement moves the effective outlet toward the adjacent vent by up to 32% of the spacing, with less travel in higher registers. At the map edges the model extrapolates one chromatic interval. The player follows the inverse length ratio. To represent partial vent losses, a resistive shunt at the inlet scales with wheel travel squared and the ratio of chimney correction to sounding length. Both solvers use the same loaded flow. The nominal bore geometry stays fixed. These are synthesis estimates, without measured piccolo impedance or player calibration.
 
 [PiccoloTest](../tests/PiccoloTest.cpp) measures rendered pitch, modulation and level at 44.1 and 48 kHz on both solvers and checks isolation from the C flute.
+
+### Piccolo mouth pressure
+
+CC11 controls gauge pressure just upstream of the lips. [Fletcher (1975), Eq. 1 and sections I and IV](https://www.phys.unsw.edu.au/music/people/publications/Fletcher1975.pdf) reports a median flute pressure of about 0.008 mbar per Hz and roughly twofold variation between soft and loud playing for two players. Near octave overblow, the upper partials can grow while the fundamental weakens. [Wolfe et al.](https://dael.euracoustics.org/bin/EAA/aaua_dl?document_id=52020) give about 0.2–2 kPa for flute playing. These are flute references. The piccolo adaptation, upper limit, controller positions and modal weights are synthesis choices.
+
+Use a median of 0.8 Pa per Hz, capped at 1500 Pa to limit extrapolation. Linearly interpolate between these knots, then smooth pressure changes over 5 ms. At A5 (880 Hz), the median is 704 Pa.
+
+| CC11 | 0 | 24 | 48 | 80 | 96 | 110 | 127 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fraction of median | 0 | 0.65 | 0.78 | 1 | 1.14 | 1.30 | 1.65 |
+| A5 pressure (Pa, rounded) | 0 | 458 | 549 | 704 | 803 | 915 | 1162 |
+
+Note velocity shapes the attack. Jet speed follows sqrt(2P/ρ) with P in Pa and ρ = 1.2 kg/m³. Speed changes travel time and injected flow. The fundamental and octave modes share bore feedback and the same fingering. The octave contribution grows above median pressure. CC111–127 selects the upper mode with an approximately 20 ms transition during sustain. Using the CC target for the register decision prevents vibrato from toggling it. This is a controlled register transition, not a measured instability threshold. The pressure curve has no post-bore gain stage.

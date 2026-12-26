@@ -30,7 +30,7 @@ void start (HornVoice& voice, int map, int rate)
 
 struct Measurement
 {
-    double rms {}, cents {}, vibratoCents {};
+    double rms {}, cents {}, vibratoCents {}, first {}, second {};
 };
 
 void checkVents()
@@ -41,7 +41,7 @@ void checkVents()
     auto lift = [&] (int note)
     {
         sustain.start (Technique::lookup (11, note), 48000);
-        sustain.set (127, 0, 64, 16383, true);
+        sustain.set (80, 0, 64, 16383, true);
         return sustain.next (1.0);
     };
     const auto closed = lift (74);
@@ -49,7 +49,7 @@ void checkVents()
     const auto upper = lift (86);
     assert (open.admittance > closed.admittance && closed.admittance > 0);
     assert (closed.pitch > upper.pitch && upper.pitch > 1);
-    sustain.set (127, 0, 64, 8192, true);
+    sustain.set (80, 0, 64, 8192, true);
     const auto neutral = sustain.next (1.0);
     assert (neutral.pitch == 1 && neutral.admittance == 0);
 }
@@ -67,21 +67,26 @@ void check (int rate, bool waveguide)
     {
         voice.setPiccoloControls (expression, depth, speed, wheel);
         Phasor previous {}, modulation {};
-        double energy = 0, mean = 0;
+        double energy = 0, mean = 0, first = 0, second = 0;
         const int size = rate / 100;
         for (int frame = -30; frame < 100; ++frame)
         {
-            Phasor fundamental {};
+            Phasor fundamental {}, octave {};
             for (int i = 0; i < size; ++i)
             {
                 const double sample = voice.process (false, waveguide, true);
                 assert (std::isfinite (sample) && std::abs (sample) <= 1);
                 if (frame >= 0) energy += sample * sample;
                 const double window = 0.5 - 0.5 * std::cos (tau * i / size);
-                fundamental += sample * std::polar (window, -tau * 880 * (frame * size + i) / rate);
+                const auto reference = std::polar (1.0, -tau * 880 * (frame * size + i) / rate);
+                fundamental += sample * window * reference;
+                octave += sample * window * reference * reference;
             }
             if (frame >= 0)
             {
+                // Sum power across frames so slight detuning cannot cancel a partial.
+                first += std::norm (fundamental);
+                second += std::norm (octave);
                 const double drift = std::arg (fundamental * std::conj (previous));
                 const double cents = 1200 * std::log2 (1 + drift * 100 / (tau * 880));
                 mean += cents;
@@ -89,20 +94,31 @@ void check (int rate, bool waveguide)
             }
             previous = fundamental;
         }
-        return Measurement { std::sqrt (energy / rate), mean / 100, std::abs (modulation) / 50 };
+        return Measurement { std::sqrt (energy / rate), mean / 100, std::abs (modulation) / 50, first, second };
     };
 
-    const auto normal = measure (127, 0, 64, 8192);
+    const auto normal = measure (80, 0, 64, 8192);
+    // Sweep through the overblow threshold and back without retriggering.
+    const auto strong = measure (110, 0, 64, 8192);
+    const auto overblown = measure (111, 0, 64, 8192);
+    const auto maximum = measure (127, 0, 64, 8192);
+    const auto recovered = measure (110, 0, 64, 8192);
+    assert (normal.first > normal.second && strong.first > strong.second);
+    assert (strong.second / strong.first > normal.second / normal.first);
+    assert (overblown.second > overblown.first && maximum.second > maximum.first);
+    assert (overblown.rms > 1e-5 && maximum.rms > 1e-5);
+    assert (recovered.first > recovered.second && std::abs (recovered.cents - normal.cents) < 1);
+
     const auto soft = measure (48, 0, 64, 8192);
     const auto silent = measure (0, 0, 64, 8192);
     assert (normal.rms > soft.rms && soft.rms > 1e-5 && silent.rms < 1e-5);
-    const auto up = measure (127, 0, 64, 16383);
-    const auto down = measure (127, 0, 64, 0);
+    const auto up = measure (80, 0, 64, 16383);
+    const auto down = measure (80, 0, 64, 0);
     assert (up.cents > normal.cents + 10 && up.cents < normal.cents + 45);
     assert (down.cents < normal.cents - 10 && down.cents > normal.cents - 45);
-    const auto light = measure (127, 64, 0, 8192, 3);
-    const auto slow = measure (127, 127, 0, 8192, 3);
-    const auto fast = measure (127, 127, 127, 8192, 8);
+    const auto light = measure (80, 64, 0, 8192, 3);
+    const auto slow = measure (80, 127, 0, 8192, 3);
+    const auto fast = measure (80, 127, 127, 8192, 8);
     assert (normal.vibratoCents < 1);
     assert (light.vibratoCents > 2 && light.vibratoCents < slow.vibratoCents - 2);
     assert (slow.vibratoCents > 10 && slow.vibratoCents < 18);
@@ -122,6 +138,19 @@ void check (int rate, bool waveguide)
 int main()
 {
     checkVents();
+    PiccoloSustain pressure;
+    pressure.start (Technique::lookup (11, key), 48000);
+    double previous = -1;
+    for (int cc = 0; cc <= 127; ++cc)
+    {
+        pressure.set (cc, 0, 64, 8192, true);
+        const double kPa = pressure.next (1).pressure;
+        assert (kPa > previous);
+        if (cc == 0) assert (kPa == 0);
+        if (cc == 64) assert (std::abs (kPa - 0.704 * 0.89) < 1e-9);
+        if (cc == 80) assert (std::abs (kPa - 0.704) < 1e-9);
+        previous = kPa;
+    }
     for (int rate : { 44100, 48000 })
         for (bool waveguide : { false, true })
             check (rate, waveguide);

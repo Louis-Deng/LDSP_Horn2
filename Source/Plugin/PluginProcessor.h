@@ -154,7 +154,7 @@ private:
     int lastMap = 0;
     struct PiccoloControls
     {
-        int expression = 127, depth = 0, rate = 64, wheel = 8192;
+        int expression = PiccoloSustain::defaultExpression, depth = 0, rate = 64, wheel = 8192;
     };
     std::array<PiccoloControls, 16> piccoloChannels {};
     int heldChannel = 1;

@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.0**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.1**.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -22,7 +22,7 @@ In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The d
 
 Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
 
-The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. With a key map, a [pressure-driven resonance](todo/dsp.md#mapped-pitch) helps the player hold the requested concert pitch at A4 = 440 Hz. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
+The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target except on Piccolo, where it shapes the attack. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. With a key map, a [pressure-driven resonance](todo/dsp.md#mapped-pitch) helps the player hold the requested concert pitch at A4 = 440 Hz. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
@@ -34,16 +34,22 @@ Choose **Piccolo** and hold a concert MIDI note from 74 to 103. Send these MIDI 
 
 | Message | Default | Effect |
 | --- | --- | --- |
-| CC11 Expression | 127 | Adjusts breath pressure relative to note velocity. Zero fades to silence. |
+| CC11 Expression | 80 | Sets blowing pressure. Zero fades to silence. Above 110 the same fingering overblows to the octave. |
 | CC1 Modulation | 0 | Sets vibrato depth from zero to about ±15 cents, with a small breath pulse. |
 | CC76 Vibrato Rate | 64 | Sets speed from 3 to 8 Hz. The default is about 5.5 Hz. |
 | Pitch wheel | 8192 | Simulates partial vent opening or covering, about 20–33 cents either way depending on register. |
+
+For a register break, hold A5 and sweep CC11 from 80 to 110, then 111 and back. The [pressure curve](todo/dsp.md#piccolo-mouth-pressure) changes jet speed and the balance of the resonant modes.
 
 The instrument remains monophonic. The Piccolo key map remembers these settings independently on all 16 channels. CC121 restores the channel defaults. Leaving the map clears them. Other key maps ignore these controls.
 
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.7.1
+
+- Mapped piccolo expression to interpolated blowing pressure. Velocity shapes the attack, CC11 defaults to 80, and values above 110 overblow to the octave.
 
 ### 0.7.0
 
