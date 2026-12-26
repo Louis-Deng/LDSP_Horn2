@@ -17,6 +17,7 @@
 //==============================================================================
 /**
 */
+class Spatializer;
 class LDSP_Horn2AudioProcessor  : public juce::AudioProcessor, private juce::AudioProcessorValueTreeState::Listener, private juce::AsyncUpdater
 {
 public:
@@ -33,7 +34,7 @@ public:
    #endif
 
     using AudioProcessor::processBlock;
-    void reset() override { voice.reset(); held = -1; }
+    void reset() override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     //==============================================================================
@@ -112,7 +113,11 @@ public:
           std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "micRight", 1 }, "Right mic (%)",
               juce::NormalisableRange<float> (0, 100, 0.1f), 100),
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "bodyType", 1 },
-              "Instrument type", typeNames(), 0) }
+              "Instrument type", typeNames(), 0),
+          std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "roomModel", 1 },
+              "Spatializer room", juce::StringArray { "Office", "Lecture", "Aula Carolina" }, 0),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "roomMix", 1 }, "Room wet (%)",
+              juce::NormalisableRange<float> (0, 50, 0.1f), 0) }
     };
 
     Instruments::Source bodyType() const { return static_cast<Instruments::Source> (int (typeParameter->load())); }
@@ -150,6 +155,9 @@ private:
     const std::atomic<float>* pickup = parameters.getRawParameterValue ("pickup");
     const std::atomic<float>* micLeft = parameters.getRawParameterValue ("micLeft");
     const std::atomic<float>* micRight = parameters.getRawParameterValue ("micRight");
+    const std::atomic<float>* roomModel = parameters.getRawParameterValue ("roomModel");
+    const std::atomic<float>* roomMix = parameters.getRawParameterValue ("roomMix");
+    std::unique_ptr<Spatializer> spatializer;
     HornVoice voice;
     Bore prepared;
     Profile pending;

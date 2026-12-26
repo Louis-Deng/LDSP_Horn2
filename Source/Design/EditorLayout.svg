@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="640" viewBox="0 0 720 640" font-family="sans-serif" font-weight="bold">
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="640" viewBox="0 0 1112 640" font-family="sans-serif" font-weight="bold">
   <rect width="720" height="640" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.5.0</text>
+  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.6.0</text>
   <g id="playing-controls" transform="translate(0 14)" fill="#77BFEB" font-size="14">
     <text x="20" y="56">Preset</text><text x="250" y="56">Key mapping</text><text x="480" y="56">Instrument type</text>
     <g fill="#111718" stroke="#343E3F">
@@ -183,5 +183,21 @@
     <circle cx="630" cy="365" r="10" stroke="#77BFEB" stroke-width="2"/>
     <text x="120" y="370" fill="#63D4BC">L</text><text x="630" y="370" fill="#77BFEB">R</text>
     <text x="52" y="417" text-anchor="start" fill="#A6B6B2">L 0.0%    R 100.0%</text>
+  </g>
+  <g id="spatializer-button">
+    <rect x="556" y="538" width="124" height="28" rx="5" fill="#B9A2F5"/>
+    <text x="618" y="557" text-anchor="middle" font-size="14" fill="#111718">Spatializer</text>
+  </g>
+  <g id="spatializer-window" transform="translate(742 24)" fill="#EAF0EE" font-size="15">
+    <rect width="360" height="204" rx="6" fill="#171B1C"/>
+    <text x="180" y="20" text-anchor="middle">Spatializer</text><text x="336" y="20">×</text>
+    <rect x="14" y="50" width="332" height="112" rx="9" fill="#222829" stroke="#FFFFFF" stroke-opacity=".8"/>
+    <rect x="28" y="40" width="62" height="20" fill="#171B1C"/>
+    <text x="36" y="55" fill="#77BFEB">Room</text>
+    <rect x="30" y="68" width="300" height="32" rx="4" fill="#111718"/>
+    <text x="40" y="90">Office</text><text x="308" y="90">▾</text>
+    <text x="30" y="135">Dry/wet</text><path d="M110 130H250" stroke="#343E3F" stroke-width="5"/>
+    <circle cx="110" cy="130" r="7" fill="#B9A2F5"/><text x="280" y="135">0%</text>
+    <text x="180" y="187" text-anchor="middle" font-size="14" fill="#A6B6B2">powered by LDSP HybridReverb2</text>
   </g>
 </svg>

@@ -103,3 +103,9 @@ If `pluginval` is on your path at configure time, run `ctest --preset vst3-debug
 The Ninja presets generate a compile database. Point clangd at `build/vst3-debug/compile_commands.json` and restart the language server if it still reports JUCE header errors. To debug the standalone, point your local launch configuration at the executable or app bundle under `Output/Debug/Standalone/`.
 
 Build trees live under `build/` when using the presets. JUCE puts products under `Output/<configuration>/<format>/`. Products for the same configuration and format share an output directory, so save a copy before building the same format for a different architecture in the same checkout. To reset a preset build, remove its build tree and corresponding product directory, then configure again.
+
+## HybridReverb2 dependency
+
+CMake fetches [HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) at the revision in [cmake/HybridReverb2.cmake](cmake/HybridReverb2.cmake). Only its DSP headers and room data are used. For offline builds, add `-DHYBRID_REVERB2_SOURCE_DIR=/absolute/path/to/HybridReverb2` at configure time with a checkout at that revision. The built plugin needs no external IR files or reverb installation.
+
+Build the `SpatializerTest` target and run `ctest --preset vst3-debug -R SpatializerTest` to check room responses and state recall. See [automated updates](docs/reverb-updates.md) for the dependency workflow. Include the [HybridReverb2 notice](docs/LICENSE-HybridReverb2) with distributions.

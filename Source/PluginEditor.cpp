@@ -230,6 +230,64 @@ void LDSP_Horn2AudioProcessorEditor::IconButton::paintButton (juce::Graphics& g,
     }
 }
 
+class LDSP_Horn2AudioProcessorEditor::SpatializerWindow final : public juce::DocumentWindow
+{
+    struct Controls final : juce::Component
+    {
+        juce::ComboBox room { "Room" };
+        juce::Slider mix { "Dry/wet" };
+        std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> roomAttachment;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mixAttachment;
+
+        explicit Controls (juce::AudioProcessorValueTreeState& state)
+        {
+            room.setTitle ("Room");
+            room.addItemList (state.getParameter ("roomModel")->getAllValueStrings(), 1);
+            room.setColour (juce::ComboBox::backgroundColourId, recess);
+            room.setColour (juce::ComboBox::arrowColourId, blue);
+            addAndMakeVisible (room);
+            room.setBounds (30, 40, 300, 32);
+
+            mix.setTitle ("Dry/wet");
+            mix.setSliderStyle (juce::Slider::LinearHorizontal);
+            mix.setTextBoxStyle (juce::Slider::TextBoxRight, false, 72, 28);
+            mix.setTextValueSuffix (" %");
+            mix.setColour (juce::Slider::thumbColourId, juce::Colour (0xffb9a2f5));
+            mix.setColour (juce::Slider::trackColourId, juce::Colour (0xffb9a2f5));
+            mix.setColour (juce::Slider::backgroundColourId, juce::Colour (0xff343e3f));
+            addAndMakeVisible (mix);
+            mix.setBounds (100, 84, 230, 34);
+            roomAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>
+                (state, "roomModel", room);
+            mixAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>
+                (state, "roomMix", mix);
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            g.fillAll (background);
+            drawPanel (g, { 14, 22, 332, 112 }, "Room");
+            g.setColour (primary);
+            g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
+            g.drawText ("Dry/wet", 30, 84, 70, 34, juce::Justification::centredLeft);
+            g.setColour (secondary);
+            g.setFont (juce::FontOptions (15.0f));
+            g.drawText ("powered by LDSP HybridReverb2", 0, 138, 360, 30, juce::Justification::centred);
+        }
+    };
+
+    void closeButtonPressed() override { setVisible (false); }
+
+public:
+    explicit SpatializerWindow (LDSP_Horn2AudioProcessorEditor& owner)
+        : DocumentWindow ("Spatializer", background, closeButton)
+    {
+        setTitleBarHeight (28);
+        setContentOwned (new Controls (owner.horn.parameters), false);
+        centreAroundComponent (&owner, 368, 212);
+    }
+};
+
 class LDSP_Horn2AudioProcessorEditor::SegmentWindow final : public juce::DocumentWindow,
                                                           private juce::ListBoxModel
 {
@@ -392,6 +450,16 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
         segmentWindow->toFront (true);
     };
     addAndMakeVisible (details);
+
+    spatializer.setColour (juce::TextButton::buttonColourId, juce::Colour (0xffb9a2f5));
+    spatializer.setColour (juce::TextButton::textColourOffId, recess);
+    spatializer.onClick = [this]
+    {
+        if (! spatializerWindow) spatializerWindow = std::make_unique<SpatializerWindow> (*this);
+        spatializerWindow->setVisible (true);
+        spatializerWindow->toFront (true);
+    };
+    addAndMakeVisible (spatializer);
 
     instrument.setTitle ("Instrument bore preset");
     instrument.setColour (juce::ComboBox::backgroundColourId, recess);
@@ -613,6 +681,7 @@ void LDSP_Horn2AudioProcessorEditor::resized()
 {
     auto area = getLocalBounds().reduced (20).withTrimmedTop (102).withHeight (68);
     excitation->setBounds (area.removeFromLeft ((area.getWidth() - 16) / 2));
+    spatializer.setBounds (556, 538, 124, 28);
     pickup.setBounds (165, 571, 166, 36);
     placement.setBounds (492, 571, 188, 36);
     micValues[0].setBounds (64, 427, 64, 24);

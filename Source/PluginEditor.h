@@ -43,6 +43,9 @@ private:
     juce::ComboBox fingering { "Key mapping" }, bodyType { "Instrument type" };
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> mapAttachment, typeAttachment;
     juce::ComboBox instrument { "Instrument" };
+    class SpatializerWindow;
+    std::unique_ptr<SpatializerWindow> spatializerWindow;
+    juce::TextButton spatializer { "Spatializer" };
     class SegmentWindow;
     std::unique_ptr<SegmentWindow> segmentWindow;
     juce::TextButton advanced { "Advanced" }, details { "Segment details" };

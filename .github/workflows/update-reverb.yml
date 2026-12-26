@@ -1,0 +1,74 @@
+name: Update shared room processing
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+concurrency: update-reverb
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      revision: ${{ steps.update.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Louis-Deng/HybridReverb2
+          ref: main
+          fetch-depth: 0
+          path: upstream
+          persist-credentials: false
+      - run: python3 tests/test_update_reverb.py
+      - id: update
+        run: |
+          revision=$(python3 scripts/update_reverb.py upstream)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - if: steps.update.outputs.revision
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libfreetype-dev libfontconfig1-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev
+          cmake --preset vst3-release -DHYBRID_REVERB2_SOURCE_DIR="$PWD/upstream" -DBUILD_TESTING=ON
+          cmake --build --preset vst3-release --target LDSP_Horn2_VST3 SpatializerTest --parallel 2
+          ctest --test-dir build/vst3-release -R SpatializerTest --no-tests=error --output-on-failure
+
+  propose:
+    needs: validate
+    if: needs.validate.outputs.revision
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: Louis-Deng/HybridReverb2
+          ref: ${{ needs.validate.outputs.revision }}
+          fetch-depth: 0
+          path: upstream
+          persist-credentials: false
+      - name: Recreate validated edits without running upstream code
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/update_reverb.py upstream
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/update-reverb
+          title: Update shared HybridReverb2 room processing
+          commit-message: Advance HybridReverb2 pin and consumer version
+          body: |
+            Linux Release VST3 build and SpatializerTest passed for ${{ needs.validate.outputs.revision }}.
+            Review upstream changes and release notes before merging.
+          add-paths: |
+            cmake/HybridReverb2.cmake
+            ProjectVersion.cmake
+            README.md

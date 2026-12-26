@@ -143,6 +143,7 @@ target_compile_definitions(LDSP_Horn2 PRIVATE
     "$<FILTER:$<TARGET_PROPERTY:Horn2Juce,COMPILE_DEFINITIONS>,EXCLUDE,^(JucePlugin_|JUCE_SHARED_CODE)>")
 target_link_libraries(LDSP_Horn2 PUBLIC Horn2Juce)
 
+include(cmake/HybridReverb2.cmake)
 include(CTest)
 if(BUILD_TESTING AND TARGET LDSP_Horn2_VST3)
     find_program(PLUGINVAL_EXECUTABLE NAMES pluginval
@@ -154,4 +155,12 @@ if(BUILD_TESTING AND TARGET LDSP_Horn2_VST3)
             --sample-rates 44100,48000 --block-sizes 128,512
             --timeout-ms 120000 --validate "${vst3_bundle}")
     endif()
+endif()
+
+if(BUILD_TESTING)
+    add_executable(SpatializerTest tests/SpatializerTest.cpp)
+    target_link_libraries(SpatializerTest PRIVATE LDSP_Horn2 ldsp_reverb)
+    target_include_directories(SpatializerTest PRIVATE "$<TARGET_PROPERTY:LDSP_Horn2,INCLUDE_DIRECTORIES>")
+    target_compile_definitions(SpatializerTest PRIVATE "$<TARGET_PROPERTY:LDSP_Horn2,COMPILE_DEFINITIONS>")
+    add_test(NAME SpatializerTest COMMAND SpatializerTest)
 endif()

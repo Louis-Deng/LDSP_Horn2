@@ -8,6 +8,7 @@
 
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include <Spatializer.h>
 #include "../source/audio-components/PlayingBore.h"
 
 //==============================================================================
@@ -72,7 +73,7 @@ bool LDSP_Horn2AudioProcessor::isMidiEffect() const
 
 double LDSP_Horn2AudioProcessor::getTailLengthSeconds() const
 {
-    return 1.0;
+    return roomMix->load() > 0 ? 9.0 : 1.0;
 }
 
 int LDSP_Horn2AudioProcessor::getNumPrograms()
@@ -136,7 +137,7 @@ void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
 
 void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float value)
 {
-    if (loading || editing) return;
+    if (loading || editing || key == "roomModel" || key == "roomMix") return;
     if (key == "instrument")
     {
         loading = true;
@@ -308,7 +309,8 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
 
 void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    juce::ignoreUnused (samplesPerBlock);
+    spatializer = std::make_unique<Spatializer>();
+    spatializer->prepare (sampleRate, juce::jmax (1, samplesPerBlock), getTotalNumOutputChannels());
     builder = {};
     ready = false;
     held = -1;
@@ -340,9 +342,17 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     });
 }
 
+void LDSP_Horn2AudioProcessor::reset()
+{
+    voice.reset();
+    held = -1;
+    if (spatializer) spatializer->reset();
+}
+
 void LDSP_Horn2AudioProcessor::releaseResources()
 {
     builder = {};
+    spatializer.reset();
     reset();
 }
 
@@ -435,6 +445,8 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             reset();
     }
     renderTo (buffer.getNumSamples());
+    if (spatializer)
+        spatializer->process (buffer, int (roomModel->load()), roomMix->load());
     midiMessages.clear();
 }
 
@@ -478,7 +490,7 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
             for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks", "instrument", "inputMm", "outputMm" })
                 if (!state.getChildWithProperty ("id", id).isValid())
                     state.appendChild (juce::ValueTree ("PARAM", { { "id", id }, { "value", juce::String (id) == "totalLength" ? 180 : 0 } }), nullptr);
-            for (auto* id : { "pickup", "micLeft", "micRight" })
+            for (auto* id : { "pickup", "micLeft", "micRight", "roomModel", "roomMix" })
                 if (!state.getChildWithProperty ("id", id).isValid())
                     state.appendChild (juce::ValueTree ("PARAM", { { "id", id },
                         { "value", juce::String (id) == "micRight" ? 100 : 0 } }), nullptr);

@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.6.0**.
 
 See [SETUP.md](SETUP.md) for installation, platform builds, and editor configuration.
 
@@ -8,7 +8,7 @@ See [SETUP.md](SETUP.md) for installation, platform builds, and editor configura
 
 Play a MIDI note and select **Lip**, **Reed** or **Air Jet**. Waveguide is the default. Open **Advanced** to compare it with Matrix.
 
-Choose **Preset** to load one of [16 instrument models](todo/plan.md#15-orchestral-models-and-key-mapping). **Instrument type** selects the inlet and outlet conditions independently of excitation. Use **Key mapping** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Any edit switches the selector to **Custom**. Source, loss, method and port changes keep the loaded cylinders. Changing segment count generates a new bore.
+Choose **Preset** to load one of [16 instrument models](todo/plan.md#15-orchestral-models-and-key-mapping). **Instrument type** selects the inlet and outlet conditions independently of excitation. Use **Key mapping** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Edits to the instrument switch the selector to **Custom**. Room changes keep the selected instrument. Source, loss, method and port changes keep the loaded cylinders. Changing segment count generates a new bore.
 
 Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot marks the effective acoustic outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers use the same active span. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
 
@@ -20,6 +20,8 @@ In **Physics**, **Specific damping** controls the total one-way loss from 0 to 4
 
 In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The diagram marks the flute cork or the reed or lip valve in amber. Stereo starts at the flute embouchure, reed tone-hole region or brass flare and ends at the resting outlet. In stereo, **Mic placement** offers Instrument default, Chamber, Concert and Soloist. Moving a marker to an unmatched position selects Custom. For custom placement, drag L and R below the bore within the [available pickup region](todo/plan.md#13-closed-ends-and-pickup-regions) or double-click either percentage to type a position. Mono stays at the resting outlet. Fingerings move the effective vent (amber dot) independently of the mics. The slide or valve tubing changes the live total length. Segment details edits the resting geometry. See [placement references and limitations](todo/plan.md#12-microphones-and-recording-references).
 
+Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
+
 The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The [pressure model](todo/dsp.md) is a synthesis approximation. Output can favor a different resonance from the requested partial.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
@@ -28,11 +30,25 @@ Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-captur
 
 ## Features and major updates
 
+Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.6.0
+
+- Added a Spatializer window with three rooms, late reverb and an automatable 0–50% dry/wet mix.
+
 ### 0.5.0
 
 - Expanded the bank to 16 instruments with 465 playable fingerings, automatic tone-hole outlets and variable slide and valve lengths.
 - Replaced periodic excitation with a breath-pressure model for lips, reeds and air jets.
 - Added microphone placement presets, independent key mapping and instrument type controls, and a Physics panel with Specific damping.
+- [Incremental builds](SETUP.md#incremental-builds) now reuse JUCE framework objects across version changes and support optional `ccache`.
+
+**Fixes and compatibility**
+
+- Microphones stay in place as fingerings change. Switching to mono and back preserves custom stereo positions.
+- On all ten tone-hole maps, both solvers now ignore the hidden **Pressure out** setting. Switching back to brass or Unrestricted restores the saved distance.
+- Existing attenuation automation still controls **Specific damping** over the same 0–48 dB range.
+- When loading older sessions without an instrument type, Horn2 derives it from the original bore preset.
 
 ### 0.4.4
 
@@ -46,6 +62,7 @@ Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-captur
 
 - Added a seven-option randomization checklist, independent length and diameter seeds, 30–540 mm total lengths and a live attenuation dial. Presets retain locks and geometry.
 - Consolidated DSP headers under `Source/audio-components/`. A worker now prepares replacement profiles off the audio thread.
+- Fixed preset recall so older presets without randomization overrides no longer inherit settings from the previous roll.
 
 ### 0.4.1
 
