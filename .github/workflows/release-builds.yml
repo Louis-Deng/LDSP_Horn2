@@ -1,0 +1,98 @@
+name: Build Release plugins
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Release plugins (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-24.04
+          - platform: macos-universal
+            runner: macos-15
+          - platform: windows-x64
+            runner: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and verify Linux VST3
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config file libasound2-dev libfreetype-dev \
+            libfontconfig1-dev libgl-dev libx11-dev libxext-dev libxrandr-dev \
+            libxinerama-dev libxcursor-dev libxrender-dev
+          cmake --preset vst3-release -DBUILD_TESTING=OFF -DCMAKE_DISABLE_FIND_PACKAGE_JUCE=ON
+          cmake --build --preset vst3-release --target LDSP_Horn2_VST3 --parallel 2
+          bundle=Output/Release/VST3/LDSP_Horn2.vst3
+          file "$bundle/Contents/x86_64-linux/LDSP_Horn2.so" | grep -E 'ELF 64-bit.*x86-64'
+          test -s "$bundle/Contents/Resources/moduleinfo.json"
+
+      - name: Build and verify universal macOS VST3 and AU
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          cmake --preset au-release -DBUILD_TESTING=OFF -DCMAKE_DISABLE_FIND_PACKAGE_JUCE=ON \
+            '-DLDSP_HORN2_FORMATS=AU;VST3' '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'
+          cmake --build --preset au-release --target LDSP_Horn2_AU LDSP_Horn2_VST3 --parallel 2
+          vst3=Output/Release/VST3/LDSP_Horn2.vst3
+          au=Output/Release/AU/LDSP_Horn2.component
+          lipo -verify_arch arm64 x86_64 "$vst3/Contents/MacOS/LDSP_Horn2"
+          lipo -verify_arch arm64 x86_64 "$au/Contents/MacOS/LDSP_Horn2"
+          test -s "$vst3/Contents/Resources/moduleinfo.json"
+          test -s "$au/Contents/Info.plist"
+
+      - name: Build and verify Windows VST3
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake -S . -B Builds/windows-x64-multi-config -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=OFF -DLDSP_HORN2_FORMATS=VST3 -DCMAKE_DISABLE_FIND_PACKAGE_JUCE=ON
+          if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed' }
+          cmake --build Builds/windows-x64-multi-config --config Release --target LDSP_Horn2_VST3 --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw 'CMake build failed' }
+          $bundle = 'Output/Release/VST3/LDSP_Horn2.vst3'
+          $binary = "$bundle/Contents/x86_64-win/LDSP_Horn2.vst3"
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $visualStudio = & $vswhere -latest -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $visualStudio) { throw 'Visual Studio 2022 C++ tools were not found' }
+          $toolset = (Get-Content "$visualStudio/VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt").Trim()
+          $dumpbin = "$visualStudio/VC/Tools/MSVC/$toolset/bin/Hostx64/x64/dumpbin.exe"
+          $headers = & $dumpbin /headers $binary
+          if ($LASTEXITCODE -ne 0 -or -not ($headers | Select-String '8664 machine')) {
+            throw "Expected an x64 binary at $binary"
+          }
+          if (-not (Test-Path "$bundle/Contents/Resources/moduleinfo.json" -PathType Leaf)) {
+            throw 'VST3 bundle is missing moduleinfo.json'
+          }
+
+      - name: Archive plugin bundles
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          mkdir -p artifacts
+          bundles=(VST3/LDSP_Horn2.vst3)
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            bundles+=(AU/LDSP_Horn2.component)
+          fi
+          tar -czf "artifacts/LDSP_Horn2-$PLATFORM.tar.gz" \
+            -C "$PWD/Output/Release" "${bundles[@]}" \
+            -C "$PWD/docs" LICENSE-HybridReverb2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LDSP_Horn2-${{ matrix.platform }}-${{ github.sha }}
+          path: artifacts/LDSP_Horn2-${{ matrix.platform }}.tar.gz
+          if-no-files-found: error

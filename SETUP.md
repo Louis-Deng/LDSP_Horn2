@@ -125,6 +125,10 @@ The Ninja presets generate a compile database. Point clangd at `Builds/vst3-debu
 
 Build trees live under `Builds/` when using the presets. JUCE puts products under `Output/<configuration>/<format>/`. Products for the same configuration and format share an output directory, so save a copy before building the same format for a different architecture in the same checkout. To reset a preset build, remove its build tree and corresponding product directory, then configure again.
 
+## GitHub Actions Release builds
+
+Each push to `main` starts the [Release build workflow](.github/workflows/release-builds.yml). It builds x86-64 VST3 bundles on Linux and Windows and universal arm64/x86_64 VST3 and AU bundles on macOS. Each job verifies the plugin binaries and uploads a `.tar.gz` archive containing the complete bundles and the HybridReverb2 license. Download the platform archive from the workflow run's **Artifacts** section.
+
 ## HybridReverb2 dependency
 
 CMake fetches [HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) at the revision in [cmake/HybridReverb2.cmake](cmake/HybridReverb2.cmake). Only its DSP headers and room data are used. For offline builds, add `-DHYBRID_REVERB2_SOURCE_DIR=/absolute/path/to/HybridReverb2` at configure time with a checkout at that revision. The built plugin needs no external IR files or reverb installation.
