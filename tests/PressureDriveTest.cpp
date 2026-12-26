@@ -5,6 +5,27 @@ int main()
 {
     for (const double rate : { 32000., 44100., 48000., 96000., 192000. })
     {
+        // The tuned mode needs a perturbation to start and breath to
+        // sustain it. A pitch change must preserve its phase and amplitude.
+        PlayerMode mode;
+        assert (!mode.enabled());
+        mode.setPitch (440, rate);
+        for (int i = 0; i < 100; ++i) assert (mode.step (0.8, 0) == 0);
+        mode.step (0.8, 0.1);
+        double peak = 0;
+        for (int i = 0; i < rate / 5; ++i)
+            peak = std::max (peak, std::abs (mode.step (0.8, 0)));
+        assert (peak > 0.99 && peak < 1.01);
+        mode.setPitch (880, rate);
+        peak = 0;
+        for (int i = 0; i < rate / 880; ++i)
+            peak = std::max (peak, std::abs (mode.step (0.8, 0)));
+        assert (peak > 0.99);
+        for (int i = 0; i < rate / 5; ++i) mode.step (0, 0);
+        assert (std::abs (mode.step (0, 0)) < 1e-12);
+        mode.setPitch (0, rate);
+        assert (!mode.enabled());
+
         MouthPressure mouth;
         mouth.prepare (rate);
         assert (mouth.next (0).pressure == 0.0);

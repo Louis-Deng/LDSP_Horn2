@@ -20,13 +20,17 @@ In **Physics**, **Specific damping** controls the total one-way loss from 0 to 4
 
 In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The diagram marks the flute cork or the reed or lip valve in amber. Stereo starts at the flute embouchure, reed tone-hole region or brass flare and ends at the resting outlet. In stereo, **Mic placement** offers Instrument default, Chamber, Concert and Soloist. Moving a marker to an unmatched position selects Custom. For custom placement, drag L and R below the bore within the [available pickup region](todo/plan.md#13-closed-ends-and-pickup-regions) or double-click either percentage to type a position. Mono stays at the resting outlet. Fingerings move the effective vent (amber dot) independently of the mics. The slide or valve tubing changes the live total length. Segment details edits the resting geometry. See [placement references and limitations](todo/plan.md#12-microphones-and-recording-references).
 
-The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The [pressure model](todo/dsp.md) is a synthesis approximation. Output can favor a different resonance from the requested partial.
+The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. With a key map, a [pressure-driven resonance](todo/dsp.md#mapped-pitch) helps the player hold the requested concert pitch at A4 = 440 Hz. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
 Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-capture).
 
 ## Features and major updates
+
+### 0.5.1
+
+- Stabilized Air Jet register changes and improved concert pitch tracking across all 16 mapped instruments. Unrestricted mode keeps its original response.
 
 ### 0.5.0
 
