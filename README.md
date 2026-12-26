@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.6.0**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.6.1**.
 
 See [SETUP.md](SETUP.md) for installation, platform builds, and editor configuration.
 
@@ -32,13 +32,13 @@ Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-captur
 
 Each entry describes the changes in that version. The guide above describes current behavior.
 
+### 0.6.1
+
+- Stabilized Air Jet register changes and improved concert pitch tracking across all 16 mapped instruments. Unrestricted mode keeps its original response.
+
 ### 0.6.0
 
 - Added a Spatializer window with three rooms, late reverb and an automatable 0–50% dry/wet mix.
-
-### 0.5.1
-
-- Stabilized Air Jet register changes and improved concert pitch tracking across all 16 mapped instruments. Unrestricted mode keeps its original response.
 
 ### 0.5.0
 

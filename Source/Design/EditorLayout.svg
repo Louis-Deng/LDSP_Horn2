@@ -2,7 +2,7 @@
   <rect width="720" height="640" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.6.0</text>
+  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.6.1</text>
   <g id="playing-controls" transform="translate(0 14)" fill="#77BFEB" font-size="14">
     <text x="20" y="56">Preset</text><text x="250" y="56">Key mapping</text><text x="480" y="56">Instrument type</text>
     <g fill="#111718" stroke="#343E3F">
