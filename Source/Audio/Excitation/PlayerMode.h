@@ -17,7 +17,7 @@ public:
             *this = {};
             return;
         }
-        const double angle = 2 * std::numbers::pi * hz / rate;
+        angle = 2 * std::numbers::pi * hz / rate;
         cosine = std::cos (angle);
         sine = std::sin (angle);
         relaxation = -std::expm1 (-220 / rate);
@@ -26,19 +26,22 @@ public:
 
     bool enabled() const noexcept { return relaxation > 0; }
 
-    double step (double pressure, double perturbation) noexcept
+    double step (double pressure, double perturbation, double pitchRatio = 1) noexcept
     {
         // Exact rotation avoids sample-rate-dependent tuning error.
         // Reach full growth at pressure 0.005, below the quietest mapped
         // MIDI note, so velocity mainly changes flow. Silence damps the mode.
         const double growth = std::clamp (400 * pressure - 1, -1.0, 1.0);
         const double gain = 1 + relaxation * (growth - x*x - y*y);
-        const double xNext = gain * (cosine * x - sine * y);
-        y = gain * (sine * x + cosine * y);
+        const bool modulated = std::abs (pitchRatio - 1) > 1e-12;
+        const double c = modulated ? std::cos (angle * pitchRatio) : cosine;
+        const double s = modulated ? std::sin (angle * pitchRatio) : sine;
+        const double xNext = gain * (c * x - s * y);
+        y = gain * (s * x + c * y);
         x = xNext + coupling * pressure * std::clamp (perturbation, -1.0, 1.0);
         return x;
     }
 
 private:
-    double cosine {}, sine {}, relaxation {}, coupling {}, x {}, y {};
+    double angle {}, cosine {}, sine {}, relaxation {}, coupling {}, x {}, y {};
 };

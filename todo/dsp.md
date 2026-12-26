@@ -92,3 +92,11 @@ The jet uses the motion inside its nonlinear split function alongside the delaye
 Run `c++ -std=c++20 -O3 tests/PitchTest.cpp -o /tmp/pitch && /tmp/pitch` to check both default microphones. The test compares two adjacent 100 ms windows beginning 200 ms after note-on. Each must carry over 25% of its energy at the target and the phase drift must imply less than 25 cents of detuning. It covers all 465 mapped notes at 48 kHz and velocity 0.8 with Waveguide, all 142 Air Jet notes at 44.1 kHz and velocity 0.05 with Matrix, and a legato piccolo register change followed by release.
 
 In a separate 48 kHz Waveguide sweep at velocity 0.8, the strongest left-channel peak was within 50 cents for 29 of 142 Air Jet notes in 0.5.0 and all 142 with the player mode. Across all 465 notes the count rose from 39 to 465. The measurement used a Hann window over 250–500 ms and parabolic interpolation of log power around the strongest bin at or above 20 Hz. Outlet levels still vary considerably with fingering.
+
+## Piccolo sustain
+
+[PiccoloSustain](../Source/Audio/Voice/PiccoloSustain.h) follows the [Piccolo key map and MIDI controls](../README.md#piccolo-sustain). It smooths live changes with the voice's 5 ms time constant. A shared oscillator modulates breath and player frequency across both sides of a profile fade.
+
+The bend is a reduced model. Squared wheel displacement moves the effective outlet toward the adjacent vent by up to 32% of the spacing, with less travel in higher registers. At the map edges the model extrapolates one chromatic interval. The player follows the inverse length ratio. To represent partial vent losses, a resistive shunt at the inlet scales with wheel travel squared and the ratio of chimney correction to sounding length. Both solvers use the same loaded flow. The nominal bore geometry stays fixed. These are synthesis estimates, without measured piccolo impedance or player calibration.
+
+[PiccoloTest](../tests/PiccoloTest.cpp) measures rendered pitch, modulation and level at 44.1 and 48 kHz on both solvers and checks isolation from the C flute.

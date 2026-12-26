@@ -74,7 +74,7 @@ public:
     void inheritPitch (const PressureDrive& other) noexcept { player = other.player; }
 
     double flow (MouthPressure::Sample air, double returning, double rate, double focus,
-                 double reedMix, double jetMix, double lipRestHz) noexcept
+                 double reedMix, double jetMix, double lipRestHz, double pitchRatio = 1) noexcept
     {
         const double p = air.pressure;
         const double delta = p * std::lerp (1.1, 0.55, reedMix) - returning;
@@ -113,7 +113,7 @@ public:
         if (player.enabled())
         {
             const double disturbance = previousFlow - returning + 0.1 * air.turbulence;
-            const double motion = player.step (p, std::lerp (disturbance, split - std::tanh (0.1), jetMix));
+            const double motion = player.step (p, std::lerp (disturbance, split - std::tanh (0.1), jetMix), pitchRatio);
             // Add the player mode to the nonlinear valve flow. Resistive
             // loading limits competing modes of the nearly closed inlet.
             valve = 0.24 * p * motion + 0.12 * previousFlow - 0.20 * returning;

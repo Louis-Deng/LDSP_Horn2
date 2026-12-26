@@ -314,6 +314,7 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     builder = {};
     ready = false;
     held = -1;
+    piccoloChannels = {};
     voice.prepare (sampleRate);
     const auto initial = profile();
     preparePlayingBore (initial, sampleRate);
@@ -343,6 +344,12 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
 }
 
 void LDSP_Horn2AudioProcessor::reset()
+{
+    piccoloChannels = {};
+    stopSound();
+}
+
+void LDSP_Horn2AudioProcessor::stopSound()
 {
     voice.reset();
     held = -1;
@@ -403,6 +410,14 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                       Instruments::pickupFraction (body, micLeft->load()),
                       Instruments::pickupFraction (body, micRight->load()));
     const int preset = fingeringIndex();
+    constexpr int piccoloMap = 11;
+    const bool piccolo = preset == piccoloMap;
+    if (!piccolo && lastMap == piccoloMap) piccoloChannels = {};
+    const auto applyControls = [&]
+    {
+        const auto& controls = piccoloChannels[std::size_t (heldChannel - 1)];
+        voice.setPiccoloControls (controls.expression, controls.depth, controls.rate, controls.wheel);
+    };
     auto play = [&] (int midi, float velocity)
     {
         held = midi;
@@ -414,6 +429,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             return;
         }
         voice.noteOn (midi, velocity, preset, fingering);
+        if (piccolo) applyControls();
     };
     if (lastMap != preset && held.load() >= 0) play (held.load(), lastVelocity);
     lastMap = preset;
@@ -434,15 +450,43 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         if (event.numBytes != 3) continue;
         renderTo (juce::jlimit (0, buffer.getNumSamples(), event.samplePosition));
         const auto message = event.getMessage();
+        const int channel = message.getChannel();
         if (message.isNoteOn())
+        {
+            heldChannel = channel;
             play (message.getNoteNumber(), message.getFloatVelocity());
+        }
         else if (message.isNoteOff())
         {
+            if (piccolo && channel != heldChannel) continue;
             voice.noteOff (message.getNoteNumber());
             if (held == message.getNoteNumber()) held = -1;
         }
         else if (message.isAllNotesOff() || message.isAllSoundOff())
-            reset();
+        {
+            if (piccolo && channel != heldChannel) continue;
+            // MIDI panic stops the sound but preserves controller positions.
+            stopSound();
+        }
+        else if (piccolo && (message.isController() || message.isPitchWheel()))
+        {
+            auto& controls = piccoloChannels[std::size_t (channel - 1)];
+            if (message.isPitchWheel())
+                controls.wheel = message.getPitchWheelValue();
+            else
+            {
+                const int value = message.getControllerValue();
+                switch (message.getControllerNumber())
+                {
+                    case 1:   controls.depth = value; break;
+                    case 11:  controls.expression = value; break;
+                    case 76:  controls.rate = value; break;
+                    case 121: controls = {}; break;
+                    default:  continue;
+                }
+            }
+            if (channel == heldChannel && held.load() >= 0) applyControls();
+        }
     }
     renderTo (buffer.getNumSamples());
     if (spatializer)

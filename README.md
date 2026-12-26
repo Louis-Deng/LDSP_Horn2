@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.6.2**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.0**.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -28,9 +28,26 @@ See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matla
 
 Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-capture).
 
+## Piccolo sustain
+
+Choose **Piccolo** and hold a concert MIDI note from 74 to 103. Send these MIDI 1.0 messages on the same channel as the note. Try holding A5 (81), raising CC1 to 64 and sweeping CC76 slowly.
+
+| Message | Default | Effect |
+| --- | --- | --- |
+| CC11 Expression | 127 | Adjusts breath pressure relative to note velocity. Zero fades to silence. |
+| CC1 Modulation | 0 | Sets vibrato depth from zero to about ±15 cents, with a small breath pulse. |
+| CC76 Vibrato Rate | 64 | Sets speed from 3 to 8 Hz. The default is about 5.5 Hz. |
+| Pitch wheel | 8192 | Simulates partial vent opening or covering, about 20–33 cents either way depending on register. |
+
+The instrument remains monophonic. The Piccolo key map remembers these settings independently on all 16 channels. CC121 restores the channel defaults. Leaving the map clears them. Other key maps ignore these controls.
+
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.7.0
+
+- Added MIDI 1.0 [piccolo sustain](#piccolo-sustain) with expression, independent vibrato depth and speed, and [fingering-dependent bends](todo/dsp.md#piccolo-sustain).
 
 ### 0.6.2
 

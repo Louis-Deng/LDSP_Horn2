@@ -11,6 +11,7 @@
 #include <JuceHeader.h>
 #include "../Audio/Voice/HornVoice.h"
 #include "../Audio/Bore/Profile.h"
+#include <array>
 #include <thread>
 #include <mutex>
 
@@ -151,6 +152,13 @@ private:
     std::atomic<int> editedCount { 0 }, held { -1 };
     std::atomic<double> editedLength { 0 };
     int lastMap = 0;
+    struct PiccoloControls
+    {
+        int expression = 127, depth = 0, rate = 64, wheel = 8192;
+    };
+    std::array<PiccoloControls, 16> piccoloChannels {};
+    int heldChannel = 1;
+    void stopSound();
     float lastVelocity = 0;
     const std::atomic<float>* pickup = parameters.getRawParameterValue ("pickup");
     const std::atomic<float>* micLeft = parameters.getRawParameterValue ("micLeft");

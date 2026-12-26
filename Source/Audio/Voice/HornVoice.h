@@ -3,7 +3,7 @@
 #include "../Bore/Bore.h"
 #include "../Excitation/PressureDrive.h"
 #include "../Instruments/Technique.h"
-#include <numbers>
+#include "PiccoloSustain.h"
 
 // Monophonic pressure-driven voice with one feedback path per active bore.
 class HornVoice
@@ -43,6 +43,8 @@ public:
         active = -1;
         focus = focusTarget = 0;
         mouth.reset();
+        piccolo = false;
+        sustain = {};
         drivers = {};
         lipRest = lipTarget = 382;
         dc = {};
@@ -72,6 +74,9 @@ public:
     {
         if (sampleRate <= 0.0) return;
         active = note;
+        piccolo = map == 11;
+        if (piccolo) sustain.start (technique, sampleRate);
+        else sustain = {};
         // Mapped keys are concert pitches. Unrestricted keys only gate the breath.
         const double hz = technique.concertMidi < 0 ? 0.0
             : 440.0 * std::exp2 ((technique.concertMidi - 69) / 12.0);
@@ -81,6 +86,11 @@ public:
         lipTarget = brass ? hz : 382.0;
         target = velocity * technique.air;
         focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
+    }
+
+    void setPiccoloControls (int expression, int depth, int rate, int wheel) noexcept
+    {
+        if (piccolo) sustain.set (expression, depth, rate, wheel, breath < 1e-12);
     }
 
     void noteOff (int note) noexcept
@@ -128,7 +138,8 @@ public:
         jetBlend += smoothing * (double (jet) - jetBlend);
         focus += smoothing * (focusTarget - focus);
         lipRest += smoothing * (lipTarget - lipRest);
-        const auto air = mouth.next (breath);
+        const auto modulation = piccolo ? sustain.next (smoothing) : PiccoloSustain::Modulation {};
+        const auto air = mouth.next (breath * modulation.pressure);
         for (std::size_t i = 0; i < 2; ++i)
             positions[i] += std::clamp (targets[i] - positions[i], -1.0 / fadeSamples, 1.0 / fadeSamples);
         monoMix = std::clamp (monoMix + (mono ? 1.0 : -1.0) / fadeSamples, 0.0, 1.0);
@@ -137,9 +148,13 @@ public:
         auto capture = [&] (std::size_t index)
         {
             auto& bore = profiles[index];
-            const auto drive = drivers[index].flow (air, bore.feedback (waveguide), sampleRate,
-                                                    focus, blend, jetBlend, lipRest);
-            bore.process (static_cast<float> (drive), waveguide);
+            const double returning = bore.feedback (waveguide);
+            const auto drive = drivers[index].flow (air, returning, sampleRate,
+                                                    focus, blend, jetBlend, lipRest, modulation.pitch);
+            // Equivalent vent loss referred to the inlet. Solve u = drive - Y*p
+            // with p = u + returning for either solver, without rebuilding a bore.
+            const double flow = (drive - modulation.admittance * returning) / (1 + modulation.admittance);
+            bore.process (static_cast<float> (flow), waveguide);
             return std::array { bore.pickupAt (positions[0]), bore.pickupAt (positions[1]),
                                 bore.pickupAt (1.0) };
         };
@@ -165,6 +180,8 @@ public:
     }
 
 private:
+    bool piccolo {};
+    PiccoloSustain sustain;
     bool mono {};
     double monoMix {};
     std::array<double, 2> positions {}, targets {};
