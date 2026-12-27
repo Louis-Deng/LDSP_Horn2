@@ -312,31 +312,27 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     spatializer = std::make_unique<Spatializer>();
     spatializer->prepare (sampleRate, juce::jmax (1, samplesPerBlock), getTotalNumOutputChannels());
     builder = {};
-    ready = false;
+    ready = needsBuild = false;
+    keys.clear();
     held = -1;
     sustainChannels = {};
     voice.prepare (sampleRate);
+    factory.prepare (sampleRate);
     const auto initial = profile();
     preparePlayingBore (initial, sampleRate);
     voice.install (prepared);
     // A single producer owns the spare bore until the audio thread takes it.
-    pending = initial;
+    installed = initial;
     builder = std::jthread ([this, sampleRate] (std::stop_token stop)
     {
         while (!stop.stop_requested())
         {
-            if (!ready && !editing)
+            if (!ready && !editing && needsBuild.exchange (false))
             {
                 const auto next = profile();
-                if (next != pending)
-                {
-                    preparePlayingBore (next, sampleRate);
-                    if (!editing && next == profile())
-                    {
-                        pending = next;
-                        ready = true;
-                    }
-                }
+                preparePlayingBore (next, sampleRate);
+                pending = next;
+                ready = true;
             }
             std::this_thread::sleep_for (std::chrono::milliseconds (2));
         }
@@ -352,6 +348,8 @@ void LDSP_Horn2AudioProcessor::reset()
 void LDSP_Horn2AudioProcessor::stopSound()
 {
     voice.reset();
+    keys.clear();
+    installed.count = 0;
     held = -1;
     if (spatializer) spatializer->reset();
 }
@@ -395,16 +393,6 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     const int source = excitationIndex();
     const bool reed = source == 1;
     const bool waveguide = method->load() >= 0.5f;
-    if (ready && !editing)
-    {
-        if (pending != profile())
-        {
-            // Rebuild even if automation returns to this discarded value.
-            pending.count = 0;
-            ready = false;
-        }
-        else if (voice.install (prepared)) ready = false;
-    }
     const auto body = bodyType();
     voice.setPickups (pickup->load() >= 0.5f || buffer.getNumChannels() == 1,
                       Instruments::pickupFraction (body, micLeft->load()),
@@ -420,20 +408,45 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         const auto& controls = sustainChannels[std::size_t (heldChannel - 1)];
         voice.setSustainControls (controls.expression, controls.depth, controls.rate, controls.wheel);
     };
-    auto play = [&] (int midi, float velocity)
+    const auto updateBore = [&]
     {
-        held = midi;
-        lastVelocity = velocity;
-        const auto fingering = Technique::lookup (preset, midi);
-        if (!fingering.playable)
+        if (editing) return;
+        const auto state = profile();
+        if (ready && (pending != state || installed == state)) ready = false;
+        if (installed == state) return;
+        if (auto* cached = factory.find (state))
         {
-            voice.reset();
+            voice.selectFactory (*cached);
+            installed = state;
             return;
         }
-        voice.noteOn (midi, velocity, preset, fingering);
-        if (mapped) applyControls();
+        voice.cancelQueued();
+        if (!ready)
+            needsBuild = true;
+        else if (pending == state && voice.install (prepared))
+        {
+            installed = state;
+            ready = false;
+        }
     };
-    if (lastMap != preset && held.load() >= 0) play (held.load(), lastVelocity);
+    const auto updateNote = [&] (int pressed)
+    {
+        const auto key = keys.current (preset);
+        const int previous = held.load();
+        if (previous == key.midi && heldChannel == key.channel && lastMap == preset && pressed != key.midi) return;
+        held = key.midi;
+        if (key.midi >= 0)
+        {
+            heldChannel = key.channel;
+            voice.noteOn (key.midi, key.velocity, preset, Technique::lookup (preset, key.midi));
+            if (mapped) applyControls();
+        }
+        else if (previous >= 0)
+            voice.noteOff (previous);
+        updateBore();
+    };
+    if (lastMap != preset) updateNote (-1);
+    else updateBore();
     lastMap = preset;
     int cursor = 0;
     const auto renderTo = [&] (int end)
@@ -455,18 +468,26 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         const int channel = message.getChannel();
         if (message.isNoteOn())
         {
-            heldChannel = channel;
-            play (message.getNoteNumber(), message.getFloatVelocity());
+            keys.press (message.getNoteNumber(), message.getFloatVelocity(), channel);
+            updateNote (message.getNoteNumber());
         }
         else if (message.isNoteOff())
         {
-            if (mapped && channel != heldChannel) continue;
-            voice.noteOff (message.getNoteNumber());
-            if (held == message.getNoteNumber()) held = -1;
+            keys.release (message.getNoteNumber(), channel);
+            updateNote (-1);
         }
         else if (message.isAllNotesOff() || message.isAllSoundOff())
         {
-            if (mapped && channel != heldChannel) continue;
+            if (mapped)
+            {
+                keys.releaseChannel (channel);
+                if (channel != heldChannel) continue;
+                if (keys.current (preset).midi >= 0)
+                {
+                    updateNote (-1);
+                    continue;
+                }
+            }
             // MIDI panic stops the sound but preserves controller positions.
             stopSound();
         }

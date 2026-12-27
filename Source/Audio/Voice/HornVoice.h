@@ -1,9 +1,12 @@
 #pragma once
 
 #include "../Bore/Bore.h"
+#include "PickupTimbre.h"
 #include "../Excitation/PressureDrive.h"
 #include "../Instruments/Technique.h"
 #include "Sustain.h"
+#include <numbers>
+#include <utility>
 
 // Monophonic pressure-driven voice with one feedback path per active bore.
 class HornVoice
@@ -18,6 +21,8 @@ public:
     {
         sampleRate = rate;
         mouth.prepare (rate);
+        factory = {};
+        queued = nullptr;
         // Reserve both render slots at maximum resolution before playback.
         for (auto& bore : profiles)
             bore.prepareRandom (rate, maxSegments, 0);
@@ -39,7 +44,8 @@ public:
         // marked the new profile as delivered. Keep its geometry, clear its state.
         if (fadeRemaining > 0) finishTransition();
         fadeRemaining = 0;
-        profiles[slot].reset();
+        queued = nullptr;
+        activeBore (slot).reset();
         active = -1;
         focus = focusTarget = 0;
         mouth.reset();
@@ -48,6 +54,9 @@ public:
         drivers = {};
         lipRest = lipTarget = 382;
         dc = {};
+        timbre = {};
+        energy = 0;
+        trim = 1;
         positions = targets;
         monoMix = mono ? 1.0 : 0.0;
         breath = target = jetBlend = blend = 0.0;
@@ -62,6 +71,8 @@ public:
     bool install (Bore& ready) noexcept
     {
         if (fadeRemaining != 0 || !ready.healthy()) return false;
+        queued = nullptr;
+        factory[1 - slot] = nullptr;
         std::swap (profiles[1 - slot], ready);
         resetIncomingDriver();
         destination = current;
@@ -69,6 +80,16 @@ public:
         else fadeRemaining = fadeSamples;
         return true;
     }
+
+    // Borrow a precomputed factory bore until another fingering replaces it.
+    // Coalesce changes during the 5 ms fade without resetting a live delay line.
+    void selectFactory (Bore& bore) noexcept
+    {
+        queued = &bore;
+        if (!fadeRemaining) startQueued();
+    }
+
+    void cancelQueued() noexcept { queued = nullptr; }
 
     void noteOn (int note, float velocity, int map = 0, Technique::Note technique = {}) noexcept
     {
@@ -81,6 +102,7 @@ public:
         const double hz = technique.concertMidi < 0 ? 0.0
             : 440.0 * std::exp2 ((technique.concertMidi - 69) / 12.0);
         for (auto& driver : drivers) driver.setPitch (hz, sampleRate, sustain.flute());
+        timbre.configure (map, hz, sampleRate);
 
         const bool brass = map == 7 || Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? hz : 382.0;
@@ -123,9 +145,11 @@ public:
     std::array<float, 2> processStereo (bool reed, bool waveguide, bool jet) noexcept
     {
         if (sampleRate <= 0.0) return {};
+        if (queued && !fadeRemaining) startQueued();
         // Finish a transition before following a newer automation request.
         if (fadeRemaining == 0 && requested != current)
         {
+            factory[1 - slot] = nullptr;
             destination = requested;
             resetIncomingDriver();
             profiles[1 - slot].prepareRandom (sampleRate, destination.count, destination.seed);
@@ -141,7 +165,8 @@ public:
         focus += smoothing * (focusTarget - focus);
         lipRest += smoothing * (lipTarget - lipRest);
         const auto modulation = mapped ? sustain.next (smoothing) : Sustain::Modulation {};
-        const auto air = mouth.next (breath * modulation.pressure);
+        const double pressureTarget = breath * modulation.pressure;
+        const auto air = mouth.next (pressureTarget);
         for (std::size_t i = 0; i < 2; ++i)
             positions[i] += std::clamp (targets[i] - positions[i], -1.0 / fadeSamples, 1.0 / fadeSamples);
         monoMix = std::clamp (monoMix + (mono ? 1.0 : -1.0) / fadeSamples, 0.0, 1.0);
@@ -149,7 +174,7 @@ public:
         // Advance each bore once, regardless of the number of microphones.
         auto capture = [&] (std::size_t index)
         {
-            auto& bore = profiles[index];
+            auto& bore = activeBore (index);
             const double returning = bore.feedback (waveguide);
             const auto drive = drivers[index].flow (air, returning, sampleRate,
                                                     focus, blend, jetBlend, lipRest * modulation.pitch, modulation.pitch,
@@ -173,11 +198,20 @@ public:
         for (std::size_t i = 0; i < pressure.size(); ++i)
         {
             dc[i] += (1.0 - dcPole) * (pressure[i] - dc[i]);
-            pressure[i] -= dc[i];
+            pressure[i] = timbre.process (i, pressure[i] - dc[i], pressureTarget);
         }
+        // Some nominal fingerings put both microphones near a pressure
+        // node. Lift quiet factory notes relative to blowing pressure,
+        // sharing one slow gain across the pair to preserve stereo balance.
+        const double peak = std::max (std::abs (pressure[0]), std::abs (pressure[1]));
+        energy += 0.25 * smoothing * (peak * peak - energy);
+        double gain = 1;
+        if (factory[slot] && pressureTarget > 0.001)
+            gain = std::clamp (0.10 * pressureTarget / std::sqrt (energy + 1e-12), 1.0, 5.0);
+        trim += (gain > trim ? 0.125 : 1.0) * smoothing * (gain - trim);
         auto channel = [&] (double p)
         {
-            return float (0.35 * std::tanh (std::lerp (p, pressure[2], monoMix)));
+            return float (0.35 * std::tanh (trim * std::lerp (p, pressure[2], monoMix)));
         };
         return { channel (pressure[0]), channel (pressure[1]) };
     }
@@ -185,8 +219,27 @@ public:
 private:
     bool mapped {};
     Sustain sustain;
+    std::array<Bore*, 2> factory {};
+    Bore* queued {};
+    Bore& activeBore (std::size_t index) noexcept
+    {
+        return factory[index] ? *factory[index] : profiles[index];
+    }
+
+    void startQueued() noexcept
+    {
+        auto* next = std::exchange (queued, nullptr);
+        if (next == factory[slot]) return;
+        next->reset();
+        factory[1 - slot] = next;
+        resetIncomingDriver();
+        destination = current;
+        if (breath < 1e-12) finishTransition();
+        else fadeRemaining = fadeSamples;
+    }
+
     bool mono {};
-    double monoMix {};
+    double monoMix {}, energy {}, trim = 1;
     std::array<double, 2> positions {}, targets {};
     std::array<double, 3> dc {};
     void resetIncomingDriver() noexcept
@@ -215,6 +268,7 @@ private:
     int active = -1;
     double sampleRate {}, smoothing {}, dcPole {};
     double focus {}, focusTarget {};
+    PickupTimbre timbre;
     MouthPressure mouth;
     std::array<PressureDrive, 2> drivers {};
     double lipRest {}, lipTarget {};

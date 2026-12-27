@@ -1,7 +1,7 @@
 // c++ -std=c++20 -O3 tests/PitchTest.cpp -o /tmp/pitch && /tmp/pitch
 #include "../Source/Audio/Voice/HornVoice.h"
 #include "../Source/Audio/Bore/Profile.h"
-#include "../Source/Audio/Bore/PlayingBore.h"
+#include "../Source/Audio/Bore/FactoryBores.h"
 #include <complex>
 #include <iostream>
 
@@ -26,19 +26,30 @@ struct Window
 };
 
 static bool check (HornVoice& voice, int id, int key, int rate, float velocity,
-                   bool waveguide, bool legato = false)
+                   bool waveguide, bool legato = false, FactoryBores* factory = nullptr)
 {
     using Instruments::Source;
     const auto& preset = Instruments::bank[id];
     Profile profile;
-    profile.instrument = id;
+    profile.instrument = profile.fingering = id;
+    profile.midi = key;
+    profile.type = preset.source;
     profile.setOffsets (preset.inputMm, preset.outputMm);
-    auto sections = profile.activeGeometry();
-    const auto mount = PlayingBore::configure (sections, id, key, preset.source);
     Bore bore;
-    bore.prepare (rate, sections, 0, mount);
     if (!legato) voice.prepare (rate);
-    if (!legato && !voice.install (bore)) return false;
+    if (factory)
+    {
+        auto* cached = factory->find (profile);
+        if (!cached) return false;
+        voice.selectFactory (*cached);
+    }
+    else
+    {
+        auto sections = profile.activeGeometry();
+        const auto mount = PlayingBore::configure (sections, id, key, preset.source);
+        bore.prepare (rate, sections, 0, mount);
+        if (!legato && !voice.install (bore)) return false;
+    }
     voice.setPickups (false, Instruments::pickupFraction (preset.source, 0), 1);
     voice.noteOn (key, velocity, id, Technique::lookup (id, key));
 
@@ -77,14 +88,15 @@ static bool check (HornVoice& voice, int id, int key, int rate, float velocity,
 int main()
 {
     bool passed = true;
+    FactoryBores factory;
+    factory.prepare (44100);
     HornVoice voice;
     for (int id = 1; id <= Instruments::count; ++id)
         for (int key = 0; key <= 127; ++key)
         {
             if (!Technique::lookup (id, key).playable) continue;
             passed &= check (voice, id, key, 48000, 0.8f, true);
-            if (Instruments::bank[id].source == Instruments::Source::jet)
-                passed &= check (voice, id, key, 44100, 0.05f, false);
+            passed &= check (voice, id, key, 44100, 0.05f, false, false, &factory);
         }
 
     // Cross the piccolo register break, then return to the same key.

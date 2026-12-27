@@ -20,7 +20,8 @@ public:
         angle = 2 * std::numbers::pi * hz / rate;
         cosine = std::cos (angle);
         sine = std::sin (angle);
-        relaxation = -std::expm1 (-220 / rate);
+        // Faster growth lets short attacks speak even from a small noise seed.
+        relaxation = -std::expm1 (-450 / rate);
         coupling = std::min (12.0, 0.08 * hz) / rate;
     }
 

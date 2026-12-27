@@ -74,8 +74,17 @@ public:
     {
         player.setPitch (hz, rate);
         octave.setPitch (flute ? 2 * hz : 0, rate);
+        // A long bass tube can ring for much of a short note. Approach
+        // a matched inlet below 90 Hz and taper back to the normal load.
+        // At reflection +1 the pressure feedback is twice the return wave.
+        loading = 0.20 + 0.30 * std::clamp ((145.0 - hz) / 55.0, 0.0, 1.0);
     }
-    void inheritPitch (const PressureDrive& other) noexcept { player = other.player; octave = other.octave; }
+    void inheritPitch (const PressureDrive& other) noexcept
+    {
+        player = other.player;
+        octave = other.octave;
+        loading = other.loading;
+    }
 
     double flow (MouthPressure::Sample air, double returning, double rate, double focus,
                  double reedMix, double jetMix, double lipRestHz, double pitchRatio = 1,
@@ -132,7 +141,7 @@ public:
             }
             // Add the player mode to the nonlinear valve flow. Resistive
             // loading limits competing modes of the nearly closed inlet.
-            valve = 0.24 * p * motion + 0.12 * previousFlow - 0.20 * returning;
+            valve = 0.24 * p * motion + 0.12 * previousFlow - loading * returning;
             const double jetFlow = flute ? speed / 45.0 : p;
             jet = 0.3 * jetFlow * (std::tanh (0.1 + motion + 0.1 * (split - 0.1)) - 0.1);
         }
@@ -141,6 +150,7 @@ public:
 
 private:
     PlayerMode player, octave;
+    double loading = 0.20;
     Valve lips, reed;
     double previousFlow {}, smooth {}, dc {};
     std::array<double, 256> history {};

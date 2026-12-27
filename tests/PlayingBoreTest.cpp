@@ -1,9 +1,46 @@
 #include "../Source/Audio/Bore/PlayingBore.h"
+#include "../Source/Audio/Bore/Profile.h"
 #include <cassert>
+#include <numeric>
 
 int main()
 {
     using Instruments::Source;
+    // A repeated vent or slide position must select a different partial.
+    // Check the combined interval against every key, including after an edit
+    // that moves the section boundaries relative to the vent positions.
+    auto length = [] (const auto& sections)
+    {
+        return std::accumulate (sections.begin(), sections.end(), 0.0,
+                                [] (double total, auto section) { return total + section.length; });
+    };
+    for (int id = 1; id <= Instruments::count; ++id)
+    {
+        const auto& preset = Instruments::bank[id];
+        Profile profile;
+        profile.instrument = profile.fingering = id;
+        profile.setPlayingOffsets (preset.inputMm, preset.outputMm);
+        auto body = profile.activeGeometry();
+        for (int pass = 0; pass < 2; ++pass)
+        {
+            if (pass == 1) body.front().length += 0.031;
+            const double rest = length (body);
+            for (int key = 0; key < 128; ++key)
+            {
+                const auto note = Technique::lookup (id, key);
+                if (!note.playable) continue;
+                auto sections = body;
+                const auto mount = PlayingBore::configure (sections, id, key, preset.source);
+                const double path = length (sections);
+                assert (std::abs (mount.rest - rest) < 1e-9);
+                assert (std::abs (mount.sounding + mount.extra - path) < 1e-9);
+                const double interval = 12 * std::log2 (note.harmonic * rest / path);
+                assert (Technique::fundamentalMidi (id, key) + std::lround (interval) == key);
+                assert (note.concertMidi == key);
+            }
+        }
+    }
+
     for (auto type : { Source::manual, Source::jet, Source::lip, Source::reed, Source::stopped })
     {
         // 48 samples one way. Check both return signs and agreement through

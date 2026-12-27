@@ -12,6 +12,8 @@
 #include "../Audio/Voice/HornVoice.h"
 #include "../Audio/Bore/Profile.h"
 #include <array>
+#include "../Audio/Bore/FactoryBores.h"
+#include "../Audio/Voice/HeldKeys.h"
 #include <thread>
 #include <mutex>
 
@@ -168,7 +170,10 @@ private:
     const std::atomic<float>* rateCC = parameters.getRawParameterValue ("rateCC");
     int heldChannel = 1;
     void stopSound();
-    float lastVelocity = 0;
+    HeldKeys keys;
+    FactoryBores factory;
+    Profile installed;
+    std::atomic<bool> needsBuild { false };
     const std::atomic<float>* pickup = parameters.getRawParameterValue ("pickup");
     const std::atomic<float>* micLeft = parameters.getRawParameterValue ("micLeft");
     const std::atomic<float>* micRight = parameters.getRawParameterValue ("micRight");

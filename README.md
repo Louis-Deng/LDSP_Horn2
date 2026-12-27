@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.2**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.3**.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -50,6 +50,12 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.7.3
+
+- Prepared all 465 factory fingerings before playback so key changes can switch bore paths immediately.
+- Restored the previous held note when a higher-priority key is released. Out-of-range keys no longer silence a playable note.
+- Added breath-sensitive harmonics for each mapped instrument, improved low-register attacks and raised quiet factory notes.
 
 ### 0.7.2
 

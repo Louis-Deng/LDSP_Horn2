@@ -1,0 +1,77 @@
+#include "../Source/Audio/Bore/FactoryBores.h"
+#include "../Source/Audio/Voice/HeldKeys.h"
+#include "../Source/Audio/Voice/HornVoice.h"
+#include <cassert>
+
+int main()
+{
+    HeldKeys keys;
+    keys.press (56, 0.5f);
+    keys.press (87, 0.75f);
+    keys.press (88, 1);
+    assert (keys.current (5).midi == 87);
+    assert (keys.current (6).midi == 88);
+    keys.release (87);
+    assert (keys.current (5).midi == 56 && keys.current (5).velocity == 0.5f);
+    keys.release (88);
+    keys.press (56, 1);
+    keys.release (56);
+    assert (keys.current (5).midi == -1);
+
+    keys.press (65, 0.5f, 1);
+    keys.press (65, 1, 2);
+    keys.release (65, 3);
+    assert (keys.current (5).channel == 2);
+    keys.releaseChannel (2);
+    assert (keys.current (5).channel == 1);
+    keys.clear();
+    assert (keys.current (5).midi == -1);
+
+    FactoryBores bank;
+    HornVoice voice;
+    for (int rate : { 44100, 96000 })
+    {
+        voice.prepare (rate);
+        bank.prepare (rate);
+        int count = 0;
+        for (int id = 1; id <= Instruments::count; ++id)
+        {
+            Profile state;
+            const auto& preset = Instruments::bank[id];
+            state.instrument = state.fingering = id;
+            state.type = preset.source;
+            state.setPlayingOffsets (preset.inputMm, preset.outputMm);
+            for (int midi = 0; midi < 128; ++midi)
+            {
+                state.midi = midi;
+                const auto note = Technique::lookup (id, midi);
+                auto* bore = bank.find (state);
+                assert (bool (bore) == note.playable);
+                if (!bore) continue;
+                ++count;
+                assert (bore->healthy());
+                auto edited = state;
+                edited.revision = 1;
+                assert (!bank.find (edited));
+                edited = state;
+                edited.inputMm += 1;
+                assert (!bank.find (edited));
+                edited = state;
+                edited.loss = 1;
+                assert (!bank.find (edited));
+
+                // Alternate quick changes inside a fade and longer holds.
+                voice.noteOn (midi, 0.8f, id, note);
+                voice.selectFactory (*bore);
+                for (int i = 0; i < (midi % 3 ? rate / 500 : rate / 50); ++i)
+                {
+                    auto sample = voice.processStereo (state.type == Instruments::Source::reed,
+                                                       true, state.type == Instruments::Source::jet);
+                    for (float v : sample) assert (std::isfinite (v));
+                }
+                assert (bore->healthy());
+            }
+        }
+        assert (count == 465);
+    }
+}
