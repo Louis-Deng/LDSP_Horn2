@@ -47,7 +47,7 @@ Listen for the triplet handoff from Lissieu to Assisi, the shift into the high f
 
 ## Performance contract
 
-Use one continuous schedule across all instruments, expressed in **48,000 Hz integer sample positions**. All note and control events use MIDI channel 1. Set the plugin’s three bottom-row CC numbers to **11 / 1 / 14**. Use factory excitation, fingering and instrument type. Start from a fresh plugin with default microphones, Waveguide and dry output. Do not add accompaniment, gain normalization or external effects.
+Use one continuous schedule across all instruments, expressed in **48,000 Hz integer sample positions**. All note and control events use MIDI channel 1. Set the plugin’s three CC numbers to **11 / 1 / 14**. Use factory excitation, fingering and instrument type. Start from a fresh plugin with default microphones, Waveguide and dry output. Do not add accompaniment, gain normalization or external effects.
 
 | Input | Exact use |
 |---|---|
@@ -60,8 +60,8 @@ In the host, load the built VST3 and create its actual editor. Process stereo bl
 
 - CC11 follows an arch over the phrase and smaller swells on notes. It spans 14–126 in this take. Flutes normally stay at or below 108. Six selected notes use 112–126 to cross the CC110 break.
 - CC1 modulates vibrato depth and CC14 varies rate in the 3–8 Hz range. Pitch bend uses the native wheel centered at 8192. Use the frozen trajectories, including their returns to center.
-- Keep the editor visible with orange closures, orange bars for half holes, hollow open holes, and an amber outlet aligned with the first open vent when one is active. Brass shows the relevant partial, slide or valve information.
-- Below the editor, the **host** adds 176 pixels containing the title, phrase counter, current MIDI key, overblow state, elapsed time, stereo meters, controller readouts and scrolling CC11 trace. The 0.7.2 editor is 720 × 732, giving **720 × 908** total. Measure the live bounds on later builds. The old 720 × 816 recording size would cut off the new display.
+- Keep the editor visible with the amber outlet aligned to the first open vent when one is active. From 0.7.4, orange disks mark open holes and hollow rings mark closed holes. The 0.7.2 and 0.7.3 recordings use the reverse convention. An orange bar marks a half-open hole in both versions. Brass shows the relevant partial, slide or valve information.
+- Below the editor, the **host** adds 176 pixels containing the title, phrase counter, current MIDI key, overblow state, elapsed time, stereo meters, controller readouts and scrolling CC11 trace. The 0.7.2 editor is 720 × 732, giving **720 × 908** total. The 0.7.4 editor includes an 88-key MIDI range display below the CC controls and measures 720 × 822, giving **720 × 998** total. Check that the playable range follows the preset and held notes light orange. Measure the live bounds on later builds. The old 720 × 816 recording size would cut off the new display.
 - Capture one RGB frame per 1,920 audio samples. Encode **2,092 frames at 25 fps** to H.264/yuv420p (CRF 16, veryfast), mux the directly rendered 48 kHz stereo audio as AAC at 256 kb/s, add all 16 chapters and enable fast start. Use a fresh output directory.
 
 ## Acceptance checks

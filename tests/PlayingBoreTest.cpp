@@ -34,12 +34,33 @@ int main()
                 const double path = length (sections);
                 assert (std::abs (mount.rest - rest) < 1e-9);
                 assert (std::abs (mount.sounding + mount.extra - path) < 1e-9);
+                for (double cents : { -50.0, 0.0, 50.0 })
+                {
+                    auto adjusted = body;
+                    const auto tuned = PlayingBore::configure (adjusted, id, key, preset.source, cents);
+                    const double expected = path * std::exp2 (-cents / 1200);
+                    assert (std::abs (length (adjusted) - expected) < 1e-9);
+                    assert (std::abs (tuned.sounding + tuned.extra - expected) < 1e-9);
+                    assert (tuned.extra == mount.extra);
+                    assert (adjusted.size() == sections.size());
+                    for (std::size_t i = 0; i < adjusted.size(); ++i)
+                    {
+                        assert (adjusted[i].length > 0 && adjusted[i].radius == sections[i].radius);
+                        if (cents == 0 || (cents < 0 && i > 0))
+                            assert (adjusted[i].length == sections[i].length);
+                    }
+                }
                 const double interval = 12 * std::log2 (note.harmonic * rest / path);
                 assert (Technique::fundamentalMidi (id, key) + std::lround (interval) == key);
                 assert (note.concertMidi == key);
             }
         }
     }
+
+    // A push can exceed a tiny custom first section.
+    std::vector<Bore::Segment> tiny { { 0.0001, 0.005 }, { 0.4999, 0.01 } };
+    PlayingBore::configure (tiny, 0, -1, Source::manual, 50);
+    assert (tiny.front().length > 0 && std::abs (length (tiny) - 0.5 * std::exp2 (-50.0 / 1200)) < 1e-9);
 
     for (auto type : { Source::manual, Source::jet, Source::lip, Source::reed, Source::stopped })
     {

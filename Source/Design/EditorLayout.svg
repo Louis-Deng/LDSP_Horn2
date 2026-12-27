@@ -1,8 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="732" viewBox="0 0 1112 732" font-family="sans-serif" font-weight="bold">
-  <rect width="720" height="732" fill="#171B1C"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="822" viewBox="0 0 1112 822" font-family="sans-serif" font-weight="bold">
+  <rect width="720" height="822" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.7.3</text>
+  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.7.4</text>
+  <g id="mouthpiece-tuning">
+    <text x="490" y="23" fill="#EAF0EE" font-size="14">Mouthpiece</text>
+    <text x="490" y="41" fill="#63D4BC" font-size="14">0.0 cents</text>
+    <path d="M588 42 A21 21 0 1 1 618 42" fill="none" stroke="#343E3F" stroke-width="3"/>
+    <circle cx="603" cy="27" r="18" fill="#111718"/>
+    <path d="M603 18V11" stroke="#EAF0EE" stroke-width="2.5"/>
+  </g>
   <g id="playing-controls" transform="translate(0 14)" fill="#77BFEB" font-size="14">
     <text x="20" y="56">Preset</text><text x="250" y="56">Key mapping</text><text x="480" y="56">Instrument type</text>
     <g fill="#111718" stroke="#343E3F">
@@ -89,13 +96,20 @@
     <text x="80" y="370" text-anchor="middle" fill="#63D4BC">L</text>
     <text x="660" y="370" text-anchor="middle" fill="#77BFEB">R</text>
   </g>
+  <g id="variable-tubing" display="none" fill="#FF9138">
+    <desc>Held Bb trumpet C4. Highlight section two for valves or section one for slides. Outline at rest, fill when extended. Clear on release.</desc>
+    <rect x="135" y="332" width="245" height="12" fill-opacity=".4" stroke="#FF9138" stroke-width="2"/>
+    <text x="668" y="444" text-anchor="end" font-size="15"><tspan fill="#A6B6B2">Partial 3   ·   Valves 13   </tspan>C4 (60)</text>
+  </g>
   <g id="woodwind-fingering" transform="translate(0 28)" display="none">
     <rect x="290" y="402" width="390" height="20" fill="#171B1C"/>
-    <text x="672" y="417" text-anchor="end" fill="#A6B6B2">MIDI 69   ·   Partial 1   ·   Orange = closed</text>
+    <text x="672" y="417" text-anchor="end" fill="#A6B6B2">Partial 1   ·   Orange = open   <tspan fill="#FF9138">A4 (69)</tspan></text>
     <g stroke="#63D4BC" stroke-width="2" fill="#111718">
-      <g fill="#FF9138" stroke="#FF9138"><circle cx="376" cy="310" r="5"/><circle cx="405" cy="310" r="5"/></g>
-      <circle cx="427" cy="310" r="5"/><circle cx="470" cy="310" r="5"/>
-      <circle cx="521" cy="310" r="5"/><circle cx="585" cy="310" r="5" fill="#FF9138" stroke="#FF9138"/>
+      <circle cx="376" cy="310" r="5"/><circle cx="405" cy="310" r="5"/>
+      <g fill="#FF9138" stroke="#FF9138">
+        <circle cx="427" cy="310" r="5"/><circle cx="470" cy="310" r="5"/>
+        <circle cx="521" cy="310" r="5"/><circle cx="585" cy="310" r="5"/>
+      </g>
     </g>
   </g>
   <g transform="translate(0 70)">
@@ -225,5 +239,107 @@
       <path d="M172 0V36 M172 18H200" stroke="#343E3F"/>
       <path d="M182 11l4-4 4 4 M182 25l4 4 4-4" stroke="#63D4BC" fill="none" stroke-width="2"/>
     </g>
+  </g>
+  <g id="midi-range" font-weight="bold">
+    <desc>88-key display, A0 to C8. Lissieu flute, A4 held. Gray keys are outside the playable map.</desc>
+    <rect x="20" y="736" width="680" height="70" rx="9" fill="#222829" stroke="#FFFFFF" stroke-opacity=".8"/>
+    <rect x="34" y="726" width="230" height="20" fill="#171B1C"/>
+    <text x="42" y="742" fill="#77BFEB" font-size="16">MIDI range   D4 to D6   (62-86)</text>
+    <rect id="midi-21" x="35" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-23" x="47.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-24" x="60" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <text x="66.25" y="791" text-anchor="middle" font-size="9" fill="#111718">C1</text>
+    <rect id="midi-26" x="72.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-28" x="85" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-29" x="97.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-31" x="110" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-33" x="122.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-35" x="135" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-36" x="147.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <text x="153.75" y="791" text-anchor="middle" font-size="9" fill="#111718">C2</text>
+    <rect id="midi-38" x="160" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-40" x="172.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-41" x="185" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-43" x="197.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-45" x="210" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-47" x="222.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-48" x="235" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <text x="241.25" y="791" text-anchor="middle" font-size="9" fill="#111718">C3</text>
+    <rect id="midi-50" x="247.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-52" x="260" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-53" x="272.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-55" x="285" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-57" x="297.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-59" x="310" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-60" x="322.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <text x="328.75" y="791" text-anchor="middle" font-size="9" fill="#111718">C4</text>
+    <rect id="midi-62" x="335" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-64" x="347.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-65" x="360" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-67" x="372.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-69" x="385" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#FF9138"/>
+    <rect id="midi-71" x="397.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-72" x="410" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <text x="416.25" y="791" text-anchor="middle" font-size="9" fill="#111718">C5</text>
+    <rect id="midi-74" x="422.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-76" x="435" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-77" x="447.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-79" x="460" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-81" x="472.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-83" x="485" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-84" x="497.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <text x="503.75" y="791" text-anchor="middle" font-size="9" fill="#111718">C6</text>
+    <rect id="midi-86" x="510" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#63D4BC"/>
+    <rect id="midi-88" x="522.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-89" x="535" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-91" x="547.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-93" x="560" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-95" x="572.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-96" x="585" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <text x="591.25" y="791" text-anchor="middle" font-size="9" fill="#111718">C7</text>
+    <rect id="midi-98" x="597.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-100" x="610" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-101" x="622.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-103" x="635" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-105" x="647.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-107" x="660" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <rect id="midi-108" x="672.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
+    <text x="678.75" y="791" text-anchor="middle" font-size="9" fill="#111718">C8</text>
+    <rect id="midi-22" x="43.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-25" x="68.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-27" x="81" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-30" x="106" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-32" x="118.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-34" x="131" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-37" x="156" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-39" x="168.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-42" x="193.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-44" x="206" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-46" x="218.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-49" x="243.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-51" x="256" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-54" x="281" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-56" x="293.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-58" x="306" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-61" x="331" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-63" x="343.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-66" x="368.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-68" x="381" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-70" x="393.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-73" x="418.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-75" x="431" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-78" x="456" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-80" x="468.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-82" x="481" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-85" x="506" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#258A96"/>
+    <rect id="midi-87" x="518.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-90" x="543.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-92" x="556" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-94" x="568.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-97" x="593.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-99" x="606" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-102" x="631" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-104" x="643.5" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
+    <rect id="midi-106" x="656" y="752" width="8" height="27" rx="1.5" stroke="#111718" fill="#303030"/>
   </g>
 </svg>

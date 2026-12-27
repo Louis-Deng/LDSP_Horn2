@@ -26,7 +26,7 @@ struct Window
 };
 
 static bool check (HornVoice& voice, int id, int key, int rate, float velocity,
-                   bool waveguide, bool legato = false, FactoryBores* factory = nullptr)
+                   bool waveguide, bool legato = false, FactoryBores* factory = nullptr, double tuning = 0)
 {
     using Instruments::Source;
     const auto& preset = Instruments::bank[id];
@@ -37,6 +37,7 @@ static bool check (HornVoice& voice, int id, int key, int rate, float velocity,
     profile.setOffsets (preset.inputMm, preset.outputMm);
     Bore bore;
     if (!legato) voice.prepare (rate);
+    voice.setMouthpieceCents (tuning);
     if (factory)
     {
         auto* cached = factory->find (profile);
@@ -46,14 +47,14 @@ static bool check (HornVoice& voice, int id, int key, int rate, float velocity,
     else
     {
         auto sections = profile.activeGeometry();
-        const auto mount = PlayingBore::configure (sections, id, key, preset.source);
+        const auto mount = PlayingBore::configure (sections, id, key, preset.source, tuning);
         bore.prepare (rate, sections, 0, mount);
         if (!legato && !voice.install (bore)) return false;
     }
     voice.setPickups (false, Instruments::pickupFraction (preset.source, 0), 1);
     voice.noteOn (key, velocity, id, Technique::lookup (id, key));
 
-    const double hz = 440 * std::exp2 ((key - 69) / 12.0);
+    const double hz = 440 * std::exp2 ((key - 69) / 12.0 + tuning / 1200.0);
     const double tau = 2 * std::numbers::pi;
     const int size = rate / 10;
     Window channels[2][2];
@@ -98,6 +99,12 @@ int main()
             passed &= check (voice, id, key, 48000, 0.8f, true);
             passed &= check (voice, id, key, 44100, 0.05f, false, false, &factory);
         }
+
+    for (int id = 1; id <= Instruments::count; ++id)
+        for (double cents : { -50.0, 50.0 })
+            for (bool waveguide : { false, true })
+                passed &= check (voice, id, Technique::example (id), 48000, 0.8f,
+                                 waveguide, false, nullptr, cents);
 
     // Cross the piccolo register break, then return to the same key.
     passed &= check (voice, 11, 85, 48000, 0.8f, true);

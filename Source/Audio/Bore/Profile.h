@@ -15,6 +15,8 @@ struct Profile
     int midi = -1, fingering = 0;
     Instruments::Source type = Instruments::Source::manual;
 
+    float mouthpieceCents = 0;
+
     double totalMm() const
     {
         return revision ? editedMm : (instrument ? Instruments::totalMm (instrument) : mm);

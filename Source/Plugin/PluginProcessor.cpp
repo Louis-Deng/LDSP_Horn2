@@ -137,7 +137,7 @@ void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
 
 void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float value)
 {
-    if (loading || editing || key == "roomModel" || key == "roomMix") return;
+    if (loading || editing || key == "roomModel" || key == "roomMix" || key == "mouthpieceCents") return;
     if (key == "instrument")
     {
         loading = true;
@@ -176,6 +176,7 @@ Profile LDSP_Horn2AudioProcessor::profile() const
         result.editedMm = editedLength.load();
         result.count = editedCount.load();
     }
+    result.mouthpieceCents = mouthpiece->load();
     result.fingering = fingeringIndex();
     result.type = bodyType();
     result.midi = result.fingering ? held.load() : -1;
@@ -194,7 +195,7 @@ std::vector<Bore::Segment> LDSP_Horn2AudioProcessor::fullGeometry (const Profile
 void LDSP_Horn2AudioProcessor::preparePlayingBore (const Profile& state, double rate)
 {
     auto sections = state.trim (fullGeometry (state));
-    const auto mount = PlayingBore::configure (sections, state.fingering, state.midi, state.type);
+    const auto mount = PlayingBore::configure (sections, state.fingering, state.midi, state.type, state.mouthpieceCents);
     prepared.prepare (rate, sections, state.loss, mount);
 }
 
@@ -314,6 +315,7 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     builder = {};
     ready = needsBuild = false;
     keys.clear();
+    publishKeys();
     held = -1;
     sustainChannels = {};
     voice.prepare (sampleRate);
@@ -345,10 +347,19 @@ void LDSP_Horn2AudioProcessor::reset()
     stopSound();
 }
 
+void LDSP_Horn2AudioProcessor::publishKeys() noexcept
+{
+    // The editor never reads the audio thread's mutable note stack.
+    const auto mask = keys.down();
+    for (std::size_t i = 0; i < mask.size(); ++i)
+        down[i].store (mask[i]);
+}
+
 void LDSP_Horn2AudioProcessor::stopSound()
 {
     voice.reset();
     keys.clear();
+    publishKeys();
     installed.count = 0;
     held = -1;
     if (spatializer) spatializer->reset();
@@ -394,6 +405,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     const bool reed = source == 1;
     const bool waveguide = method->load() >= 0.5f;
     const auto body = bodyType();
+    voice.setMouthpieceCents (mouthpiece->load());
     voice.setPickups (pickup->load() >= 0.5f || buffer.getNumChannels() == 1,
                       Instruments::pickupFraction (body, micLeft->load()),
                       Instruments::pickupFraction (body, micRight->load()));
@@ -423,7 +435,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         voice.cancelQueued();
         if (!ready)
             needsBuild = true;
-        else if (pending == state && voice.install (prepared))
+        else if (pending == state && voice.install (prepared, FactoryBores::matchesPreset (state)))
         {
             installed = state;
             ready = false;
@@ -460,6 +472,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         }
     };
 
+    bool keysChanged = false;
     for (const auto event : midiMessages)
     {
         if (event.numBytes != 3) continue;
@@ -468,11 +481,13 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         const int channel = message.getChannel();
         if (message.isNoteOn())
         {
+            keysChanged = true;
             keys.press (message.getNoteNumber(), message.getFloatVelocity(), channel);
             updateNote (message.getNoteNumber());
         }
         else if (message.isNoteOff())
         {
+            keysChanged = true;
             keys.release (message.getNoteNumber(), channel);
             updateNote (-1);
         }
@@ -480,6 +495,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         {
             if (mapped)
             {
+                keysChanged = true;
                 keys.releaseChannel (channel);
                 if (channel != heldChannel) continue;
                 if (keys.current (preset).midi >= 0)
@@ -511,6 +527,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             if (channel == heldChannel && held.load() >= 0) applyControls();
         }
     }
+    if (keysChanged) publishKeys();
     renderTo (buffer.getNumSamples());
     if (spatializer)
         spatializer->process (buffer, int (roomModel->load()), roomMix->load());
@@ -553,7 +570,7 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
         if (xml->hasTagName (parameters.state.getType()))
         {
             auto state = juce::ValueTree::fromXml (*xml);
-            for (const auto* id : { "expressionCC", "depthCC", "rateCC" })
+            for (const auto* id : { "expressionCC", "depthCC", "rateCC", "mouthpieceCents" })
                 if (!state.getChildWithProperty ("id", id).isValid())
                 {
                     const auto* parameter = parameters.getParameter (id);

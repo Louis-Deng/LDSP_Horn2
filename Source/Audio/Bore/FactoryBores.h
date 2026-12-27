@@ -28,14 +28,20 @@ public:
         }
     }
 
-    Bore* find (const Profile& state) noexcept
+    static bool matchesPreset (const Profile& state) noexcept
     {
         const int id = state.instrument;
         if (!id || state.revision || state.loss > 0 || id != state.fingering
-            || !Technique::lookup (id, state.midi).playable) return nullptr;
+            || !Technique::lookup (id, state.midi).playable) return false;
         const auto& preset = Instruments::bank[id];
-        if (state.type != preset.source || std::abs (state.inputMm - preset.inputMm) > 0.001
-            || std::abs (state.outputMm - preset.outputMm) > 0.001) return nullptr;
+        return state.type == preset.source && std::abs (state.inputMm - preset.inputMm) <= 0.001
+            && std::abs (state.outputMm - preset.outputMm) <= 0.001;
+    }
+
+    Bore* find (const Profile& state) noexcept
+    {
+        if (std::abs (state.mouthpieceCents) > 1e-9 || !matchesPreset (state)) return nullptr;
+        const int id = state.instrument;
         return &bank[std::size_t (id)][std::size_t (state.midi - Technique::mapFor (id).lowest)];
     }
 

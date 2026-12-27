@@ -85,6 +85,9 @@ In the original 0.5.0 comparison, for each of 465 isolated notes at 48 kHz and v
 
 ### Mapped pitch
 
+The Mouthpiece setting defaults to 0 cents. For a requested shift of c cents, the first active cylinder changes by L × (2^(-c/1200) − 1), where L includes the current vent correction and any valve or slide extension. This approximates a tuning adjustment for each fingering. A physical instrument with a fixed pull can shift different notes by different amounts. Very short inlet sections retain at least 5% of their length and pass any remaining shortening to the next cylinder. Both solvers use the adjusted path. The mapped player follows the reciprocal pitch ratio with 5 ms smoothing, independently of bend and vibrato. Unrestricted mode only changes the bore. The zero setting uses the existing factory cache. Nonzero settings use the background geometry builder.
+
+
 A mapped fingering sets a concert-pitch reference for a [Stuart–Landau oscillator](../Source/Audio/Excitation/PlayerMode.h). The oscillator represents a mode of the player. Breath supplies energy, cubic damping limits amplitude, and turbulence and returning pressure perturb the motion. Its phase advances at the target frequency before the perturbation. Changing pitch preserves the state. When a new bore arrives, the next driver takes a copy of this state and starts a separate feedback history. Unrestricted bypasses the oscillator.
 
 The jet uses the motion inside its nonlinear split function alongside the delayed perturbation. For reeds and lips, the mode contributes flow alongside the Bernoulli valve and a resistive inlet load. The mix, coupling and growth coefficients are synthesis choices. This explicit pitch reference changes timbre and makes mapped pitch less sensitive to bore edits. It does not establish that these bores naturally resonate at concert pitch.

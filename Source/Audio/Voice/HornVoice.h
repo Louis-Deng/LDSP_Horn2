@@ -22,6 +22,7 @@ public:
         sampleRate = rate;
         mouth.prepare (rate);
         factory = {};
+        factoryGain = {};
         queued = nullptr;
         // Reserve both render slots at maximum resolution before playback.
         for (auto& bore : profiles)
@@ -53,6 +54,7 @@ public:
         sustain = {};
         drivers = {};
         lipRest = lipTarget = 382;
+        tuning = tuningTarget;
         dc = {};
         timbre = {};
         energy = 0;
@@ -68,11 +70,12 @@ public:
     }
 
     // Swap ownership with the preparation thread only between fades.
-    bool install (Bore& ready) noexcept
+    bool install (Bore& ready, bool useFactoryGain = false) noexcept
     {
         if (fadeRemaining != 0 || !ready.healthy()) return false;
         queued = nullptr;
         factory[1 - slot] = nullptr;
+        factoryGain[1 - slot] = useFactoryGain;
         std::swap (profiles[1 - slot], ready);
         resetIncomingDriver();
         destination = current;
@@ -110,6 +113,14 @@ public:
         target = mapped ? 1.0 : velocity * technique.air;
         attack = mapped ? smoothing * (0.35 + 0.65 * velocity) : smoothing;
         focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
+    }
+
+    void setMouthpieceCents (double cents) noexcept
+    {
+        if (std::abs (cents - tuningCents) < 1e-9) return;
+        tuningCents = cents;
+        tuningTarget = std::exp2 (cents / 1200.0);
+        if (breath < 1e-12) tuning = tuningTarget;
     }
 
     void setSustainControls (int expression, int depth, int rate, int wheel) noexcept
@@ -150,6 +161,7 @@ public:
         if (fadeRemaining == 0 && requested != current)
         {
             factory[1 - slot] = nullptr;
+            factoryGain[1 - slot] = false;
             destination = requested;
             resetIncomingDriver();
             profiles[1 - slot].prepareRandom (sampleRate, destination.count, destination.seed);
@@ -165,6 +177,8 @@ public:
         focus += smoothing * (focusTarget - focus);
         lipRest += smoothing * (lipTarget - lipRest);
         const auto modulation = mapped ? sustain.next (smoothing) : Sustain::Modulation {};
+        tuning += smoothing * (tuningTarget - tuning);
+        const double pitch = modulation.pitch * (mapped ? tuning : 1.0);
         const double pressureTarget = breath * modulation.pressure;
         const auto air = mouth.next (pressureTarget);
         for (std::size_t i = 0; i < 2; ++i)
@@ -177,7 +191,7 @@ public:
             auto& bore = activeBore (index);
             const double returning = bore.feedback (waveguide);
             const auto drive = drivers[index].flow (air, returning, sampleRate,
-                                                    focus, blend, jetBlend, lipRest * modulation.pitch, modulation.pitch,
+                                                    focus, blend, jetBlend, lipRest * pitch, pitch,
                                                     sustain.flute(), modulation.octave);
             // Equivalent vent loss referred to the inlet. Solve u = drive - Y*p
             // with p = u + returning for either solver, without rebuilding a bore.
@@ -206,7 +220,7 @@ public:
         const double peak = std::max (std::abs (pressure[0]), std::abs (pressure[1]));
         energy += 0.25 * smoothing * (peak * peak - energy);
         double gain = 1;
-        if (factory[slot] && pressureTarget > 0.001)
+        if (factoryGain[slot] && pressureTarget > 0.001)
             gain = std::clamp (0.10 * pressureTarget / std::sqrt (energy + 1e-12), 1.0, 5.0);
         trim += (gain > trim ? 0.125 : 1.0) * smoothing * (gain - trim);
         auto channel = [&] (double p)
@@ -220,6 +234,7 @@ private:
     bool mapped {};
     Sustain sustain;
     std::array<Bore*, 2> factory {};
+    std::array<bool, 2> factoryGain {};
     Bore* queued {};
     Bore& activeBore (std::size_t index) noexcept
     {
@@ -232,6 +247,7 @@ private:
         if (next == factory[slot]) return;
         next->reset();
         factory[1 - slot] = next;
+        factoryGain[1 - slot] = true;
         resetIncomingDriver();
         destination = current;
         if (breath < 1e-12) finishTransition();
@@ -271,6 +287,7 @@ private:
     PickupTimbre timbre;
     MouthPressure mouth;
     std::array<PressureDrive, 2> drivers {};
+    double tuningCents {}, tuning = 1, tuningTarget = 1;
     double lipRest {}, lipTarget {};
     double attack {}, breath {}, target {}, blend {}, jetBlend {};
 };

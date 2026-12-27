@@ -21,7 +21,7 @@ private:
         bool die;
     };
     LDSP_Horn2AudioProcessor& horn;
-    struct AttenuationDial final : juce::Slider
+    struct RotaryDial final : juce::Slider
     {
         void paint (juce::Graphics&) override;
     };
@@ -52,7 +52,7 @@ private:
     std::unique_ptr<SegmentWindow> segmentWindow;
     juce::TextButton advanced { "Advanced" }, details { "Segment details" };
     juce::Slider segmentCount;
-    AttenuationDial attenuation;
+    RotaryDial attenuation, mouthpiece;
     juce::Label lossLabel;
     IconButton randomize { true }, menu { false };
     juce::TextButton resetShape { "Reset" };
@@ -62,7 +62,7 @@ private:
     };
     Checklist checklist;
     std::array<juce::ToggleButton, 7> checks;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lossAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lossAttachment, tuningAttachment;
     std::vector<std::unique_ptr<juce::ParameterAttachment>> listeners;
     bool rejected = false;
     void showChecklist (bool);
@@ -71,6 +71,8 @@ private:
     void timerCallback() override;
     unsigned shownRevision = 0;
     int shownNote = -1;
+    HeldKeys::Mask shownKeys {};
+    void drawKeyboard (juce::Graphics&) const;
     void handleAsyncUpdate() override { updateProfile(); }
     void drawProfile (juce::Graphics&) const;
     struct PortMarker final : juce::Slider

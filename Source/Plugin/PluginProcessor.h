@@ -126,7 +126,10 @@ public:
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "depthCC", 2 },
               "Vibrato depth CC", 0, 119, 1),
           std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "rateCC", 2 },
-              "Vibrato rate CC", 0, 119, 14) }
+              "Vibrato rate CC", 0, 119, 14),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "mouthpieceCents", 3 },
+              "Mouthpiece detune", juce::NormalisableRange<float> (-50, 50, 0.1f), 0.0f,
+              juce::AudioParameterFloatAttributes().withLabel ("cents")) }
     };
 
     Instruments::Source bodyType() const { return static_cast<Instruments::Source> (int (typeParameter->load())); }
@@ -137,6 +140,7 @@ public:
     double editSegment (int index, bool diameter, double mm);
     std::vector<Bore::Segment> fullGeometry (const Profile&) const;
     int currentNote() const { return held.load(); }
+    HeldKeys::Mask heldNotes() const { return { down[0].load(), down[1].load() }; }
     unsigned editRevision() const { return revision.load(); }
     Profile profile() const;
     void setValue (const char* id, float value);
@@ -165,12 +169,15 @@ private:
         int expression = Sustain::defaultExpression, depth = 0, rate = 64, wheel = 8192;
     };
     std::array<SustainControls, 16> sustainChannels {};
+    const std::atomic<float>* mouthpiece = parameters.getRawParameterValue ("mouthpieceCents");
     const std::atomic<float>* expressionCC = parameters.getRawParameterValue ("expressionCC");
     const std::atomic<float>* depthCC = parameters.getRawParameterValue ("depthCC");
     const std::atomic<float>* rateCC = parameters.getRawParameterValue ("rateCC");
     int heldChannel = 1;
     void stopSound();
     HeldKeys keys;
+    std::array<std::atomic<std::uint64_t>, 2> down {};
+    void publishKeys() noexcept;
     FactoryBores factory;
     Profile installed;
     std::atomic<bool> needsBuild { false };

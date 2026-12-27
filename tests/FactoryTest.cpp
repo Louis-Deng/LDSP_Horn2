@@ -6,6 +6,11 @@
 int main()
 {
     HeldKeys keys;
+    // Keyboard display includes overlapping notes across both mask words.
+    for (int n : { 0, 63, 64, 127 }) keys.press (n, 1);
+    const auto edges = (std::uint64_t { 1 } << 63) | 1;
+    assert (keys.down()[0] == edges && keys.down()[1] == edges);
+    keys.clear();
     keys.press (56, 0.5f);
     keys.press (87, 0.75f);
     keys.press (88, 1);
@@ -24,9 +29,11 @@ int main()
     assert (keys.current (5).channel == 2);
     keys.releaseChannel (2);
     assert (keys.current (5).channel == 1);
+    assert (keys.down()[1] == 2); // Still held on channel 1.
     keys.clear();
     assert (keys.current (5).midi == -1);
 
+    assert (keys.down() == HeldKeys::Mask {});
     FactoryBores bank;
     HornVoice voice;
     for (int rate : { 44100, 96000 })
@@ -51,6 +58,9 @@ int main()
                 ++count;
                 assert (bore->healthy());
                 auto edited = state;
+                edited.mouthpieceCents = -50;
+                assert (!bank.find (edited) && FactoryBores::matchesPreset (edited));
+                edited = state;
                 edited.revision = 1;
                 assert (!bank.find (edited));
                 edited = state;

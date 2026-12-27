@@ -1,6 +1,7 @@
 #pragma once
 #include "../Instruments/Technique.h"
 #include <algorithm>
+#include <cstdint>
 
 // Last playable key wins. Retain the velocities and order of earlier
 // keys so releases and live fingering changes can restore the right note.
@@ -26,6 +27,18 @@ public:
         if (midi < 0 || midi > 127 || channel < 1 || channel > 16) return;
         release (midi, channel);
         keys[end++] = { midi, velocity, channel };
+    }
+
+    using Mask = std::array<std::uint64_t, 2>;
+    Mask down() const noexcept
+    {
+        Mask result {};
+        for (std::size_t i = 0; i < end; ++i)
+        {
+            const auto n = static_cast<unsigned> (keys[i].midi);
+            result[n / 64] |= std::uint64_t { 1 } << (n % 64);
+        }
+        return result;
     }
 
     Key current (int map) const noexcept
