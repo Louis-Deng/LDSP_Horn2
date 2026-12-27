@@ -6,6 +6,7 @@
 
 Read the [shared plan](plan.md) and [acoustic theory](../docs/physmod-imp/theory.md) before picking up a task. Read and update the relevant work list as you go.
 
+- [Arabesque test](../docs/Arabesque.md) gives the exact Debussy arrangement, controller automation, capture procedure and verification checks.
 - [DSP](dsp.md) covers the bore engines, excitation, switching and acoustic tests.
 - [UI](ui.md) covers the editor, selectors, accessibility and interaction tests.
 

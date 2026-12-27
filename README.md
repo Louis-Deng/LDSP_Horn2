@@ -26,7 +26,7 @@ The monophonic prototype reads pressure at the selected positions. An aperiodic 
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
-Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-capture).
+For a musical demo, render the [Arabesque test](docs/Arabesque.md). The [factory sweep](todo/plan.md#hosted-capture) checks every playable key separately.
 
 ## MIDI sustain
 
