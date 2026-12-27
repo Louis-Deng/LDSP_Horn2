@@ -3,7 +3,7 @@
 #include "../Bore/Bore.h"
 #include "../Excitation/PressureDrive.h"
 #include "../Instruments/Technique.h"
-#include "PiccoloSustain.h"
+#include "Sustain.h"
 
 // Monophonic pressure-driven voice with one feedback path per active bore.
 class HornVoice
@@ -43,7 +43,7 @@ public:
         active = -1;
         focus = focusTarget = 0;
         mouth.reset();
-        piccolo = false;
+        mapped = false;
         sustain = {};
         drivers = {};
         lipRest = lipTarget = 382;
@@ -74,25 +74,25 @@ public:
     {
         if (sampleRate <= 0.0) return;
         active = note;
-        piccolo = map == 11;
-        if (piccolo) sustain.start (technique, sampleRate);
+        mapped = map > 0 && map <= Instruments::count;
+        if (mapped) sustain.start (technique, sampleRate, map);
         else sustain = {};
         // Mapped keys are concert pitches. Unrestricted keys only gate the breath.
         const double hz = technique.concertMidi < 0 ? 0.0
             : 440.0 * std::exp2 ((technique.concertMidi - 69) / 12.0);
-        for (auto& driver : drivers) driver.setPitch (hz, sampleRate, piccolo);
+        for (auto& driver : drivers) driver.setPitch (hz, sampleRate, sustain.flute());
 
         const bool brass = map == 7 || Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? hz : 382.0;
-        // Piccolo velocity shapes tonguing. Sustained pressure comes from CC11.
-        target = piccolo ? 1.0 : velocity * technique.air;
-        attack = piccolo ? smoothing * (0.35 + 0.65 * velocity) : smoothing;
+        // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.
+        target = mapped ? 1.0 : velocity * technique.air;
+        attack = mapped ? smoothing * (0.35 + 0.65 * velocity) : smoothing;
         focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
     }
 
-    void setPiccoloControls (int expression, int depth, int rate, int wheel) noexcept
+    void setSustainControls (int expression, int depth, int rate, int wheel) noexcept
     {
-        if (piccolo) sustain.set (expression, depth, rate, wheel, breath < 1e-12);
+        if (mapped) sustain.set (expression, depth, rate, wheel, breath < 1e-12);
     }
 
     void noteOff (int note) noexcept
@@ -140,7 +140,7 @@ public:
         jetBlend += smoothing * (double (jet) - jetBlend);
         focus += smoothing * (focusTarget - focus);
         lipRest += smoothing * (lipTarget - lipRest);
-        const auto modulation = piccolo ? sustain.next (smoothing) : PiccoloSustain::Modulation {};
+        const auto modulation = mapped ? sustain.next (smoothing) : Sustain::Modulation {};
         const auto air = mouth.next (breath * modulation.pressure);
         for (std::size_t i = 0; i < 2; ++i)
             positions[i] += std::clamp (targets[i] - positions[i], -1.0 / fadeSamples, 1.0 / fadeSamples);
@@ -152,8 +152,8 @@ public:
             auto& bore = profiles[index];
             const double returning = bore.feedback (waveguide);
             const auto drive = drivers[index].flow (air, returning, sampleRate,
-                                                    focus, blend, jetBlend, lipRest, modulation.pitch,
-                                                    piccolo, modulation.octave);
+                                                    focus, blend, jetBlend, lipRest * modulation.pitch, modulation.pitch,
+                                                    sustain.flute(), modulation.octave);
             // Equivalent vent loss referred to the inlet. Solve u = drive - Y*p
             // with p = u + returning for either solver, without rebuilding a bore.
             const double flow = (drive - modulation.admittance * returning) / (1 + modulation.admittance);
@@ -183,8 +183,8 @@ public:
     }
 
 private:
-    bool piccolo {};
-    PiccoloSustain sustain;
+    bool mapped {};
+    Sustain sustain;
     bool mono {};
     double monoMix {};
     std::array<double, 2> positions {}, targets {};

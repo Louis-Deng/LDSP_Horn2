@@ -230,6 +230,113 @@ void LDSP_Horn2AudioProcessorEditor::IconButton::paintButton (juce::Graphics& g,
     }
 }
 
+class LDSP_Horn2AudioProcessorEditor::CCBox final : public juce::Component
+{
+    struct StepButton final : juce::Button
+    {
+        StepButton (const juce::String& name, bool up) : Button (name), increase (up) {}
+
+        void paintButton (juce::Graphics& g, bool hovered, bool down) override
+        {
+            if (hovered || down || hasKeyboardFocus (false))
+            {
+                g.setColour (teal.withAlpha (down ? 0.4f : 0.18f));
+                g.fillRoundedRectangle (getLocalBounds().toFloat().reduced (1), 3);
+            }
+            const float y = increase ? 11.0f : 7.0f;
+            g.setColour (teal);
+            g.drawLine (10, y, 14, 18 - y, 1.8f);
+            g.drawLine (14, 18 - y, 18, y, 1.8f);
+        }
+
+        const bool increase;
+    };
+
+    juce::Label number;
+    StepButton up, down;
+    int current = 0;
+    juce::ParameterAttachment attachment;
+
+    void display (int value)
+    {
+        current = value;
+        number.setText (juce::String (current), juce::dontSendNotification);
+    }
+
+    void setNumber (int value)
+    {
+        const int next = juce::jlimit (0, 119, value);
+        attachment.setValueAsCompleteGesture (float (next));
+        display (next);
+    }
+
+public:
+    CCBox (juce::RangedAudioParameter& parameter, const juce::String& title)
+        : up ("Increase " + title, true), down ("Decrease " + title, false),
+          attachment (parameter, [this] (float value) { display (juce::roundToInt (value)); })
+    {
+        number.setTitle (title);
+        number.setEditable (false, true);
+        number.setJustificationType (juce::Justification::centred);
+        number.setFont (juce::FontOptions (17.0f, juce::Font::bold));
+        number.setColour (juce::Label::textColourId, primary);
+        number.setColour (juce::Label::backgroundWhenEditingColourId, recess);
+        number.setColour (juce::Label::textWhenEditingColourId, primary);
+        number.onEditorShow = [this]
+        {
+            auto* editor = number.getCurrentTextEditor();
+            editor->setInputRestrictions (3, "0123456789");
+            editor->setJustification (juce::Justification::centred);
+            editor->selectAll();
+        };
+        number.onTextChange = [this]
+        {
+            const auto text = number.getText();
+            setNumber (text.isEmpty() ? current : text.getIntValue());
+        };
+        up.onClick = [this] { setNumber (current + 1); };
+        down.onClick = [this] { setNumber (current - 1); };
+        addAndMakeVisible (number);
+        addAndMakeVisible (up);
+        addAndMakeVisible (down);
+        number.setBounds (1, 1, 56, 34);
+        up.setBounds (58, 0, 28, 18);
+        down.setBounds (58, 18, 28, 18);
+        attachment.sendInitialUpdate();
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        const auto bounds = getLocalBounds().toFloat().reduced (0.5f);
+        g.setColour (recess);
+        g.fillRoundedRectangle (bounds, 5);
+        g.setColour (juce::Colour (0xff343e3f));
+        g.drawVerticalLine (58, 1, 35);
+        g.drawHorizontalLine (18, 58, 85);
+        if (hasKeyboardFocus (true)) g.setColour (teal);
+        g.drawRoundedRectangle (bounds, 5, 1);
+    }
+
+    void focusOfChildComponentChanged (FocusChangeType) override { repaint(); }
+
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& wheel) override
+    {
+        if (number.isBeingEdited()) return;
+        if (wheel.deltaY > 0) setNumber (current + 1);
+        if (wheel.deltaY < 0) setNumber (current - 1);
+    }
+
+    bool keyPressed (const juce::KeyPress& key) override
+    {
+        if (number.isBeingEdited()) return false;
+        if (key == juce::KeyPress::upKey) setNumber (current + 1);
+        else if (key == juce::KeyPress::downKey) setNumber (current - 1);
+        else if (key == juce::KeyPress::returnKey && number.hasKeyboardFocus (false)) number.showEditor();
+        else return false;
+        return true;
+    }
+};
+
 class LDSP_Horn2AudioProcessorEditor::SpatializerWindow final : public juce::DocumentWindow
 {
     struct Controls final : juce::Component
@@ -610,7 +717,14 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     for (auto* id : { "pickup", "micLeft", "micRight" })
         listeners.push_back (std::make_unique<juce::ParameterAttachment> (*p.parameters.getParameter (id),
                              [this] (float) { triggerAsyncUpdate(); }));
-    setSize (720, 640);
+    constexpr std::array ids { "expressionCC", "depthCC", "rateCC" };
+    for (size_t i = 0; i < ccBoxes.size(); ++i)
+    {
+        auto& parameter = *horn.parameters.getParameter (ids[i]);
+        ccBoxes[i] = std::make_unique<CCBox> (parameter, parameter.getName (64));
+        addAndMakeVisible (*ccBoxes[i]);
+    }
+    setSize (720, 732);
     startTimerHz (30);
 }
 
@@ -623,8 +737,12 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
 
     drawPanel (g, { 368, 134, 332, 56 }, "Physics");
     drawPanel (g, { 20, 552, 680, 68 }, "Microphones");
+    drawPanel (g, { 20, 644, 680, 68 }, "MIDI CC assignments");
     g.setColour (primary);
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
+    constexpr std::array ccLabels { "Expression", "Vibrato depth", "Vibrato rate" };
+    for (size_t i = 0; i < ccLabels.size(); ++i)
+        g.drawText (ccLabels[i], 40 + 220 * int (i), 663, 114, 36, juce::Justification::centredLeft);
     g.drawText ("Pickup method:", 40, 571, 120, 36, juce::Justification::centredLeft);
     g.drawText ("Mic placement:", 368, 571, 120, 36, juce::Justification::centredLeft);
     if (!placement.isVisible())
@@ -688,6 +806,8 @@ void LDSP_Horn2AudioProcessorEditor::resized()
     micValues[1].setBounds (146, 427, 68, 24);
     fingering.setBounds (250, 75, 220, 32);
     bodyType.setBounds (480, 75, 220, 32);
+    for (size_t i = 0; i < ccBoxes.size(); ++i)
+        ccBoxes[i]->setBounds (154 + 220 * int (i), 663, 86, 36);
     advanced.setBounds (577, 147, 108, 34);
     details.setBounds (356, 475, 132, 32);
     instrument.setBounds (20, 75, 220, 32);
@@ -1001,25 +1121,45 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                 if (note.position) info += "   Slide " + juce::String (note.position);
             }
         }
-        if (map.holes) info += "   |   Filled = closed";
+        if (map.holes) info += "   |   Orange = closed";
+        if (Technique::valveMap (preset) && note.playable)
+        {
+            info += "   |   Valves ";
+            if (!note.valves) info += "open";
+            for (int i = 0; i < 3; ++i)
+                if (note.valves & (1u << i)) info += juce::String (i + 1);
+        }
         g.setColour (secondary);
         g.drawText (info, 216, 427, 452, 24, juce::Justification::centredRight);
+        const auto holeX = [&] (int hole)
+        {
+            const float left = inputMarker.markerX();
+            return left + (outputMarker.markerX() - left) * float (ToneHoles::fraction (preset, hole));
+        };
         if (map.holes && note.playable && (note.openMask || body != Source::stopped))
         {
-            const auto active = ToneHoles::soundingFraction (preset, note.openMask, note.halfMask);
-            const float vent = inputMarker.markerX() + float (active) * (outputMarker.markerX() - inputMarker.markerX());
+            // Display the vent itself. Chimney and fork corrections extend
+            // the acoustic length without moving the physical opening.
+            const float vent = note.openMask ? holeX (ToneHoles::firstOpen (preset, note.openMask))
+                                             : outputMarker.markerX();
             g.setColour (juce::Colour (0xffefb36e));
             g.drawLine (vent, centre - 24, vent, centre - 10, 2);
             g.fillEllipse (vent - 3, centre - 12, 6, 6);
         }
+        const auto pressed = juce::Colour (0xffff9138);
         for (int hole = 0; hole < map.holes; ++hole)
         {
-            const float left = inputMarker.markerX();
-            const float hx = left + (outputMarker.markerX() - left) * float (ToneHoles::fraction (preset, hole));
-            g.setColour ((note.openMask & (1u << hole)) ? recess : teal);
+            const auto bit = 1u << hole;
+            const float hx = holeX (hole);
+            const bool closed = note.playable && !(note.openMask & bit);
+            g.setColour (closed ? pressed : recess);
             g.fillEllipse (hx - 4, centre - 4, 8, 8);
-            g.setColour (teal);
-            if (note.halfMask & (1u << hole)) g.fillRect (hx - 1, centre - 4, 2.0f, 8.0f);
+            if (note.halfMask & bit)
+            {
+                g.setColour (pressed);
+                g.fillRect (hx - 1, centre - 4, 2.0f, 8.0f);
+            }
+            g.setColour (closed ? pressed : teal);
             g.drawEllipse (hx - 4, centre - 4, 8, 8, 1.4f);
         }
     }

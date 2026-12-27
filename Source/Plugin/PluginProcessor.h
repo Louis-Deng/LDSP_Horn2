@@ -118,7 +118,13 @@ public:
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "roomModel", 1 },
               "Spatializer room", juce::StringArray { "Office", "Lecture", "Aula Carolina" }, 0),
           std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "roomMix", 1 }, "Room wet (%)",
-              juce::NormalisableRange<float> (0, 50, 0.1f), 0) }
+              juce::NormalisableRange<float> (0, 50, 0.1f), 0),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "expressionCC", 2 },
+              "Expression CC", 0, 119, 11),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "depthCC", 2 },
+              "Vibrato depth CC", 0, 119, 1),
+          std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "rateCC", 2 },
+              "Vibrato rate CC", 0, 119, 14) }
     };
 
     Instruments::Source bodyType() const { return static_cast<Instruments::Source> (int (typeParameter->load())); }
@@ -152,11 +158,14 @@ private:
     std::atomic<int> editedCount { 0 }, held { -1 };
     std::atomic<double> editedLength { 0 };
     int lastMap = 0;
-    struct PiccoloControls
+    struct SustainControls
     {
-        int expression = PiccoloSustain::defaultExpression, depth = 0, rate = 64, wheel = 8192;
+        int expression = Sustain::defaultExpression, depth = 0, rate = 64, wheel = 8192;
     };
-    std::array<PiccoloControls, 16> piccoloChannels {};
+    std::array<SustainControls, 16> sustainChannels {};
+    const std::atomic<float>* expressionCC = parameters.getRawParameterValue ("expressionCC");
+    const std::atomic<float>* depthCC = parameters.getRawParameterValue ("depthCC");
+    const std::atomic<float>* rateCC = parameters.getRawParameterValue ("rateCC");
     int heldChannel = 1;
     void stopSound();
     float lastVelocity = 0;

@@ -37,10 +37,10 @@ void checkVents()
 {
     // At a fixed wheel position, vent loading varies by fingering and
     // register changes reduce pitch travel. Check both ends of the hole map.
-    PiccoloSustain sustain;
+    Sustain sustain;
     auto lift = [&] (int note)
     {
-        sustain.start (Technique::lookup (11, note), 48000);
+        sustain.start (Technique::lookup (11, note), 48000, 11);
         sustain.set (80, 0, 64, 16383, true);
         return sustain.next (1.0);
     };
@@ -58,14 +58,14 @@ void check (int rate, bool waveguide)
 {
     HornVoice voice;
     start (voice, 11, rate);
-    voice.setPiccoloControls (0, 0, 64, 8192);
+    voice.setSustainControls (0, 0, 64, 8192);
     for (int i = 0; i < rate / 10; ++i)
         assert (voice.process (false, waveguide, true) == 0);
     // Track pitch every 10 ms by measuring phase drift at the fundamental.
     // Project a full second of drift onto the requested vibrato frequency.
     auto measure = [&] (int expression, int depth, int speed, int wheel, int modulationHz = 3)
     {
-        voice.setPiccoloControls (expression, depth, speed, wheel);
+        voice.setSustainControls (expression, depth, speed, wheel);
         Phasor previous {}, modulation {};
         double energy = 0, mean = 0, first = 0, second = 0;
         const int size = rate / 100;
@@ -125,11 +125,11 @@ void check (int rate, bool waveguide)
     assert (fast.vibratoCents > 10 && fast.vibratoCents < 18);
     assert (std::abs (fast.cents - normal.cents) < 1);
 
-    // Identical breath seeds should give identical audio on the C flute.
+    // Identical breath seeds should give identical audio in Unrestricted mode.
     HornVoice reference;
-    start (voice, 10, rate);
-    start (reference, 10, rate);
-    voice.setPiccoloControls (0, 127, 127, 0);
+    start (voice, 0, rate);
+    start (reference, 0, rate);
+    voice.setSustainControls (0, 127, 127, 0);
     for (int i = 0; i < rate / 4; ++i)
         assert (voice.process (false, waveguide, true) == reference.process (false, waveguide, true));
 }
@@ -138,8 +138,8 @@ void check (int rate, bool waveguide)
 int main()
 {
     checkVents();
-    PiccoloSustain pressure;
-    pressure.start (Technique::lookup (11, key), 48000);
+    Sustain pressure;
+    pressure.start (Technique::lookup (11, key), 48000, 11);
     double previous = -1;
     for (int cc = 0; cc <= 127; ++cc)
     {

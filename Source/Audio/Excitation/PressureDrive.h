@@ -70,16 +70,16 @@ class PressureDrive
     };
 
 public:
-    void setPitch (double hz, double rate, bool piccolo = false) noexcept
+    void setPitch (double hz, double rate, bool flute = false) noexcept
     {
         player.setPitch (hz, rate);
-        octave.setPitch (piccolo ? 2 * hz : 0, rate);
+        octave.setPitch (flute ? 2 * hz : 0, rate);
     }
     void inheritPitch (const PressureDrive& other) noexcept { player = other.player; octave = other.octave; }
 
     double flow (MouthPressure::Sample air, double returning, double rate, double focus,
                  double reedMix, double jetMix, double lipRestHz, double pitchRatio = 1,
-                 bool piccolo = false, double octaveMix = 0) noexcept
+                 bool flute = false, double octaveMix = 0) noexcept
     {
         const double p = air.pressure;
         const double delta = p * std::lerp (1.1, 0.55, reedMix) - returning;
@@ -100,9 +100,9 @@ public:
         // Bernoulli jet speed at nominal 25 m/s. A perturbation crosses
         // 4 mm at half the jet speed. Fractional delay avoids pitch steps.
         const double band = 1.0 + 2.8 * focus * focus;
-        // Piccolo p is mouth gauge pressure in kPa. Bernoulli jet speed
+        // Flute p is mouth gauge pressure in kPa. Bernoulli jet speed
         // uses air density 1.2 kg/m^3 before the pressure reaches the edge.
-        const double speed = piccolo ? std::sqrt (2000 * std::max (0.0, p) / 1.2)
+        const double speed = flute ? std::sqrt (2000 * std::max (0.0, p) / 1.2)
                                      : 25 * std::sqrt (std::max (0.0, p)) * (1.0 + 2.2 * focus);
         const double delay = std::clamp (0.008 * rate / std::max (speed, 8.0), 1.0, double (history.size() - 2));
         const auto lag = static_cast<std::size_t> (delay);
@@ -123,7 +123,7 @@ public:
             const double disturbance = previousFlow - returning + 0.1 * air.turbulence;
             const double feedback = std::lerp (disturbance, split - std::tanh (0.1), jetMix);
             double motion = player.step (p, feedback, pitchRatio);
-            if (piccolo && octave.enabled())
+            if (flute && octave.enabled())
             {
                 // Both modes receive the returning wave and drive the same
                 // fingered bore. Keep the upper mode running across the break.
@@ -133,7 +133,7 @@ public:
             // Add the player mode to the nonlinear valve flow. Resistive
             // loading limits competing modes of the nearly closed inlet.
             valve = 0.24 * p * motion + 0.12 * previousFlow - 0.20 * returning;
-            const double jetFlow = piccolo ? speed / 45.0 : p;
+            const double jetFlow = flute ? speed / 45.0 : p;
             jet = 0.3 * jetFlow * (std::tanh (0.1 + motion + 0.1 * (split - 0.1)) - 0.1);
         }
         return std::lerp (valve, jet, jetMix);

@@ -314,7 +314,7 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     builder = {};
     ready = false;
     held = -1;
-    piccoloChannels = {};
+    sustainChannels = {};
     voice.prepare (sampleRate);
     const auto initial = profile();
     preparePlayingBore (initial, sampleRate);
@@ -345,7 +345,7 @@ void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
 
 void LDSP_Horn2AudioProcessor::reset()
 {
-    piccoloChannels = {};
+    sustainChannels = {};
     stopSound();
 }
 
@@ -410,13 +410,15 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                       Instruments::pickupFraction (body, micLeft->load()),
                       Instruments::pickupFraction (body, micRight->load()));
     const int preset = fingeringIndex();
-    constexpr int piccoloMap = 11;
-    const bool piccolo = preset == piccoloMap;
-    if (!piccolo && lastMap == piccoloMap) piccoloChannels = {};
+    const bool mapped = preset != 0;
+    const int expressionNumber = int (expressionCC->load());
+    const int depthNumber = int (depthCC->load());
+    const int rateNumber = int (rateCC->load());
+    if (!mapped && lastMap != 0) sustainChannels = {};
     const auto applyControls = [&]
     {
-        const auto& controls = piccoloChannels[std::size_t (heldChannel - 1)];
-        voice.setPiccoloControls (controls.expression, controls.depth, controls.rate, controls.wheel);
+        const auto& controls = sustainChannels[std::size_t (heldChannel - 1)];
+        voice.setSustainControls (controls.expression, controls.depth, controls.rate, controls.wheel);
     };
     auto play = [&] (int midi, float velocity)
     {
@@ -429,7 +431,7 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             return;
         }
         voice.noteOn (midi, velocity, preset, fingering);
-        if (piccolo) applyControls();
+        if (mapped) applyControls();
     };
     if (lastMap != preset && held.load() >= 0) play (held.load(), lastVelocity);
     lastMap = preset;
@@ -458,32 +460,32 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         }
         else if (message.isNoteOff())
         {
-            if (piccolo && channel != heldChannel) continue;
+            if (mapped && channel != heldChannel) continue;
             voice.noteOff (message.getNoteNumber());
             if (held == message.getNoteNumber()) held = -1;
         }
         else if (message.isAllNotesOff() || message.isAllSoundOff())
         {
-            if (piccolo && channel != heldChannel) continue;
+            if (mapped && channel != heldChannel) continue;
             // MIDI panic stops the sound but preserves controller positions.
             stopSound();
         }
-        else if (piccolo && (message.isController() || message.isPitchWheel()))
+        else if (mapped && (message.isController() || message.isPitchWheel()))
         {
-            auto& controls = piccoloChannels[std::size_t (channel - 1)];
+            auto& controls = sustainChannels[std::size_t (channel - 1)];
             if (message.isPitchWheel())
                 controls.wheel = message.getPitchWheelValue();
+            else if (message.getControllerNumber() == 121)
+                controls = {};
             else
             {
+                const int number = message.getControllerNumber();
+                if (number != expressionNumber && number != depthNumber && number != rateNumber) continue;
                 const int value = message.getControllerValue();
-                switch (message.getControllerNumber())
-                {
-                    case 1:   controls.depth = value; break;
-                    case 11:  controls.expression = value; break;
-                    case 76:  controls.rate = value; break;
-                    case 121: controls = {}; break;
-                    default:  continue;
-                }
+                // A single physical controller may drive multiple gestures.
+                if (number == expressionNumber) controls.expression = value;
+                if (number == depthNumber) controls.depth = value;
+                if (number == rateNumber) controls.rate = value;
             }
             if (channel == heldChannel && held.load() >= 0) applyControls();
         }
@@ -530,6 +532,13 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
         if (xml->hasTagName (parameters.state.getType()))
         {
             auto state = juce::ValueTree::fromXml (*xml);
+            for (const auto* id : { "expressionCC", "depthCC", "rateCC" })
+                if (!state.getChildWithProperty ("id", id).isValid())
+                {
+                    const auto* parameter = parameters.getParameter (id);
+                    const auto value = parameter->convertFrom0to1 (parameter->getDefaultValue());
+                    state.appendChild (juce::ValueTree ("PARAM", { { "id", id }, { "value", value } }), nullptr);
+                }
             // Earlier presets have no overrides. Clear any previous roll.
             for (const auto* id : { "lengthSeed", "diameterSeed", "totalLength", "attenuationDb", "extendedCount", "locks", "instrument", "inputMm", "outputMm" })
                 if (!state.getChildWithProperty ("id", id).isValid())

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="640" viewBox="0 0 1112 640" font-family="sans-serif" font-weight="bold">
-  <rect width="720" height="640" fill="#171B1C"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="732" viewBox="0 0 1112 732" font-family="sans-serif" font-weight="bold">
+  <rect width="720" height="732" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.6.2</text>
+  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.7.2</text>
   <g id="playing-controls" transform="translate(0 14)" fill="#77BFEB" font-size="14">
     <text x="20" y="56">Preset</text><text x="250" y="56">Key mapping</text><text x="480" y="56">Instrument type</text>
     <g fill="#111718" stroke="#343E3F">
@@ -39,7 +39,7 @@
   </g>
   </g>
   <g id="bore-profile" transform="translate(0 28)">
-    <desc>Input is measured from the left and output from the right. Tone-hole mappings replace the right handle and distance with a read-only outlet and amber sounding point.</desc>
+    <desc>Input is measured from the left and output from the right. Tone-hole mappings replace the right handle and distance with a read-only outlet and amber marker at the first open vent or resting outlet.</desc>
     <rect x="20" y="194" width="680" height="302" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
     <rect x="34" y="184" width="122" height="20" fill="#171B1C"/>
     <text x="95" y="200" font-size="16" text-anchor="middle" fill="#77BFEB">Bore profile</text>
@@ -49,7 +49,7 @@
       <text x="360" y="237" text-anchor="middle" fill="#EAF0EE">Total 180 mm</text>
       <g id="automatic-outlet" display="none" fill="#EFB36E">
         <text x="668" y="237" text-anchor="end">Pressure out: Hole 3</text>
-        <circle cx="440" cy="301" r="3"/>
+        <path d="M427 286 V302" stroke="#EFB36E" stroke-width="2"/><circle cx="427" cy="301" r="3"/>
       </g>
       <text x="668" y="237" text-anchor="end" fill="#77BFEB">Pressure out 9 mm</text>
     </g>
@@ -91,11 +91,11 @@
   </g>
   <g id="woodwind-fingering" transform="translate(0 28)" display="none">
     <rect x="290" y="402" width="390" height="20" fill="#171B1C"/>
-    <text x="672" y="417" text-anchor="end" fill="#A6B6B2">MIDI 69   ·   Partial 1   ·   Open ○   Closed ●</text>
+    <text x="672" y="417" text-anchor="end" fill="#A6B6B2">MIDI 69   ·   Partial 1   ·   Orange = closed</text>
     <g stroke="#63D4BC" stroke-width="2" fill="#111718">
-      <circle cx="376" cy="310" r="5"/><circle cx="405" cy="310" r="5"/>
+      <g fill="#FF9138" stroke="#FF9138"><circle cx="376" cy="310" r="5"/><circle cx="405" cy="310" r="5"/></g>
       <circle cx="427" cy="310" r="5"/><circle cx="470" cy="310" r="5"/>
-      <circle cx="521" cy="310" r="5"/><circle cx="585" cy="310" r="5" fill="#63D4BC"/>
+      <circle cx="521" cy="310" r="5"/><circle cx="585" cy="310" r="5" fill="#FF9138" stroke="#FF9138"/>
     </g>
   </g>
   <g transform="translate(0 70)">
@@ -199,5 +199,31 @@
     <text x="30" y="135">Dry/wet</text><path d="M110 130H250" stroke="#343E3F" stroke-width="5"/>
     <circle cx="110" cy="130" r="7" fill="#B9A2F5"/><text x="280" y="135">0%</text>
     <text x="180" y="187" text-anchor="middle" font-size="14" fill="#A6B6B2">powered by LDSP HybridReverb2</text>
+  </g>
+  <g id="midi-cc" transform="translate(20 644)" fill="#EAF0EE" font-size="15">
+    <rect width="680" height="68" rx="9" fill="#222829" stroke="white" stroke-opacity=".8"/>
+    <rect x="14" y="-10" width="174" height="20" fill="#171B1C"/>
+    <text x="22" y="6" fill="#77BFEB" font-size="16">MIDI CC assignments</text>
+    <g transform="translate(20 19)">
+      <text y="23">Expression</text>
+      <rect x="114" width="86" height="36" rx="5" fill="#111718" stroke="#343E3F"/>
+      <text x="143" y="23" text-anchor="middle">11</text>
+      <path d="M172 0V36 M172 18H200" stroke="#343E3F"/>
+      <path d="M182 11l4-4 4 4 M182 25l4 4 4-4" stroke="#63D4BC" fill="none" stroke-width="2"/>
+    </g>
+    <g transform="translate(240 19)">
+      <text y="23">Vibrato depth</text>
+      <rect x="114" width="86" height="36" rx="5" fill="#111718" stroke="#343E3F"/>
+      <text x="143" y="23" text-anchor="middle">1</text>
+      <path d="M172 0V36 M172 18H200" stroke="#343E3F"/>
+      <path d="M182 11l4-4 4 4 M182 25l4 4 4-4" stroke="#63D4BC" fill="none" stroke-width="2"/>
+    </g>
+    <g transform="translate(460 19)">
+      <text y="23">Vibrato rate</text>
+      <rect x="114" width="86" height="36" rx="5" fill="#111718" stroke="#343E3F"/>
+      <text x="143" y="23" text-anchor="middle">14</text>
+      <path d="M172 0V36 M172 18H200" stroke="#343E3F"/>
+      <path d="M182 11l4-4 4 4 M182 25l4 4 4-4" stroke="#63D4BC" fill="none" stroke-width="2"/>
+    </g>
   </g>
 </svg>

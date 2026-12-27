@@ -95,7 +95,7 @@ In a separate 48 kHz Waveguide sweep at velocity 0.8, the strongest left-channel
 
 ## Piccolo sustain
 
-[PiccoloSustain](../Source/Audio/Voice/PiccoloSustain.h) follows the [Piccolo key map and MIDI controls](../README.md#piccolo-sustain). It smooths live changes with the voice's 5 ms time constant. A shared oscillator modulates breath and player frequency across both sides of a profile fade.
+[Sustain](../Source/Audio/Voice/Sustain.h) follows the [mapped MIDI controls](../README.md#midi-sustain). It smooths live changes with the voice's 5 ms time constant. A shared oscillator modulates breath and player frequency across both sides of a profile fade.
 
 The bend is a reduced model. Squared wheel displacement moves the effective outlet toward the adjacent vent by up to 32% of the spacing, with less travel in higher registers. At the map edges the model extrapolates one chromatic interval. The player follows the inverse length ratio. To represent partial vent losses, a resistive shunt at the inlet scales with wheel travel squared and the ratio of chimney correction to sounding length. Both solvers use the same loaded flow. The nominal bore geometry stays fixed. These are synthesis estimates, without measured piccolo impedance or player calibration.
 
@@ -113,3 +113,12 @@ Use a median of 0.8 Pa per Hz, capped at 1500 Pa to limit extrapolation. Linearl
 | A5 pressure (Pa, rounded) | 0 | 458 | 549 | 704 | 803 | 915 | 1162 |
 
 Note velocity shapes the attack. Jet speed follows sqrt(2P/ρ) with P in Pa and ρ = 1.2 kg/m³. Speed changes travel time and injected flow. The fundamental and octave modes share bore feedback and the same fingering. The octave contribution grows above median pressure. CC111–127 selects the upper mode with an approximately 20 ms transition during sustain. Using the CC target for the register decision prevents vibrato from toggling it. This is a controlled register transition, not a measured instability threshold. The pressure curve has no post-bore gain stage.
+
+
+### Other mapped instruments
+
+All five flute maps share the pressure and overblow model above. Woodwind bends use the local vent spacing, with a minimum spacing for coincident forked fingerings. The editor marks the first open hole at its physical position. The bore calculation keeps its acoustic chimney and fork corrections.
+
+Reed and brass pressure uses the existing valve normalization of 5 kPa. The nominal input is 0.8 times the note’s air multiplier, preserving the previous reference velocity of 0.8. Above CC80 the reed curve uses 65% of the additional pressure to approximate closure. The slide maps bend up to 55 cents, and lip bends range from 40 to 28 cents as harmonic number increases. These are synthesis choices without measured calibration for each instrument. CC11 does not trigger a register change on reeds or brass.
+
+[SustainTest](../tests/SustainTest.cpp) checks pressure monotonicity and bend direction for every supported fingering. It renders each map’s example note with both solvers, including silence, pressure changes, full modulation and release.

@@ -1,15 +1,16 @@
 #pragma once
 
 #include "../Bore/ToneHoles.h"
+#include "../Instruments/InstrumentPresets.h"
 #include <numbers>
 
-class PiccoloSustain
+class Sustain
 {
 public:
     static constexpr int defaultExpression = 80;
 
-    // Fletcher (1975), Eq. 1, adapted from flute to piccolo. The CC
-    // breakpoints are playing choices, not measured controller positions.
+    // Shared musical dynamics relative to the pressure of a normal note.
+    // The breakpoints are synthesis choices, not measured CC positions.
     static double pressureRatio (int cc) noexcept
     {
         struct Point { int cc; double ratio; };
@@ -31,12 +32,29 @@ public:
         double pressure = 1, pitch = 1, admittance = 0, octave = 0;
     };
 
-    void start (const Technique::Note& note, double sampleRate) noexcept
+    bool flute() const noexcept { return family == Instruments::Source::jet; }
+
+    void start (const Technique::Note& note, double sampleRate, int map) noexcept
     {
-        // Median upstream gauge pressure in kPa. Limit extrapolation
-        // above the measured range of concert flute playing.
-        medianKPa = std::min (1.5, 0.0008 * 440 * std::exp2 ((note.concertMidi - 69) / 12.0));
-        constexpr int map = 11;
+        phaseScale = 2 * std::numbers::pi / sampleRate;
+        family = Instruments::bank[map].source;
+        // Flutes use Fletcher's median pressure in kPa. Valve branches
+        // use the note's normal blowing pressure in units of 5 kPa.
+        nominal = flute() ? std::min (1.5, 0.0008 * 440 * std::exp2 ((note.concertMidi - 69) / 12.0))
+                          : 0.8 * note.air;
+        if (family == Instruments::Source::lip)
+        {
+            // Slide motion changes effective length. On fixed tubing
+            // use a smaller embouchure bend with less travel high up.
+            const double cents = Technique::slideMap (map) ? 55 : 40 - 2 * (note.harmonic - 2);
+            lift = std::exp2 (-cents / 1200) - 1;
+            cover = std::exp2 (cents / 1200) - 1;
+            loading = 0;
+            vibrato = 0.0058;
+            return;
+        }
+
+        vibrato = flute() ? 0.0087 : 0.007;
         const int vent = ToneHoles::firstOpen (map, note.openMask);
         const double length = ToneHoles::soundingFraction (map, note.openMask, note.halfMask);
         // Use adjacent vent spacing, continuing the chromatic spacing at
@@ -47,14 +65,16 @@ public:
                 return std::exp2 ((hole - vent) / 12.0) - 1;
             const double adjacent = hole == Technique::holeCount (map) ? 1
                 : ToneHoles::fraction (map, hole) + ToneHoles::ventCorrection;
-            return adjacent / length - 1;
+            // Half holes and forked fingerings can coincide with the
+            // adjacent pitch. Keep both directions playable in that case.
+            const double delta = adjacent / length - 1;
+            return hole < vent ? std::min (delta, -0.056) : std::max (delta, 0.059);
         };
         // Partial travel only. Higher register fingerings have less latitude.
         const double travel = 0.32 / (1 + 0.2 * (note.harmonic - 1));
         lift = travel * spacing (vent - 1);
         cover = travel * spacing (vent + 1);
         loading = ToneHoles::ventCorrection / length;
-        phaseScale = 2 * std::numbers::pi / sampleRate;
     }
 
     void set (int expression, int depth, int rate, int wheel, bool atRest) noexcept
@@ -75,17 +95,27 @@ public:
         phase += phaseScale * current.rate;
         if (phase >= 2 * std::numbers::pi) phase -= 2 * std::numbers::pi;
         const double pulse = current.depth * std::sin (phase);
-        const double opening = current.bend * current.bend;
+        const bool lip = family == Instruments::Source::lip;
+        const double opening = lip ? std::abs (current.bend) : current.bend * current.bend;
         const double length = 1 + opening * (current.bend > 0 ? lift : cover);
-        // Approximately 15 cents at maximum depth, coupled to breath.
+        const double pitch = (1 + vibrato * pulse) / length;
+        if (!flute())
+        {
+            // Reed closure compresses the upper end of the pressure range.
+            // Model the narrower range by reducing slope above mezzo forte.
+            const double pressure = !lip && current.expression > 1
+                ? 1 + 0.65 * (current.expression - 1) : current.expression;
+            return { nominal * pressure * (1 + (lip ? 0.06 : 0.08) * pulse),
+                     pitch, loading * opening, 0 };
+        }
         const double colour = 0.105 * std::clamp ((current.expression - 1) / 0.30, 0.0, 1.0);
-        return { medianKPa * current.expression * (1 + 0.10 * pulse),
-                 (1 + 0.0087 * pulse) / length, loading * opening,
-                 std::lerp (colour, 0.96, current.overblow) };
+        return { nominal * current.expression * (1 + 0.10 * pulse),
+                 pitch, loading * opening, std::lerp (colour, 0.96, current.overblow) };
     }
 
 private:
     struct Controls { double expression = 1, depth = 0, rate = 3 + 320.0 / 127, bend = 0, overblow = 0; };
     Controls current, target;
-    double medianKPa {}, phase {}, phaseScale {}, lift {}, cover {}, loading {};
+    Instruments::Source family = Instruments::Source::manual;
+    double nominal {}, vibrato {}, phase {}, phaseScale {}, lift {}, cover {}, loading {};
 };

@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.1**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.2**.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -10,9 +10,9 @@ Play a MIDI note and select **Lip**, **Reed** or **Air Jet**. Waveguide is the d
 
 Choose **Preset** to load one of [16 instrument models](todo/plan.md#15-orchestral-models-and-key-mapping). **Instrument type** selects the inlet and outlet conditions independently of excitation. Use **Key mapping** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Edits to the instrument switch the selector to **Custom**. Room changes keep the selected instrument. Source, loss, method and port changes keep the loaded cylinders. Changing segment count generates a new bore.
 
-Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot marks the effective acoustic outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers use the same active span. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
+Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot aligns with the first open hole or the unvented outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers use the same active span. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
 
-See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. Filled holes are closed, hollow holes open and barred holes half open. Unsupported notes mute the voice. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
+See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. Orange holes are closed, hollow teal rings are open and an orange bar indicates a half-open hole. With no playable note held, the holes are unlit. The display shows equivalent acoustic openings, which can differ from the actual keys under a player’s fingers. Unsupported notes mute the voice. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
 
 Set **Segments** from 1 to 512. Click the die to roll a new sound and a different key mapping. Open the checklist beside it to keep checked settings fixed. Locking lengths also preserves count and total length. Locking diameters preserves count. **Reset** keeps the count, excitation, solver and locks while restoring the seed-zero profile, 180 mm, ports at both ends and 0 dB added loss.
 
@@ -22,30 +22,39 @@ In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The d
 
 Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
 
-The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity sets the pressure target except on Piccolo, where it shapes the attack. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. With a key map, a [pressure-driven resonance](todo/dsp.md#mapped-pitch) helps the player hold the requested concert pitch at A4 = 440 Hz. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
+The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity shapes the attack on mapped instruments. In Unrestricted mode it sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. With a key map, a [pressure-driven resonance](todo/dsp.md#mapped-pitch) helps the player hold the requested concert pitch at A4 = 440 Hz. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
 Hosted tests use the [all-instrument legato sequence](todo/plan.md#hosted-capture).
 
-## Piccolo sustain
+## MIDI sustain
 
-Choose **Piccolo** and hold a concert MIDI note from 74 to 103. Send these MIDI 1.0 messages on the same channel as the note. Try holding A5 (81), raising CC1 to 64 and sweeping CC76 slowly.
+All 16 factory key maps respond to MIDI 1.0 controls on the playing channel. Hold a note in the selected map’s range, raise CC1 to 64, then sweep CC14 and CC11 independently.
 
 | Message | Default | Effect |
 | --- | --- | --- |
-| CC11 Expression | 80 | Sets blowing pressure. Zero fades to silence. Above 110 the same fingering overblows to the octave. |
-| CC1 Modulation | 0 | Sets vibrato depth from zero to about ±15 cents, with a small breath pulse. |
-| CC76 Vibrato Rate | 64 | Sets speed from 3 to 8 Hz. The default is about 5.5 Hz. |
-| Pitch wheel | 8192 | Simulates partial vent opening or covering, about 20–33 cents either way depending on register. |
+| CC11 Expression | 80 | Sets blowing pressure. Zero fades to silence. Values above 110 overblow the five flute maps to the octave. |
+| CC1 Modulation | 0 | Adds a breath pulse and vibrato up to about ±15 cents on flutes, ±12 on reeds and ±10 on brass. |
+| CC14 Vibrato Rate | 64 | Sets speed from 3 to 8 Hz. The default is about 5.5 Hz. |
+| Pitch wheel | 8192 | Bends through partial venting on woodwinds, slide travel on trombones and lip adjustment on fixed brass. |
 
-For a register break, hold A5 and sweep CC11 from 80 to 110, then 111 and back. The [pressure curve](todo/dsp.md#piccolo-mouth-pressure) changes jet speed and the balance of the resonant modes.
+Use **MIDI CC assignments** at the bottom of the main editor. Scroll over a number or click the up/down arrows to step through CC0–119. Double-click the number to type digits. Return commits the change and Escape cancels it. Assigning the same number to multiple controls links them. For older CC76 automation, set Vibrato rate to 76. Pitch bend stays on the dedicated wheel message.
 
-The instrument remains monophonic. The Piccolo key map remembers these settings independently on all 16 channels. CC121 restores the channel defaults. Leaving the map clears them. Other key maps ignore these controls.
+Assignments are saved with the plugin state and apply to all playing channels. The instrument remains monophonic. Controller values persist independently on all 16 channels across mapped preset changes. CC121 restores the channel defaults. Switching to Unrestricted clears and bypasses these controls.
+
+### Piccolo sustain
+
+Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and back. The [pressure curve](todo/dsp.md#piccolo-mouth-pressure) changes jet speed and the balance of the resonant modes. The same octave transition applies to the concert, Lissieu, Assisi and Haka flutes.
 
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.7.2
+
+- Extended sustain controls to all 16 factory key maps. Expression, vibrato depth and vibrato rate default to CC11, CC1 and CC14. Edit assignments in the number boxes below Microphones.
+- Highlighted closed tone holes in orange and aligned the outlet marker with the first open hole.
 
 ### 0.7.1
 
