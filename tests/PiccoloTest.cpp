@@ -40,7 +40,7 @@ void checkVents()
     Sustain sustain;
     auto lift = [&] (int note)
     {
-        sustain.start (Technique::lookup (11, note), 48000, 11);
+        sustain.start (Technique::lookup (10, note), 48000, 10);
         sustain.set (80, 0, 64, 16383, true);
         return sustain.next (1.0);
     };
@@ -57,7 +57,7 @@ void checkVents()
 void check (int rate, bool waveguide)
 {
     HornVoice voice;
-    start (voice, 11, rate);
+    start (voice, 10, rate);
     voice.setSustainControls (0, 0, 64, 8192);
     for (int i = 0; i < rate / 10; ++i)
         assert (voice.process (false, waveguide, true) == 0);
@@ -139,7 +139,7 @@ int main()
 {
     checkVents();
     Sustain pressure;
-    pressure.start (Technique::lookup (11, key), 48000, 11);
+    pressure.start (Technique::lookup (10, key), 48000, 10);
     double previous = -1;
     for (int cc = 0; cc <= 127; ++cc)
     {

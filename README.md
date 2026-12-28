@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.4**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.5**.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -8,19 +8,21 @@ See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout)
 
 Play a MIDI note and select **Lip**, **Reed** or **Air Jet**. Waveguide is the default. Open **Advanced** to compare it with Matrix.
 
+Use **Master** to adjust the stereo output after reverb from −60 to +6 dB. Double-click for 0 dB. **Mute** silences both channels and preserves the level. Both controls support automation and session recall.
+
 Use the **Mouthpiece** knob at the top to tune from −50 to +50 cents in 0.1-cent steps. Pulling out (negative) lengthens the inlet and lowers the pitch. Pushing in (positive) shortens it and raises the pitch. Double-click to return to 0. The setting follows you across instruments and saves with the plugin state. The live total reflects tuning while **Segment details** keeps the resting dimensions.
 
-Choose **Preset** to load one of [16 instrument models](todo/plan.md#15-orchestral-models-and-key-mapping). **Instrument type** selects the inlet and outlet conditions independently of excitation. Use **Key mapping** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Edits to the instrument switch the selector to **Custom**. Room changes keep the selected instrument. Source, loss, method and port changes keep the loaded cylinders. Changing segment count generates a new bore.
+Choose **Preset** to load one of [15 instrument models](todo/plan.md#15-orchestral-models-and-key-mapping). **Instrument type** selects the inlet and outlet conditions independently of excitation. Use **Key mapping** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Changing microphone placement, pickup, damping, tuning, room or master output keeps the factory name. Changing the geometry, key mapping, instrument type, excitation, method or ports selects **Custom**. Changing segment count generates a new bore.
 
 Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot aligns with the first open hole or the unvented outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers use the same active span. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
 
-See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. The active key appears in orange with its note name and MIDI number, for example C4 (60). Orange disks mark open holes, hollow teal rings mark closed holes and an orange bar indicates a half-open hole. With no playable note held, the holes are unlit. The display shows equivalent acoustic openings, which can differ from the actual keys under a player’s fingers. Unsupported notes mute the voice. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
+See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. The active key appears in orange with its note name and MIDI number, for example C4 (60). For woodwinds, **Fingers** shows the index, middle and ring fingers of each hand. Orange disks show presses, a bar indicates partial coverage and hollow gray rings show lifted fingers. This schematic omits thumbs, little fingers and auxiliary keys. On the bore, teal disks, rings and bars show open, closed and partially open vents. Unsupported notes leave a held playable note sounding. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
 
 Set **Segments** from 1 to 512. Click the die to roll a new sound and a different key mapping. Open the checklist beside it to keep checked settings fixed. Locking lengths also preserves count and total length. Locking diameters preserves count. **Reset** keeps the count, excitation, solver and locks while restoring the seed-zero profile, 180 mm, ports at both ends and 0 dB added loss.
 
 In **Physics**, **Specific damping** controls the total one-way loss from 0 to 48 dB. The default and minimum are 0 dB, which preserves the existing outlet reflection. Double-click to restore 0 dB. Each section receives the same share. The diagram shows the requested geometry, which can have more sections than the delay line resolves. See [selective randomization](todo/randomize.md).
 
-In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The diagram marks the flute cork or the reed or lip valve in amber. Stereo starts at the flute embouchure, reed tone-hole region or brass flare and ends at the resting outlet. In stereo, **Mic placement** offers Instrument default, Chamber, Concert and Soloist. Moving a marker to an unmatched position selects Custom. For custom placement, drag L and R below the bore within the [available pickup region](todo/plan.md#13-closed-ends-and-pickup-regions) or double-click either percentage to type a position. Mono stays at the resting outlet. Fingerings move the effective vent (amber dot) independently of the mics. The slide or valve tubing changes the live total length. An orange outline identifies the movable section while playing, and orange shading shows when it is extended. The Lab trumpet has fixed tubing. Segment details edits the resting geometry. See [placement references and limitations](todo/plan.md#12-microphones-and-recording-references).
+In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The diagram marks the flute cork or the reed or lip valve in amber. Stereo starts at the flute embouchure, reed tone-hole region or brass flare and ends at the resting outlet. In stereo, **Mic placement** offers Instrument default, Chamber, Concert and Soloist. Moving a marker to an unmatched position selects Custom. For custom placement, drag L and R below the bore within the [available pickup region](todo/plan.md#13-closed-ends-and-pickup-regions) or double-click either percentage to type a position. Mono stays at the resting outlet. Fingerings move the effective vent (amber dot) independently of the mics. The slide or valve tubing changes the live total length. An orange outline identifies the movable section while playing, and orange shading shows when it is extended. Segment details edits the resting geometry. See [placement references and limitations](todo/plan.md#12-microphones-and-recording-references).
 
 Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
 
@@ -28,11 +30,11 @@ The monophonic prototype reads pressure at the selected positions. An aperiodic 
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
-For a musical demo, render the [Arabesque test](docs/Arabesque.md). The [factory sweep](todo/plan.md#hosted-capture) checks every playable key separately.
+The [Arabesque test](docs/Arabesque.md) plays the opening twice in 75 seconds with two or three voices drawn from all 15 instruments. The [factory sweep](todo/plan.md#hosted-capture) checks every playable key separately.
 
 ## MIDI sustain
 
-All 16 factory key maps respond to MIDI 1.0 controls on the playing channel. Hold a note in the selected map’s range, raise CC1 to 64, then sweep CC14 and CC11 independently.
+All 15 factory key maps respond to MIDI 1.0 controls on the playing channel. Hold a note in the selected map’s range, raise CC1 to 64, then sweep CC14 and CC11 independently.
 
 | Message | Default | Effect |
 | --- | --- | --- |
@@ -41,7 +43,7 @@ All 16 factory key maps respond to MIDI 1.0 controls on the playing channel. Hol
 | CC14 Vibrato Rate | 64 | Sets speed from 3 to 8 Hz. The default is about 5.5 Hz. |
 | Pitch wheel | 8192 | Bends through partial venting on woodwinds, slide travel on trombones and lip adjustment on fixed brass. |
 
-The **MIDI range** keyboard shows A0 through C8. Its heading gives the active map’s concert note names and MIDI limits. Teal and blue keys are playable. Gray keys are unavailable, including gaps within a range such as the Lab trumpet’s missing pitches. Held playable keys turn orange. The bore shows the most recently pressed playable note. Unrestricted accepts MIDI 0–127, including notes beyond the 88 keys shown.
+The **MIDI range** keyboard shows A0 through C8. Its heading gives the active map’s concert note names and MIDI limits. Teal and blue keys are playable. Gray keys are unavailable. Held playable keys turn orange. The bore shows the most recently pressed playable note. Unrestricted accepts MIDI 0–127, including notes beyond the 88 keys shown.
 
 Use **MIDI CC assignments** above the keyboard. Scroll over a number or click the up/down arrows to step through CC0–119. Double-click the number to type digits. Return commits the change and Escape cancels it. Assigning the same number to multiple controls links them. For older CC76 automation, set Vibrato rate to 76. Pitch bend stays on the dedicated wheel message.
 
@@ -54,6 +56,13 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.7.5
+
+- Added Master and Mute. Mixing, damping and tuning retain the selected preset. The chamber recording uses 0.30 dB of damping and a small individual tuning offset for each instrument.
+- The bank now contains 15 instruments and 458 playable fingerings. Older sessions that selected the retired fixed-tube preset or its key map now use B♭ trumpet. Other stored selections retain their instruments. Check existing DAW automation of **Preset** and **Key mapping** because the choice lists have changed.
+- Separated the six main finger contacts from the acoustic vent diagram for woodwinds.
+- The [Arabesque test](docs/Arabesque.md) now uses a humanized chamber arrangement, three monophonic instances, 12 chapters and one MIDI track per instrument.
 
 ### 0.7.4
 

@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "FingeringDisplay.h"
 #include "../Audio/Bore/PlayingBore.h"
 
 namespace
@@ -694,6 +695,30 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     mouthpiece.setDoubleClickReturnValue (true, 0);
     addAndMakeVisible (mouthpiece);
 
+    masterVolume.setTitle ("Master volume in dB");
+    masterVolume.setWantsKeyboardFocus (true);
+    masterVolume.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    masterVolume.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    masterVolume.setColour (juce::Slider::rotarySliderFillColourId, blue);
+    masterVolume.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff343e3f));
+    masterVolume.setColour (juce::Slider::thumbColourId, primary);
+    masterVolume.onValueChange = [this] { repaint (542, 25, 57, 20); };
+    masterAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>
+        (p.parameters, "masterDb", masterVolume);
+    masterVolume.setDoubleClickReturnValue (true, 0);
+    addAndMakeVisible (masterVolume);
+
+    masterMute.setTitle ("Mute master output");
+    masterMute.setClickingTogglesState (true);
+    masterMute.setWantsKeyboardFocus (true);
+    masterMute.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff343e3f));
+    masterMute.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xffff8f85));
+    masterMute.setColour (juce::TextButton::textColourOffId, primary);
+    masterMute.setColour (juce::TextButton::textColourOnId, recess);
+    muteAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>
+        (p.parameters, "masterMute", masterMute);
+    addAndMakeVisible (masterMute);
+
     randomize.onClick = [this]
     {
         rejected = !horn.randomize (false);
@@ -779,8 +804,11 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (teal);
     g.strokePath (wave, juce::PathStrokeType (2.5f, juce::PathStrokeType::curved));
     g.setColour (primary);
-    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawText ("TootYourOwnHorn", 65, 10, 220, 34, juce::Justification::centredLeft);
+    g.setFont (juce::FontOptions (21.0f, juce::Font::bold));
+    g.drawText ("TootYourOwnHorn", 65, 4, 187, 26, juce::Justification::centredLeft);
+    g.setColour (secondary);
+    g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+    g.drawText ("v" JucePlugin_VersionString, 65, 28, 187, 18, juce::Justification::centredLeft);
     g.setColour (blue);
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("Preset", 20, 54, 220, 20, juce::Justification::centredLeft);
@@ -805,17 +833,20 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
         }
         g.setColour (teal);
         g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
-        g.drawFittedText (detail, 282, 5, 198, 44, juce::Justification::centred, 2);
+        g.drawFittedText (detail, 255, 5, 134, 44, juce::Justification::centred, 2);
     }
     g.setColour (primary);
     g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText ("Mouthpiece", 490, 7, 90, 20, juce::Justification::centredLeft);
+    g.drawText ("Mouthpiece", 396, 7, 87, 20, juce::Justification::centredLeft);
+    g.drawText ("Master", 542, 7, 57, 20, juce::Justification::centredLeft);
     g.setColour (teal);
     const auto cents = mouthpiece.getValue();
     g.drawText ((cents > 0 ? "+" : "") + juce::String (cents, 1) + " cents",
-                490, 25, 90, 20, juce::Justification::centredLeft);
-    g.setColour (secondary);
-    g.drawText ("v" JucePlugin_VersionString, getWidth() - 130, 10, 110, 34, juce::Justification::centredRight);
+                396, 25, 87, 20, juce::Justification::centredLeft);
+    g.setColour (blue);
+    const auto db = masterVolume.getValue();
+    g.drawFittedText ((db > 0 ? "+" : "") + juce::String (db, 1) + " dB",
+                      542, 25, 57, 20, juce::Justification::centredLeft, 1);
 }
 
 void LDSP_Horn2AudioProcessorEditor::resized()
@@ -835,7 +866,9 @@ void LDSP_Horn2AudioProcessorEditor::resized()
     details.setBounds (356, 475, 132, 32);
     instrument.setBounds (20, 75, 220, 32);
     segmentCount.setBounds (134, 470, 212, 42);
-    mouthpiece.setBounds (577, 1, 52, 52);
+    mouthpiece.setBounds (483, 1, 52, 52);
+    masterVolume.setBounds (599, 1, 52, 52);
+    masterMute.setBounds (654, 12, 46, 30);
     attenuation.setBounds (510, 136, 52, 52);
     lossLabel.setBounds (388, 162, 120, 21);
     menu.setBounds (564, 475, 42, 32);
@@ -1221,8 +1254,33 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         const auto map = Technique::mapFor (preset);
 
         juce::String info = "MIDI " + juce::String (map.lowest) + "-" + juce::String (map.highest);
-        if (preset == 7) info = "MIDI 74, 81, 86, 90, 93, 96, 98";
-        if (shownNote >= 0)
+        if (map.holes && showKey)
+        {
+            const auto fingers = FingeringDisplay::lookup (preset, note);
+            g.setColour (secondary);
+            g.drawText ("Fingers", 236, 427, 68, 24, juce::Justification::centredLeft);
+            for (int hand = 0; hand < 2; ++hand)
+            {
+                const int left = 310 + hand * 89;
+                g.setColour (secondary);
+                g.drawText (hand ? "R" : "L", left, 427, 16, 24, juce::Justification::centredLeft);
+                for (int finger = 0; finger < 3; ++finger)
+                {
+                    const auto contact = fingers.fingers[hand * 3 + finger];
+                    const float x = float (left + 24 + 20 * finger);
+                    g.setColour (contact == '-' ? secondary : pressed);
+                    if (contact == 'X')
+                        g.fillEllipse (x - 6, 433, 12, 12);
+                    else
+                    {
+                        g.drawEllipse (x - 6, 433, 12, 12, 1.5f);
+                        if (contact == 'H') g.fillRect (x - 1.5f, 434.0f, 3.0f, 10.0f);
+                    }
+                }
+            }
+            info = "Partial " + juce::String (note.harmonic);
+        }
+        else if (shownNote >= 0)
         {
             if (!note.playable) info += "   |   " + juce::String (shownNote) + " muted";
             else
@@ -1231,7 +1289,6 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                 if (note.position) info += "   Slide " + juce::String (note.position);
             }
         }
-        if (map.holes) info += "   |   Orange = open";
         if (Technique::valveMap (preset) && note.playable)
         {
             info += "   |   Valves ";
@@ -1263,14 +1320,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
             const float hx = holeX (hole);
             const bool halfOpen = note.playable && (note.halfMask & bit);
             const bool fullyOpen = note.playable && (note.openMask & bit) && !halfOpen;
-            g.setColour (fullyOpen ? pressed : recess);
+            g.setColour (fullyOpen ? teal : recess);
             g.fillEllipse (hx - 4, centre - 4, 8, 8);
-            if (halfOpen)
-            {
-                g.setColour (pressed);
-                g.fillRect (hx - 1, centre - 4, 2.0f, 8.0f);
-            }
-            g.setColour (fullyOpen ? pressed : teal);
+            g.setColour (teal);
+            if (halfOpen) g.fillRect (hx - 1, centre - 4, 2.0f, 8.0f);
             g.drawEllipse (hx - 4, centre - 4, 8, 8, 1.4f);
         }
     }

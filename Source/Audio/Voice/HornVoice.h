@@ -107,7 +107,7 @@ public:
         for (auto& driver : drivers) driver.setPitch (hz, sampleRate, sustain.flute());
         timbre.configure (map, hz, sampleRate);
 
-        const bool brass = map == 7 || Technique::slideMap (map) || Technique::valveMap (map);
+        const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? hz : 382.0;
         // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.
         target = mapped ? 1.0 : velocity * technique.air;

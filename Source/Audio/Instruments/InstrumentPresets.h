@@ -8,7 +8,7 @@ struct Cylinder { double lengthMm, diameterMm; };
 enum class Source { manual, jet, reed, lip, stopped };
 struct Preset { Source source; const char* label; std::initializer_list<Cylinder> sections; double inputMm = 0, outputMm = 0; };
 
-// Stable host IDs in display order. See todo/plan.md for sources and reductions.
+// Presets in display order. See todo/plan.md for sources and reductions.
 inline constexpr Preset bank[] {
     { Source::manual, "Custom", {} },
     { Source::jet, "Lissieu flute", { { 519.4, 16 } }, 17 },
@@ -18,8 +18,6 @@ inline constexpr Preset bank[] {
                          { 39, 16 }, { 13.2, 17.65 }, { 19.8, 20.3 } }, 0, 54.3 },
     { Source::reed, "Soprano sax F4", { { 99, 12.21 }, { 99, 18.22 }, { 99, 24.24 }, { 99, 30.25 } } },
     { Source::reed, "Oboe cone", { { 134.5, 5.5 }, { 115.5, 8.5 }, { 128, 11.66 }, { 128, 14.99 } }, 19 },
-    { Source::lip, "Lab trumpet", { { 3, 15.64 }, { 17.7, 9.645 }, { 65.3, 6.075 }, { 241, 11.64 },
-                        { 147, 19.75 }, { 126, 48.25 } } },
     { Source::lip, "Franck tenor", { { 1659.5, 9.4 }, { 365, 12.3 }, { 513, 23.4 }, { 140, 77.25 } } },
     { Source::lip, "Fiebig alto", { { 1229, 9.6 }, { 185.5, 11.9 }, { 447, 16.2 }, { 140, 61.25 } } },
     // Nominal orchestral models, not measurements of historic specimens.

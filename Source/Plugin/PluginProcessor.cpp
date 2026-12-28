@@ -137,7 +137,10 @@ void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
 
 void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float value)
 {
-    if (loading || editing || key == "roomModel" || key == "roomMix" || key == "mouthpieceCents") return;
+    // Performance and mix adjustments leave the selected factory bore intact.
+    if (loading || editing || key == "roomModel" || key == "roomMix" || key == "mouthpieceCents"
+        || key == "pickup" || key == "micLeft" || key == "micRight" || key == "attenuationDb"
+        || key == "masterDb" || key == "masterMute") return;
     if (key == "instrument")
     {
         loading = true;
@@ -310,6 +313,8 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
 
 void LDSP_Horn2AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    masterGain.reset (sampleRate, 0.020);
+    masterGain.setCurrentAndTargetValue (targetGain());
     spatializer = std::make_unique<Spatializer>();
     spatializer->prepare (sampleRate, juce::jmax (1, samplesPerBlock), getTotalNumOutputChannels());
     builder = {};
@@ -531,6 +536,8 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     renderTo (buffer.getNumSamples());
     if (spatializer)
         spatializer->process (buffer, int (roomModel->load()), roomMix->load());
+    masterGain.setTargetValue (targetGain());
+    masterGain.applyGain (buffer, buffer.getNumSamples());
     midiMessages.clear();
 }
 
@@ -549,6 +556,7 @@ juce::AudioProcessorEditor* LDSP_Horn2AudioProcessor::createEditor()
 void LDSP_Horn2AudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();
+    state.setProperty ("bankRevision", 2, nullptr);
     state.setProperty ("geometryBase", geometryBase.load(), nullptr);
     state.removeChild (state.getChildWithName ("Cylinders"), nullptr);
     const auto current = profile();
@@ -570,7 +578,23 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
         if (xml->hasTagName (parameters.state.getType()))
         {
             auto state = juce::ValueTree::fromXml (*xml);
-            for (const auto* id : { "expressionCC", "depthCC", "rateCC", "mouthpieceCents" })
+            if (int (state.getProperty ("bankRevision", 1)) < 2)
+            {
+                // The removed slot falls back to Bb trumpet. Geometry and
+                // fingering can be selected independently in older sessions.
+                const auto migrate = [] (int id)
+                {
+                    if (id == 7) return 13;
+                    return juce::jlimit (0, Instruments::count, id > 7 ? id - 1 : id);
+                };
+                for (const auto* id : { "instrument", "fingering" })
+                    if (auto param = state.getChildWithProperty ("id", id); param.isValid())
+                        param.setProperty ("value", migrate (param["value"]), nullptr);
+                if (state.hasProperty ("geometryBase"))
+                    state.setProperty ("geometryBase", migrate (state["geometryBase"]), nullptr);
+                state.setProperty ("bankRevision", 2, nullptr);
+            }
+            for (const auto* id : { "expressionCC", "depthCC", "rateCC", "mouthpieceCents", "masterDb", "masterMute" })
                 if (!state.getChildWithProperty ("id", id).isValid())
                 {
                     const auto* parameter = parameters.getParameter (id);

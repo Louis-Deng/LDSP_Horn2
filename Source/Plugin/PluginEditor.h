@@ -52,7 +52,8 @@ private:
     std::unique_ptr<SegmentWindow> segmentWindow;
     juce::TextButton advanced { "Advanced" }, details { "Segment details" };
     juce::Slider segmentCount;
-    RotaryDial attenuation, mouthpiece;
+    RotaryDial attenuation, mouthpiece, masterVolume;
+    juce::TextButton masterMute { "Mute" };
     juce::Label lossLabel;
     IconButton randomize { true }, menu { false };
     juce::TextButton resetShape { "Reset" };
@@ -62,7 +63,8 @@ private:
     };
     Checklist checklist;
     std::array<juce::ToggleButton, 7> checks;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lossAttachment, tuningAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lossAttachment, tuningAttachment, masterAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> muteAttachment;
     std::vector<std::unique_ptr<juce::ParameterAttachment>> listeners;
     bool rejected = false;
     void showChecklist (bool);

@@ -5,8 +5,9 @@
 int main()
 {
     using namespace Technique;
-    assert (!lookup (-1, 60).playable && !lookup (17, 60).playable);
-    constexpr int expected[] { 128, 25, 25, 25, 33, 32, 32, 7, 31, 31, 37, 30, 32, 32, 31, 31, 31 };
+    assert (!lookup (-1, 60).playable && !lookup (16, 60).playable);
+    constexpr int expected[] { 128, 25, 25, 25, 33, 32, 32, 31, 31, 37, 30, 32, 32, 31, 31, 31 };
+    static_assert (std::size (expected) == maps.size());
     for (int id = 0; id < int (maps.size()); ++id)
     {
         int count = 0;
@@ -16,7 +17,7 @@ int main()
             const auto note = lookup (id, key);
             if (!note.playable) continue;
             ++count;
-            constexpr int roots[] { 0, 62, 62, 62, 50, 56, 58, 62, 34, 39, 60, 74, 52, 34, 46, 29, 22 };
+            constexpr int roots[] { 0, 62, 62, 62, 50, 56, 58, 34, 39, 60, 74, 52, 34, 46, 29, 22 };
             assert (fundamentalMidi (id, key) == (id ? roots[id] : key));
             assert (key >= 0 && key <= 127);
             assert ((note.openMask >> holeCount (id)) == 0);
@@ -38,8 +39,8 @@ int main()
     assert (lookup (4, 69).harmonic == 3 && lookup (4, 69).openMask == lookup (4, 50).openMask);
     assert (lookup (5, 72).openMask == lookup (5, 60).openMask);
     assert (lookup (6, 74).harmonic == 2 && lookup (6, 86).harmonic == 4);
-    assert (!lookup (7, 75).playable && lookup (7, 81).harmonic == 3);
-    assert (lookup (8, 40).position == 7 && lookup (9, 51).position == 1);
+    assert (!lookup (13, 83).playable && lookup (13, 65).harmonic == 3);
+    assert (lookup (7, 40).position == 7 && lookup (8, 51).position == 1);
 
     // Hold geometry and breath constant to check that key changes do not reseed the pressure history.
     HornVoice held, legato;

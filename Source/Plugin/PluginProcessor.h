@@ -129,7 +129,12 @@ public:
               "Vibrato rate CC", 0, 119, 14),
           std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "mouthpieceCents", 3 },
               "Mouthpiece detune", juce::NormalisableRange<float> (-50, 50, 0.1f), 0.0f,
-              juce::AudioParameterFloatAttributes().withLabel ("cents")) }
+              juce::AudioParameterFloatAttributes().withLabel ("cents")),
+          std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "masterDb", 4 },
+              "Master volume", juce::NormalisableRange<float> (-60, 6, 0.1f), 0.0f,
+              juce::AudioParameterFloatAttributes().withLabel ("dB")),
+          std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "masterMute", 4 },
+              "Master mute", false) }
     };
 
     Instruments::Source bodyType() const { return static_cast<Instruments::Source> (int (typeParameter->load())); }
@@ -170,6 +175,13 @@ private:
     };
     std::array<SustainControls, 16> sustainChannels {};
     const std::atomic<float>* mouthpiece = parameters.getRawParameterValue ("mouthpieceCents");
+    const std::atomic<float>* masterDb = parameters.getRawParameterValue ("masterDb");
+    const std::atomic<float>* masterMute = parameters.getRawParameterValue ("masterMute");
+    juce::SmoothedValue<float> masterGain;
+    float targetGain() const noexcept
+    {
+        return masterMute->load() >= 0.5f ? 0.0f : juce::Decibels::decibelsToGain (masterDb->load());
+    }
     const std::atomic<float>* expressionCC = parameters.getRawParameterValue ("expressionCC");
     const std::atomic<float>* depthCC = parameters.getRawParameterValue ("depthCC");
     const std::atomic<float>* rateCC = parameters.getRawParameterValue ("rateCC");

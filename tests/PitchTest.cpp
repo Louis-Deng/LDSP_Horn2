@@ -107,9 +107,9 @@ int main()
                                  waveguide, false, nullptr, cents);
 
     // Cross the piccolo register break, then return to the same key.
-    passed &= check (voice, 11, 85, 48000, 0.8f, true);
-    passed &= check (voice, 11, 86, 48000, 0.8f, true, true);
-    passed &= check (voice, 11, 85, 48000, 0.8f, true, true);
+    passed &= check (voice, 10, 85, 48000, 0.8f, true);
+    passed &= check (voice, 10, 86, 48000, 0.8f, true, true);
+    passed &= check (voice, 10, 85, 48000, 0.8f, true, true);
     voice.noteOff (85);
     for (int i = 0; i < 48000; ++i)
     {

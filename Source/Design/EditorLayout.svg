@@ -1,14 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1112" height="822" viewBox="0 0 1112 822" font-family="sans-serif" font-weight="bold">
   <rect width="720" height="822" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
-  <text x="65" y="36" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
-  <text x="700" y="31" text-anchor="end" font-size="14" fill="#A6B6B2">v0.7.4</text>
-  <g id="mouthpiece-tuning">
+  <text x="65" y="24" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
+  <text x="65" y="42" font-size="13" fill="#A6B6B2">v0.7.5</text>
+  <g id="playing-status" font-size="13" fill="#63D4BC" text-anchor="middle">
+    <text x="322" y="23">Breath 0.88x</text>
+    <text x="322" y="41">Slide travel 0.0 mm</text>
+  </g>
+  <g id="mouthpiece-tuning" transform="translate(-94 0)">
     <text x="490" y="23" fill="#EAF0EE" font-size="14">Mouthpiece</text>
     <text x="490" y="41" fill="#63D4BC" font-size="14">0.0 cents</text>
     <path d="M588 42 A21 21 0 1 1 618 42" fill="none" stroke="#343E3F" stroke-width="3"/>
     <circle cx="603" cy="27" r="18" fill="#111718"/>
     <path d="M603 18V11" stroke="#EAF0EE" stroke-width="2.5"/>
+  </g>
+  <g id="master-volume">
+    <desc>Master level in dB after spatialization. Double-click for unity. Mute toggles independently.</desc>
+    <text x="542" y="23" fill="#EAF0EE" font-size="14">Master</text>
+    <text x="542" y="41" fill="#77BFEB" font-size="14">0.0 dB</text>
+    <path d="M610 42 A21 21 0 1 1 640 42" fill="none" stroke="#343E3F" stroke-width="3"/>
+    <circle cx="625" cy="27" r="18" fill="#111718"/>
+    <path d="M633 30L640 33" stroke="#EAF0EE" stroke-width="2.5"/>
+    <rect x="654" y="12" width="46" height="30" rx="6" fill="#343E3F"/>
+    <text x="677" y="32" text-anchor="middle" font-size="13" fill="#EAF0EE">Mute</text>
   </g>
   <g id="playing-controls" transform="translate(0 14)" fill="#77BFEB" font-size="14">
     <text x="20" y="56">Preset</text><text x="250" y="56">Key mapping</text><text x="480" y="56">Instrument type</text>
@@ -102,13 +116,23 @@
     <text x="668" y="444" text-anchor="end" font-size="15"><tspan fill="#A6B6B2">Partial 3   ·   Valves 13   </tspan>C4 (60)</text>
   </g>
   <g id="woodwind-fingering" transform="translate(0 28)" display="none">
-    <rect x="290" y="402" width="390" height="20" fill="#171B1C"/>
-    <text x="672" y="417" text-anchor="end" fill="#A6B6B2">Partial 1   ·   Orange = open   <tspan fill="#FF9138">A4 (69)</tspan></text>
-    <g stroke="#63D4BC" stroke-width="2" fill="#111718">
-      <circle cx="376" cy="310" r="5"/><circle cx="405" cy="310" r="5"/>
-      <g fill="#FF9138" stroke="#FF9138">
-        <circle cx="427" cy="310" r="5"/><circle cx="470" cy="310" r="5"/>
-        <circle cx="521" cy="310" r="5"/><circle cx="585" cy="310" r="5"/>
+    <desc>Six main fingers, index to ring on each hand. Orange disks show pressed fingers, bars indicate partial coverage. The bore shows teal vents and the amber outlet separately.</desc>
+    <g fill="#A6B6B2" font-size="15">
+      <text x="236" y="416">Fingers</text><text x="310" y="416">L</text><text x="399" y="416">R</text>
+      <text x="580" y="416" text-anchor="end">Partial 1</text>
+      <text x="668" y="416" text-anchor="end" fill="#FF9138">A4 (69)</text>
+    </g>
+    <g stroke="#A6B6B2" stroke-width="1.5" fill="#111718">
+      <circle cx="334" cy="411" r="6" fill="#FF9138" stroke="#FF9138"/>
+      <circle cx="354" cy="411" r="6" fill="#FF9138" stroke="#FF9138"/>
+      <circle cx="374" cy="411" r="6"/>
+      <circle cx="423" cy="411" r="6"/><circle cx="443" cy="411" r="6"/><circle cx="463" cy="411" r="6"/>
+    </g>
+    <g stroke="#63D4BC" stroke-width="1.4" fill="#111718">
+      <circle cx="376" cy="310" r="4"/><circle cx="405" cy="310" r="4"/>
+      <g fill="#63D4BC">
+        <circle cx="427" cy="310" r="4"/><circle cx="470" cy="310" r="4"/>
+        <circle cx="521" cy="310" r="4"/><circle cx="585" cy="310" r="4"/>
       </g>
     </g>
   </g>

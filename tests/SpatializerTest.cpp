@@ -45,35 +45,192 @@ static double impulse (int channels, int room, int rate)
     return energy;
 }
 
-int main()
+static void checkMasterOutput()
+{
+    // Compare two identical dry performances so changing note amplitude cannot
+    // hide an incorrect master level, interrupted voice or stereo ramp.
+    constexpr int rate = 48000, block = 120; // Eight blocks per 20 ms ramp.
+    auto reference = std::make_unique<LDSP_Horn2AudioProcessor>();
+    auto adjusted = std::make_unique<LDSP_Horn2AudioProcessor>();
+    for (auto* player : { reference.get(), adjusted.get() })
+    {
+        player->selectInstrument (1);
+        player->prepareToPlay (rate, block);
+    }
+    juce::AudioBuffer<float> dry (2, block), output (2, block);
+    juce::MidiBuffer events;
+    const auto process = [&] (bool attack = false)
+    {
+        const auto play = [&] (LDSP_Horn2AudioProcessor& player, juce::AudioBuffer<float>& buffer)
+        {
+            buffer.clear();
+            events.clear();
+            if (attack) events.addEvent (juce::MidiMessage::noteOn (1, 69, 0.8f), 0);
+            player.processBlock (buffer, events);
+        };
+        play (*reference, dry);
+        play (*adjusted, output);
+    };
+    const auto checkLevel = [&] (float expected)
+    {
+        for (int ch = 0; ch < 2; ++ch)
+        {
+            const float input = dry.getRMSLevel (ch, 0, block);
+            check (input > 1.0e-6f, "silent reference voice");
+            check (std::abs (output.getRMSLevel (ch, 0, block) / input - expected) < 0.001f,
+                   "incorrect master gain");
+        }
+    };
+    for (int i = 0; i < 80; ++i) process (i == 0);
+    checkLevel (1);
+    adjusted->setValue ("masterDb", -6);
+    for (int i = 0; i < 8; ++i) process();
+    process();
+    const float gain = juce::Decibels::decibelsToGain (-6.0f);
+    checkLevel (gain);
+    for (bool mute : { true, false })
+    {
+        adjusted->setValue ("masterMute", mute ? 1.0f : 0.0f);
+        for (int i = 0; i < 8; ++i)
+        {
+            process();
+            if (i == 3)
+                for (int ch = 0; ch < 2; ++ch)
+                {
+                    const float ratio = output.getRMSLevel (ch, 0, block) / dry.getRMSLevel (ch, 0, block);
+                    check (ratio > 0.3f * gain && ratio < 0.7f * gain, "mute ramp duration");
+                }
+        }
+        process();
+        checkLevel (mute ? 0.0f : gain);
+    }
+    adjusted->setValue ("roomMix", 25);
+    for (int i = 0; i < 40; ++i) process();
+    adjusted->setValue ("masterMute", 1);
+    for (int i = 0; i < 9; ++i) process();
+    check (output.getMagnitude (0, block) == 0, "mute leaked wet signal");
+    adjusted->releaseResources();
+    reference->releaseResources();
+}
+
+// Run separately with --editor on a desktop. Keep normal CTest runs headless.
+static void checkMasterEditor()
+{
+    auto synth = std::make_unique<LDSP_Horn2AudioProcessor>();
+    synth->selectInstrument (4);
+    std::unique_ptr<juce::AudioProcessorEditor> editor (synth->createEditor());
+    check (editor != nullptr, "missing editor");
+    juce::Slider* dial = nullptr;
+    juce::Button* button = nullptr;
+    juce::ComboBox* placement = nullptr;
+    for (auto* child : editor->getChildren())
+    {
+        if (child->getTitle() == "Master volume in dB") dial = dynamic_cast<juce::Slider*> (child);
+        if (child->getTitle() == "Mute master output") button = dynamic_cast<juce::Button*> (child);
+        if (child->getTitle() == "Mic placement") placement = dynamic_cast<juce::ComboBox*> (child);
+    }
+    check (dial && button && placement, "missing mix controls");
+    check (dial->isDoubleClickReturnEnabled() && dial->getDoubleClickReturnValue() == 0, "master reset");
+    placement->setSelectedId (2, juce::sendNotificationSync);
+    dial->setValue (-8.5, juce::sendNotificationSync);
+    button->setToggleState (true, juce::sendNotificationSync);
+    auto read = [&] (const char* id) { return synth->parameters.getRawParameterValue (id)->load(); };
+    check (std::abs (read ("micLeft") - 36) < 0.01f && std::abs (read ("micRight") - 64) < 0.01f,
+           "chamber selection");
+    check (synth->displayInstrument() == 4 && std::abs (read ("masterDb") + 8.5f) < 0.01f
+           && read ("masterMute") > 0.5f, "editor to parameter");
+    synth->setValue ("masterDb", -3);
+    synth->setValue ("masterMute", 0);
+    check (!button->getToggleState() && std::abs (dial->getValue() + 3) < 0.01, "parameter to editor");
+}
+
+int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
+    if (argc == 2 && juce::String (argv[1]) == "--editor")
+    {
+        checkMasterEditor();
+        return 0;
+    }
     const auto a = impulse (2, 0, 48000);
     const auto b = impulse (2, 1, 48000);
     const auto c = impulse (2, 2, 48000);
     check (a != b && b != c && a != c, "duplicate room responses");
     impulse (1, 1, 44100);
+    checkMasterOutput();
     auto synth = std::make_unique<LDSP_Horn2AudioProcessor>();
     auto& state = synth->parameters;
     auto* mix = state.getParameter ("roomMix");
     auto* room = state.getParameter ("roomModel");
+    auto* level = state.getParameter ("masterDb");
+    auto* mute = state.getParameter ("masterMute");
+    check (level && mute && level->convertFrom0to1 (0) == -60 && level->convertFrom0to1 (1) == 6,
+           "master range");
+    const auto masterAtUnity = [&]
+    {
+        return std::abs (level->convertFrom0to1 (level->getValue())) < 0.001f && mute->getValue() == 0;
+    };
+    check (masterAtUnity(), "master defaults");
     check (mix->getValue() == 0 && mix->convertFrom0to1 (1) == 50, "mix range");
     synth->selectInstrument (1);
     mix->setValueNotifyingHost (0.5f);
     room->setValueNotifyingHost (1);
     check (synth->displayInstrument() == 1, "room edit detached instrument");
+    synth->setValue ("pickup", 1);
+    synth->setValue ("pickup", 0);
+    synth->setValue ("micLeft", 36);
+    synth->setValue ("micRight", 64);
+    synth->setValue ("attenuationDb", 0.5f);
+    synth->setValue ("mouthpieceCents", -1.2f);
+    synth->setValue ("masterDb", -4.5f);
+    synth->setValue ("masterMute", 1);
+    check (synth->displayInstrument() == 1 && synth->profile().instrument == 1 && synth->fingeringIndex() == 1,
+           "mix or tuning edit detached instrument");
     juce::MemoryBlock saved;
     synth->getStateInformation (saved);
     mix->setValueNotifyingHost (0);
     room->setValueNotifyingHost (0);
+    synth->setValue ("masterDb", 0);
+    synth->setValue ("masterMute", 0);
+    synth->setValue ("totalLength", 250);
+    check (synth->displayInstrument() == 0 && synth->profile().instrument == 0, "geometry retained preset");
     synth->setStateInformation (saved.getData(), int (saved.getSize()));
+    check (synth->displayInstrument() == 1 && std::abs (level->convertFrom0to1 (level->getValue()) + 4.5f) < 0.001f
+           && mute->getValue() == 1, "preset or master recall");
     check (mix->getValue() == 0.5f && room->getValue() == 1, "state recall");
     check (synth->getTailLengthSeconds() >= 7.08, "tail too short");
     auto legacy = state.copyState();
-    for (auto* id : { "roomMix", "roomModel" })
+    for (auto* id : { "roomMix", "roomModel", "masterDb", "masterMute" })
         legacy.removeChild (legacy.getChildWithProperty ("id", id), nullptr);
     juce::MemoryBlock old;
     juce::AudioProcessor::copyXmlToBinary (*legacy.createXml(), old);
     synth->setStateInformation (old.getData(), int (old.getSize()));
     check (mix->getValue() == 0 && room->getValue() == 0, "legacy session inherited room");
+    check (masterAtUnity(), "legacy session inherited master settings");
+
+    // Old projects stored independent menu, fingering and geometry indexes.
+    // Verify each index migrates exactly once, including a detached preset.
+    const auto checkBank = [&] (int preset, int map, int base, int newPreset, int newMap, int newBase)
+    {
+        auto session = state.copyState();
+        session.removeProperty ("bankRevision", nullptr);
+        session.setProperty ("geometryBase", base, nullptr);
+        session.getChildWithProperty ("id", "instrument").setProperty ("value", preset, nullptr);
+        session.getChildWithProperty ("id", "fingering").setProperty ("value", map, nullptr);
+        juce::MemoryBlock data;
+        juce::AudioProcessor::copyXmlToBinary (*session.createXml(), data);
+        for (int pass = 0; pass < 2; ++pass)
+        {
+            synth->setStateInformation (data.getData(), int (data.getSize()));
+            check (synth->displayInstrument() == newPreset, "incorrect preset after bank migration");
+            check (synth->fingeringIndex() == newMap, "incorrect fingering after bank migration");
+            check (synth->profile().instrument == newBase, "incorrect geometry after bank migration");
+            synth->getStateInformation (data);
+        }
+    };
+    checkBank (6, 6, 6, 6, 6, 6);
+    checkBank (7, 7, 7, 13, 13, 13);
+    checkBank (8, 8, 8, 7, 7, 7);
+    checkBank (16, 16, 16, 15, 15, 15);
+    checkBank (0, 11, 14, 0, 10, 13);
 }

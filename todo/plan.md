@@ -6,7 +6,7 @@ Horn2 is a monophonic MIDI instrument. It starts with Lip, Waveguide and 64 seed
 
 ## Hosted capture
 
-The Linux Debug VST3 host plays every supported MIDI key in ascending order for each of the 16 factory instruments, skipping gaps in the lab trumpet map. It sends 465 notes at velocity 0.8. Each note lasts 200 ms and attacks are 180 ms apart, including preset transitions. At 48 kHz this gives 9,600 samples per gate and 960 samples of overlap. The final note ends at 83.72 s, followed by 40 ms of release. The host checks automatic key mapping and instrument type selection, finite stereo samples and sustained output on both channels for every note. Earlier captures below are historical records.
+The Debug VST3 host plays all 458 mapped notes across 15 factory instruments in ascending MIDI order within each preset. Use 48 kHz stereo, velocity 0.8, 200 ms gates and 180 ms between attacks including preset changes. The last gate ends at 82.46 s. Allow 40 ms of release and pad the last video frame with 20 ms of silence for 2,063 frames at 25 fps. Check preset, fingering and type, finite sustained output on both channels, and 40,304 keyboard colors. Earlier captures below are historical records.
 
 ## Development priorities
 
@@ -44,9 +44,8 @@ Each entry below is **length (mm) × inside diameter (mm) → characteristic imp
 | 4 Clarinet body | 509 | 28.5 × 14.7 → 2.4079 · 35 × 15.05 → 2.2972 · 340 × 14.5 → 2.4747 · 33.5 × 14.8 → 2.3754 · 39 × 16 → 2.0325 · 13.2 × 17.65 → 1.6702 · 19.8 × 20.3 → 1.2626 |
 | 5 Soprano sax F4 | 396 | 99 × 12.21 → 3.4901 · 99 × 18.22 → 1.5674 · 99 × 24.24 → 0.8855 · 99 × 30.25 → 0.5686 |
 | 6 Oboe cone | 487 | 115.5 × 5.5 → 17.2005 · 115.5 × 8.5 → 7.2016 · 128 × 11.66 → 3.8271 · 128 × 14.99 → 2.3156 |
-| 7 Lab trumpet | 600 | 3 × 15.64 → 2.1271 · 17.7 × 9.645 → 5.5932 · 65.3 × 6.075 → 14.0985 · 241 × 11.64 → 3.8403 · 147 × 19.75 → 1.3339 · 126 × 48.25 → 0.2235 |
-| 8 Franck tenor | 2677.5 | 1659.5 × 9.4 → 5.8886 · 365 × 12.3 → 3.4392 · 513 × 23.4 → 0.9502 · 140 × 77.25 → 0.0872 |
-| 9 Fiebig alto | 2001.5 | 1229 × 9.6 → 5.6458 · 185.5 × 11.9 → 3.6743 · 447 × 16.2 → 1.9826 · 140 × 61.25 → 0.1387 |
+| 7 Franck tenor | 2677.5 | 1659.5 × 9.4 → 5.8886 · 365 × 12.3 → 3.4392 · 513 × 23.4 → 0.9502 · 140 × 77.25 → 0.0872 |
+| 8 Fiebig alto | 2001.5 | 1229 × 9.6 → 5.6458 · 185.5 × 11.9 → 3.6743 · 447 × 16.2 → 1.9826 · 140 × 61.25 → 0.1387 |
 
 ### 2. Source checks and reductions
 
@@ -72,7 +71,6 @@ For the table above, air follows Horn2 (1.1769 kg/m³, 347.23 m/s). Side holes, 
 
 The pairs below are length × representative diameter in mm, ordered inlet to outlet. Diameters use the arithmetic mean of each section's endpoints, including a straight-line simplification of the spline.
 
-- **Short laboratory trumpet** — [Morrison & Worland, JASA 151 (2022), Table I and Fig. 3](https://par.nsf.gov/servlets/purl/10391391#page=3). This 600 mm illustrative model deliberately shortens the experimental hose. Convert OpenWind station differences from metres to mm and double radii. The cup, curved cup, backbore, tube and two funnel sections have endpoint diameters 15.64→15.64, 15.64→3.65, 3.65→8.5, 11.64→11.64, 9.5→30 and 30→66.5. Use 3×15.64, 17.7×9.645, 65.3×6.075, 241×11.64, 147×19.75, 126×48.25.
 - **Franck tenor trombone (1744)** — [Carter, Historic Brass Society Journal (1998), #4896, pp. 96–97](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6). Sounding length 2677.5, slide bore 9.4, bell receiver ID 12.3, conical portion 653, throat 34.5 at 140 from the 120 bell. Use 1659.5×9.4, 365×12.3, 513×23.4, 140×77.25.
 - **Fiebig alto trombone (1771)** — [Carter, #5946, pp. 98–99](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=8). Sounding length 2001.5, slide bore 9.6, bell receiver ID 11.9, conical portion 587, throat 20.5 at 140 from the 102 bell. Use 1229×9.6, 185.5×11.9, 447×16.2, 140×61.25. The printed total equals the slide plus bell length despite a listed 41.5 overlap. This model retains the printed total.
 
@@ -80,7 +78,7 @@ For both trombones the first length is the slide air column without mouthpiece. 
 
 ### 3. Preset and editor integration
 
-The [bank](../Source/Audio/Instruments/InstrumentPresets.h) stores mm pairs and converts to metres and radii for both solvers. Presets bypass the 30–540 mm custom length range. The diagram shows requested geometry, with decimals rounded for display. Cumulative delay rounding can collapse short sections. In particular the 3 mm trumpet cup receives a minimum one-sample inlet delay at 44.1 kHz.
+The [bank](../Source/Audio/Instruments/InstrumentPresets.h) stores mm pairs and converts to metres and radii for both solvers. Presets bypass the 30–540 mm custom length range. The diagram shows requested geometry, with decimals rounded for display. Cumulative delay rounding can collapse short sections.
 
 The host parameter `instrument` uses 0 for Custom and the IDs above. Old sessions default to Custom. Selecting a bore overrides the manual excitation while preserving the stored Custom settings, solver and attenuation. Return to Custom to resume editing. Reset creates a seed-zero custom bore with the selected count. A successful roll also switches to Custom. Clear length, total length and diameter locks before rolling a preset because seeds cannot preserve those measurements. Count alone can stay locked.
 
@@ -117,7 +115,6 @@ Offsets in mm are measured inward from the left and right ends of the **modeled 
 | Clarinet body | 0 / 54.3 | [Debut et al., Table 3](https://arxiv.org/pdf/physics/0309051#page=22) locate tone hole 1 at 543.7 mm from the reed tip. The modeled body runs from 89 to 598 mm, giving a first-open-hole approximation 598 − 543.7 = 54.3 mm from the right, assuming holes 2–24 closed. This is one fingering, not a fixed clarinet outlet. The actual reed lies upstream of the model. |
 | Soprano sax F4 | 0 / 0 | [Szwarcberg et al., Fig. 2](https://arxiv.org/pdf/2506.16220#page=7) already choose a 396 mm cone for F4. Use its two ends directly. |
 | Oboe cone | 19 / 0 | [De Lancie & Moennig, Fig. 1](https://patents.google.com/patent/US3161102A/en) locate the reed seat c 19 mm inside the body and flare start h 91 mm before the bell end. Extend the first cylinder by 19 mm to span b–h (506 mm total). The added section approximates the socket. The 487 mm active span ends at h before the omitted bell. |
-| Laboratory trumpet | 0 / 0 | [Morrison & Worland, Table I and Fig. 3](https://par.nsf.gov/servlets/purl/10391391#page=5) model the shortened trumpet from cup to funnel rim. Use both end planes. |
 | Franck tenor and Fiebig alto | 0 / 0 | [Carter, pp. 97 and 99](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6) excludes the mouthpieces from sounding lengths. Use receiver and bell opening. The station 140 mm from the bell describes throat diameter, not the outlet. |
 
 #### Verification on Linux Debug VST3
@@ -137,7 +134,6 @@ The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 suppo
 | Clarinet | 50–82 | 18 equivalent vents, third partial from 69 |
 | Soprano saxophone | 56–87 | 15 equivalent vents, octave break at 72 |
 | Oboe | 58–89 | 15 equivalent vents, octave break at 74 |
-| Lab trumpet | 74, 81, 86, 90, 93, 96, 98 | Partials 2–8 on a fixed tube |
 | Tenor and alto trombones | 40–70 and 45–75 | Seven slide positions, partials 2–6 and 8 |
 
 [ToneHoles.h](../Source/Audio/Bore/ToneHoles.h) places effective vents by the equal-tempered length ratio for each interval. It subtracts a two-percent chimney correction from the station, assuming a half-diameter opening and effective chimney depth of 0.5% of the active span. The first open hole ends the resonator with this correction restored. Half holes and forks lower the result by one semitone where mapped. This approximation excludes downstream reflections, full tone-hole scattering and individual register vent acoustics. Slide positions scale all cylinder lengths together. Positions are relative to the current port span, including the previous clarinet outlet approximation.
@@ -152,7 +148,6 @@ MIDI notes are sounding pitches with C4 = 60 and A4 = 440 Hz. Written fingering 
 - **Buffet clarinet.** [Boehm fingering charts](https://www.wfg.woodwind.org/clarinet/) separate chalumeau, clarion and altissimo. Written E3 to B4 gives sounding D3 to A4 (50 to 69). Venting near the mouthpiece weakens the first resonance, favoring the third. The normal register break spans a twelfth (19 semitones for a related fingering).
 - **Soprano saxophone.** [Saxophone charts](https://www.wfg.woodwind.org/sax/) start the second octave at written D5. Written D4 and D5 sound C4 and C5 (60 and 72). [Chen et al., p. 5](https://phys.unsw.edu.au/jw/reprints/ChenetalAA.pdf#page=5) contrast the saxophone's octave venting with the clarinet's twelfth. For both single reeds, the player can change reed loading and tongue height to favor higher resonances. See [Fletcher on lip tension and pressure](https://www.phys.unsw.edu.au/music/people/publications/Fletcher2000a.pdf).
 - **Oboe.** [Conservatory oboe charts](https://www.wfg.woodwind.org/oboe/) group the fingering by acoustic octave, starting with B♭3 (58). D4 and D5 (62 and 74) illustrate octave venting with modified fingering. The [double reed](https://www.yamaha.com/en/musical_instrument_guide/oboe/mechanism/mechanism002.html) restricts airflow. A player controls opening and lip support under pressure. Horn2's shared reed remains an approximation.
-- **Laboratory trumpet.** [Morrison and Worland, Table I and Figs. 3–6](https://par.nsf.gov/servlets/purl/10391391#page=3) distinguish the 600 mm illustration from the played hose. The short fixed tube has no modeled valve paths. Its nominal harmonic spacing estimate c/(2L) ≈ 289 Hz is near D4. Selecting higher partials by increasing lip resonance and breath support gives a sparse map. The cited experiment's 271 Hz example belongs to a different length. [UNSW brass acoustics](https://phys.unsw.edu.au/jw/brassacoustics.html) explains why the first resonance can deviate strongly from that series.
 - **Franck tenor and Fiebig alto trombones.** [Carter, instrument entries 4896 and 5946](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6) reports closed-slide B♭ and E♭, both about 30 cents sharp at A = 440. Rounded fundamental references are MIDI 34 and 39. Second partials are B♭2 and E♭3 (46 and 51). [Yamaha's slide guide](https://www.yamaha.com/en/musical_instrument_guide/trombone/mechanism/mechanism004.html) describes seven positions. Each successive position lowers a given partial by roughly one semitone. Lip tension and air pressure select the partial. Exact adjustments vary by harmonic and instrument.
 
 Any normalized airflow, lip or register coefficients are synthesis choices. The references support playing mechanisms and nominal pitch relationships, without calibrating those coefficients for the nine specimens.
@@ -163,7 +158,7 @@ The six standalone tests passed. HoleTest rendered every mapped note with both s
 
 ### 8. Independent fingering selector, 0.4.4
 
-The main Fingering menu selects Unrestricted or any of the nine instrument maps. It controls the note range, register, air and tension, open vents and slide positions. Choosing a different map keeps the physical bore, marker offsets, excitation and solver intact and changes the Instrument label to Custom. Loading a named instrument applies its matching map. Reset clears the map. Host state saves the independent choice in `fingering`. Older sessions infer the initial map from the saved geometry base or instrument ID.
+The main Fingering menu selects Unrestricted or any factory map. It controls the note range, register, air and tension, open vents and slide positions. Choosing a different map keeps the physical bore, marker offsets, excitation and solver intact and changes the Instrument label to Custom. Loading a named instrument applies its matching map. Reset clears the map. Host state saves the independent choice in `fingering`. Older sessions infer the initial map from the saved geometry base or instrument ID.
 
 All six standalone tests and the Linux Debug VST3 capture passed. The host verified that the clarinet preset loaded its map. The recording showed the change to partial 3 at MIDI 69. A separate dropdown check selected Oboe cone while preserving the clarinet bore and switching Instrument to Custom. Reloading Clarinet body restored both labels. The host harness and recording remain outside the checkout.
 
@@ -173,7 +168,7 @@ The [build configuration](../SETUP.md#incremental-builds) separates framework ob
 
 ### 10. Excitation by partial and full legato sweep
 
-Each fingering map supplies a fixed fundamental. The three flutes and the lab trumpet use MIDI 62, clarinet 50, soprano sax 56, oboe 58, tenor 34 and alto 39. These are model assumptions based on the lowest mapped woodwind note, nominal trumpet fundamental or closed slide position. Multiply its A440 frequency by the selected partial. For example, the clarinet stays at 146.83 Hz from keys 50 through 68 and steps to 440.50 Hz at key 69. The incoming key still owns note-off and selects the bore configuration. Unrestricted follows MIDI directly.
+Each fingering map supplies a fixed fundamental. The three transitional flutes use MIDI 62, clarinet 50, soprano sax 56, oboe 58, tenor 34 and alto 39. These are model assumptions based on the lowest mapped woodwind note, nominal trumpet fundamental or closed slide position. Multiply its A440 frequency by the selected partial. For example, the clarinet stays at 146.83 Hz from keys 50 through 68 and steps to 440.50 Hz at key 69. The incoming key still owns note-off and selects the bore configuration. Unrestricted follows MIDI directly.
 
 All six standalone tests passed, including both solvers on 241 mapped keys and an isolated 48 kHz legato comparison with identical geometry and pressure. The [hosted capture](#hosted-capture) passed. Both streams lasted 43.44 seconds with 1,086 video frames. Reviewed all nine preset displays and checked decoded stereo signal in every note window. Drive Hz shows the expected input frequency. These checks do not establish concert tuning of the simulated output. The host, recording and timing CSV remain outside Git.
 
@@ -214,7 +209,7 @@ The stereo sliders now span a body-specific region. The table supersedes the ful
 | --- | --- | --- |
 | Lissieu, Assisi, Haka | Embouchure, downstream of the cork | First effective open vent or foot |
 | Clarinet, soprano sax, oboe | 33%, toward the tone holes | First effective open vent or outlet |
-| Lab trumpet, Franck tenor, Fiebig alto | 85%, toward the flare | Bell |
+| Franck tenor, Fiebig alto | 85%, toward the flare | Bell |
 | Generated tube | Inlet | Outlet |
 
 The starting points for reeds and brass are design approximations based on the recording guidance in section 12. They are not measured radiation boundaries. Chamber and Concert retain their relative widths within each region. Soloist uses the first half for flutes and the last half otherwise. Stored slider percentages are preserved, so older reed and brass sessions sound different. Changing excitation or fingering alone leaves the body type intact. Mono still uses a single outlet tap.
@@ -231,11 +226,11 @@ The Linux Debug VST3 host passed all 241 notes. Reviewed all nine layouts in the
 
 ### 15. Orchestral models and key mapping
 
-Preset loads the dimensions, excitation, offsets, playing scheme, type and pickup defaults. Key mapping uses concert MIDI to select pressure multiplier, tension, partial, effective vent and variable tubing. Instrument type controls the boundary conditions and pickup region. These menus can be changed independently. Either change selects Custom while preserving the current geometry. The die picks a different named mapping on a successful roll. Host state retains the original fingering ID and saves the type separately. When restoring older states, infer type from the geometry base. The first nine bank IDs still refer to the original profiles. A longer 6 m editing range accommodates the new low brass.
+Preset loads the dimensions, excitation, offsets, playing scheme, type and pickup defaults. Key mapping uses concert MIDI to select pressure multiplier, tension, partial, effective vent and variable tubing. Instrument type controls the boundary conditions and pickup region. These menus can be changed independently. Either change selects Custom while preserving the current geometry. The die picks a different named mapping on a successful roll. Host state retains the original fingering ID and saves the type separately. When restoring older states, infer type from the geometry base. Bank revision 2 migrates saved preset, geometry and fingering independently. Former slot 7 falls back to B♭ trumpet (13), and old slots 8–16 move down one place. A longer 6 m editing range accommodates the new low brass.
 
 #### Sources and scope
 
-The first nine profiles use the publications cited in sections 1–7. The [bore data](../docs/physmod-imp/bores.csv) includes all 58 section lengths, representative diameters, calculated characteristic impedances and offsets. The [playing chart](../docs/physmod-imp/fingerings.csv) includes all 465 combinations, valve numbers, calculated path length, slide travel and corrected vent positions.
+The first eight profiles use the publications cited in sections 1–7. The [bore data](../docs/physmod-imp/bores.csv) includes all 52 section lengths, representative diameters, calculated characteristic impedances and offsets. The [playing chart](../docs/physmod-imp/fingerings.csv) includes all 458 combinations, valve numbers, calculated path length, slide travel and corrected vent positions.
 
 I checked the published [music21 10.5.3 distribution](https://pypi.org/project/music21/10.5.3/) in music21/instrument.py for the lowest notes and transpositions. Flute C4, piccolo written D4 up an octave, English horn written B3 down a fifth, bassoon B♭1 and B♭ trumpet written F♯3 down a tone give the lower bounds below. The horn and tuba use the three-valve subset obtainable from nominal F1 and B♭0 fundamentals on partials 2–8, omitting the low seventh harmonic. The tuba subset starts above music21's D1 lower bound. The [OpenWind 0.12.4 distribution](https://pypi.org/project/openwind/0.12.4/) distinguishes reed mouth pressure and flute jet controls in technical/default_excitator_parameters.py. The displayed air factors are relative drive controls, not physical pressure measurements.
 
@@ -249,7 +244,7 @@ I checked the published [music21 10.5.3 distribution](https://pypi.org/project/m
 | Horn in F | 35–65 | 3700 | F side only, three valves |
 | BB♭ tuba | 28–58 | 5500 | Three valves, B♭0 fundamental |
 
-These seven are nominal models. Lengths approximate the half-wave scale at the reference fundamental, rounded for representative construction and end effects. Diameters and segment breaks are engineering estimates guided by the prior flute, oboe, trumpet and trombone reductions. The trumpet retains the laboratory model's straight tube diameter and two flare sections. The piccolo offset scales the existing 17 mm proxy. The woodwind maps use equivalent vents and octave overblowing, not mechanical finger charts. No new measured bore datasets were available. The upper limits describe the implemented registers. They do not establish concert intonation.
+These seven are nominal models. Lengths approximate the half-wave scale at the reference fundamental, rounded for representative construction and end effects. Diameters and segment breaks are engineering estimates guided by the prior flute, oboe, trumpet and trombone reductions. The B♭ trumpet uses the straight tube diameter and two flare sections from the [Morrison and Worland reduction](https://par.nsf.gov/servlets/purl/10391391#page=3). The piccolo offset scales the existing 17 mm proxy. The woodwind maps use equivalent vents and octave overblowing, not mechanical finger charts. No new measured bore datasets were available. The upper limits describe the implemented registers. They do not establish concert intonation.
 
 #### Length, boundaries and microphone position
 
@@ -274,7 +269,7 @@ The [player model and spectral checks](dsp.md#player-parameters) supersede secti
 
 Physics places Specific damping next to Advanced. The existing automation ID `attenuationDb`, 0–48 dB of total one-way loss and 0 dB double-click reset remain unchanged. This display rename introduces no length normalization. Segment details now sits beside the segment count.
 
-Pressure in measures from the left. Key mapping controls outlet behaviour independently of edited geometry and boundary type. All ten hole maps replace the blue Pressure out slider with an amber readout. Hole numbers count from the inlet. The amber dot sits directly above the first open tone hole. The chimney and fingering corrections in [ToneHoles](../Source/Audio/Bore/ToneHoles.h) affect the acoustic length while the displayed opening stays fixed. Orange disks identify fully open holes, hollow teal rings identify closed holes and an orange bar identifies a partially open hole. With all holes closed the span ends at the reference termination. The model approximates the vent network with one effective outlet. It does not compute radiation from every open hole.
+Pressure in measures from the left. Key mapping controls outlet behaviour independently of edited geometry and boundary type. All ten hole maps replace the blue Pressure out slider with an amber readout. Hole numbers count from the inlet. The amber dot sits directly above the first open tone hole. The chimney and fingering corrections in [ToneHoles](../Source/Audio/Bore/ToneHoles.h) affect the acoustic length while the displayed opening stays fixed. Teal disks identify fully open vents, hollow teal rings show closed vents and a teal bar shows partial opening. The separate orange finger display follows the [editor guide](ui.md#bore-profile). With all holes closed the span ends at the reference termination. The model approximates the vent network with one effective outlet. It does not compute radiation from every open hole.
 
 Both solvers ignore manual `outputMm` for those ten maps and keep the loaded bore’s reference trim, including the clarinet’s 54.3 mm. The stored parameter remains available to legacy sessions and returns to use with Unrestricted or any of the six brass maps. Microphone mounts stay at their resting positions when the fingering changes.
 

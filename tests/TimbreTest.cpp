@@ -56,8 +56,8 @@ int main()
         const auto sax = spectrum (5, 65, rate, 80);
         const auto soft = spectrum (5, 65, rate, 35);
         const auto clarinet = spectrum (4, 65, rate, 80);
-        const auto flute = spectrum (10, 65, rate, 80);
-        const auto trumpet = spectrum (14, 65, rate, 80);
+        const auto flute = spectrum (9, 65, rate, 80);
+        const auto trumpet = spectrum (13, 65, rate, 80);
         assert (sax[1] > 0.20 && sax[2] > 0.12 && sax[1] > soft[1]);
         assert (clarinet[2] > 2 * clarinet[1] && clarinet[2] > 0.15);
         assert (flute[3] < 0.06 && trumpet[3] > 0.07);
