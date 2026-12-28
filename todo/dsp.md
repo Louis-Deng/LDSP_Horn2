@@ -1,5 +1,7 @@
 # DSP plan
 
+- [ ] [Timbre research and implementation plan](timbre.md) covers all 15 factory preset inlets, excitation timing, resonance and listening tests. Register-only audio preview ready. Further changes await listening feedback.
+
 The [preset bank and verification results](plan.md#instrument-bore-research-log) cover both engines and the lock rules for measured geometry.
 
 

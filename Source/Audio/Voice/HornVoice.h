@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../Bore/Bore.h"
-#include "PickupTimbre.h"
 #include "../Excitation/PressureDrive.h"
 #include "../Instruments/Technique.h"
 #include "Sustain.h"
@@ -56,7 +55,6 @@ public:
         lipRest = lipTarget = 382;
         tuning = tuningTarget;
         dc = {};
-        timbre = {};
         energy = 0;
         trim = 1;
         positions = targets;
@@ -101,14 +99,15 @@ public:
         mapped = map > 0 && map <= Instruments::count;
         if (mapped) sustain.start (technique, sampleRate, map);
         else sustain = {};
-        // Mapped keys are concert pitches. Unrestricted keys only gate the breath.
-        const double hz = technique.concertMidi < 0 ? 0.0
-            : 440.0 * std::exp2 ((technique.concertMidi - 69) / 12.0);
-        for (auto& driver : drivers) driver.setPitch (hz, sampleRate, sustain.flute());
-        timbre.configure (map, hz, sampleRate);
-
+        // Broad embouchure bands in Hz, selected only by instrument and
+        // register. No key, vent position or sounding length enters this table.
+        static constexpr std::array<double, Instruments::count + 1> centres {
+            0, 460, 410, 370, 300, 370, 410, 51, 69, 370, 780, 235, 110, 96, 49, 26
+        };
+        const double centre = mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
+        for (auto& driver : drivers) driver.setRegister (centre, sampleRate);
         const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
-        lipTarget = brass ? hz : 382.0;
+        lipTarget = brass ? centre : 382.0;
         // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.
         target = mapped ? 1.0 : velocity * technique.air;
         attack = mapped ? smoothing * (0.35 + 0.65 * velocity) : smoothing;
@@ -212,7 +211,7 @@ public:
         for (std::size_t i = 0; i < pressure.size(); ++i)
         {
             dc[i] += (1.0 - dcPole) * (pressure[i] - dc[i]);
-            pressure[i] = timbre.process (i, pressure[i] - dc[i], pressureTarget);
+            pressure[i] = pressure[i] - dc[i];
         }
         // Some nominal fingerings put both microphones near a pressure
         // node. Lift quiet factory notes relative to blowing pressure,
@@ -263,7 +262,7 @@ private:
         // Keep the player's phase through geometry updates, but start a
         // separate pressure history for the newly prepared bore.
         drivers[1 - slot] = {};
-        drivers[1 - slot].inheritPitch (drivers[slot]);
+        drivers[1 - slot].inheritRegister (drivers[slot]);
     }
 
     void finishTransition() noexcept
@@ -284,7 +283,6 @@ private:
     int active = -1;
     double sampleRate {}, smoothing {}, dcPole {};
     double focus {}, focusTarget {};
-    PickupTimbre timbre;
     MouthPressure mouth;
     std::array<PressureDrive, 2> drivers {};
     double tuningCents {}, tuning = 1, tuningTarget = 1;

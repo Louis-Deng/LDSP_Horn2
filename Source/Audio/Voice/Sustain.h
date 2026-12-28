@@ -38,9 +38,9 @@ public:
     {
         phaseScale = 2 * std::numbers::pi / sampleRate;
         family = Instruments::bank[map].source;
-        // Flutes use Fletcher's median pressure in kPa. Valve branches
-        // use the note's normal blowing pressure in units of 5 kPa.
-        nominal = flute() ? std::min (1.5, 0.0008 * 440 * std::exp2 ((note.concertMidi - 69) / 12.0))
+        // Gauge pressure in kPa for jets, units of 5 kPa for valves.
+        const double base = map == 10 ? 0.62 : 0.32;
+        nominal = flute() ? std::min (1.5, base * note.harmonic)
                           : 0.8 * note.air;
         if (family == Instruments::Source::lip)
         {

@@ -70,20 +70,13 @@ class PressureDrive
     };
 
 public:
-    void setPitch (double hz, double rate, bool flute = false) noexcept
+    void setRegister (double centre, double rate) noexcept
     {
-        player.setPitch (hz, rate);
-        octave.setPitch (flute ? 2 * hz : 0, rate);
-        // A long bass tube can ring for much of a short note. Approach
-        // a matched inlet below 90 Hz and taper back to the normal load.
-        // At reflection +1 the pressure feedback is twice the return wave.
-        loading = 0.20 + 0.30 * std::clamp ((145.0 - hz) / 55.0, 0.0, 1.0);
+        player.setRegister (centre, rate);
     }
-    void inheritPitch (const PressureDrive& other) noexcept
+    void inheritRegister (const PressureDrive& other) noexcept
     {
         player = other.player;
-        octave = other.octave;
-        loading = other.loading;
     }
 
     double flow (MouthPressure::Sample air, double returning, double rate, double focus,
@@ -129,28 +122,22 @@ public:
         double valve = previousFlow;
         if (player.enabled())
         {
-            const double disturbance = previousFlow - returning + 0.1 * air.turbulence;
-            const double feedback = std::lerp (disturbance, split - std::tanh (0.1), jetMix);
-            double motion = player.step (p, feedback, pitchRatio);
-            if (flute && octave.enabled())
-            {
-                // Both modes receive the returning wave and drive the same
-                // fingered bore. Keep the upper mode running across the break.
-                const double upper = octave.step (p, feedback, pitchRatio);
-                motion = std::lerp (motion, upper, octaveMix);
-            }
-            // Add the player mode to the nonlinear valve flow. Resistive
-            // loading limits competing modes of the nearly closed inlet.
-            valve = 0.24 * p * motion + 0.12 * previousFlow - loading * returning;
-            const double jetFlow = flute ? speed / 45.0 : p;
-            jet = 0.3 * jetFlow * (std::tanh (0.1 + motion + 0.1 * (split - 0.1)) - 0.1);
+            // An open inlet reverses pressure and exposes only 4% of
+            // the incoming wave. Restore that scale for the jet branch.
+            const double wave = returning * std::lerp (0.5, -25.0, jetMix);
+            const double motion = player.step (wave, pitchRatio * (flute ? 1 + octaveMix : 1));
+            const double active = std::tanh (5 * p);
+            // Breath powers a saturating response to the selected band.
+            // Keep broadband resistive loading when the breath stops.
+            valve = 0.12 * previousFlow - 0.15 * returning
+                  + 0.09 * active * std::tanh (8 * motion);
+            jet = 0.12 * jet + 0.025 * active * std::tanh (9 * motion);
         }
         return std::lerp (valve, jet, jetMix);
     }
 
 private:
-    PlayerMode player, octave;
-    double loading = 0.20;
+    PlayerMode player;
     Valve lips, reed;
     double previousFlow {}, smooth {}, dc {};
     std::array<double, 256> history {};

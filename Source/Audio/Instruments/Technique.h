@@ -60,7 +60,7 @@ inline Note lookup (int preset, int midi)
     if (preset == 0) return note;
     note.concertMidi = midi;
     const int offset = midi - map.lowest;
-    const float height = float (offset) / float (map.highest - map.lowest);
+
 
     if (preset <= 3)
     {
@@ -77,6 +77,7 @@ inline Note lookup (int preset, int midi)
             else note.openMask = 1u << 6; // Assisi and Haka D sharp key
         }
         note.harmonic = 1 << (offset / 12);
+        const float height = float (offset / 12) / 3.0f;
         // Dimensionless synthesis controls. Higher registers use a faster
         // jet and a more focused aperture, independent of note velocity.
         note.air = 0.86f + 0.16f * float (offset / 12) + 0.1f * height;
@@ -87,6 +88,7 @@ inline Note lookup (int preset, int midi)
         const int opened = offset % 12;
         note.openMask = ((1u << opened) - 1u) << (map.holes - opened);
         note.harmonic = 1 << (offset / 12);
+        const float height = float (offset / 12) / 3.0f;
         note.air = (preset == 10 ? 0.94f : 0.86f) + 0.14f * float (offset / 12) + 0.1f * height;
         note.tension = 0.20f + 0.62f * height;
     }
@@ -101,6 +103,7 @@ inline Note lookup (int preset, int midi)
         note.harmonic = shift == 19 ? 3 : (1 << (shift / 12));
         const int opened = offset - shift;
         note.openMask = ((1u << opened) - 1u) << (map.holes - opened);
+        const float height = float (shift) / 24.0f;
         const bool doubleReed = preset == 6 || preset == 11 || preset == 12;
         note.air = (doubleReed ? 0.83f : 0.91f) + 0.15f * height
                    + (shift ? 0.08f : 0.0f);

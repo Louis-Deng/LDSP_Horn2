@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.7.5**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.8.0**.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -26,7 +26,7 @@ In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The d
 
 Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
 
-The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity shapes the attack on mapped instruments. In Unrestricted mode it sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. With a key map, a [pressure-driven resonance](todo/dsp.md#mapped-pitch) helps the player hold the requested concert pitch at A4 = 440 Hz. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
+The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity shapes the attack on mapped instruments. In Unrestricted mode it sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. The player favors a broad register. Bore feedback determines the sounding pitch, which can differ from the displayed note. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
@@ -56,6 +56,11 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 0.8.0
+
+- Returned to playing without pitch assist. MIDI selects the fingering or tubing and the register. The exciter no longer receives the target note frequency.
+- Removed target-tuned pickup harmonics. Existing sessions may sound different, play out of tune or jump registers. See the [timbre review](todo/timbre.md) for test results and remaining work.
 
 ### 0.7.5
 
