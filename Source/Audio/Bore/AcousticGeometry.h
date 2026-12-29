@@ -62,19 +62,34 @@ inline std::size_t refine (Tube& body, int id)
             cone (result, 50, 45.05, 54, 4);
             cone (result, 27, 54, 90, 3);
             break;
-        case 6:
-            // Estimated double reed and staple leading to the 4 mm seat.
-            cone (result, 70, 2.1, 4, 3);
-            cone (result, 487, 4, 4 + 487 * 6.0 / 231, 16);
+        case 6: // Oboe cone
+            result.push_back (body.front());
+            cone (result, 46, 2.25, 4.5, 2);
+            cone (result, 212, 4.5, 10.3, 11);
+            cone (result, 235, 10.5, 17.8, 12);
+            cone (result, 63, 18, 22, 3);
+            cone (result, 32, 22, 30, 2);
             break;
-        case 11:
-            // Nominal orchestral lengths already include the inlet.
-            cone (result, 100, 2.4, 5, 4);
-            cone (result, 690, 5, 20, 18);
+        case 11: // English horn
+            result.push_back (body.front());
+            cone (result, 28, 2.5, 3.7, 2);
+            cone (result, 75, 3.7, 5.5, 4);
+            cone (result, 299, 5.5, 12, 16);
+            cone (result, 305, 12.1, 18, 16);
+            cone (result, 95, 18.1, 24, 5);
+            cone (result, 36, 24, 47, 2);
+            cone (result, 32, 47, 23, 2);
             break;
-        case 12:
-            cone (result, 440, 3.5, 8, 8);
-            cone (result, 2100, 8, 39.5, 24);
+        case 12: // Bassoon
+            result.push_back (body.front());
+            cone (result, 27, 3.2, 4, 2);
+            cone (result, 295, 4, 9.8, 9);
+            cone (result, 482, 9.8, 17.5, 15);
+            cone (result, 328, 17.1, 19.7, 10);
+            cone (result, 45, 19.7, 20, 2);
+            cone (result, 325, 20, 24.5, 10);
+            cone (result, 612, 24.5, 34.7, 19);
+            cone (result, 298, 34, 36.8, 9);
             break;
         case 7: case 8: case 13: case 14: case 15:
         {

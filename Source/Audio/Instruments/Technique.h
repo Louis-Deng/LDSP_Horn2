@@ -3,6 +3,7 @@
 #include <array>
 #include "Clarinet.h"
 #include "Soprano.h"
+#include "DoubleReed.h"
 #include <cmath>
 
 namespace Technique
@@ -20,6 +21,7 @@ struct Note
     int position = 0; // slide, 1 = closed
     unsigned valves = 0; // bits 0, 1 and 2 are valves 1, 2 and 3
     Soprano::Register saxRegister = Soprano::Register::low;
+    DoubleReed::Register reedRegister = DoubleReed::Register::low;
     unsigned halfMask = 0; // partially open subset of openMask
 };
 
@@ -29,10 +31,10 @@ inline constexpr std::array<Map, 16> maps {{
     { 62, 86, 6, 72 }, { 62, 86, 7, 69 }, { 62, 86, 7, 67 }, // nominal D flutes
     { 50, 82, 24, 60 }, // B flat clarinet
     { 56, 87, 21, 65 }, // B flat soprano sax
-    { 58, 89, 15, 67 }, // oboe
+    { 58, 89, 22, 67 }, // oboe
     { 40, 70, 0, 58 }, { 45, 75, 0, 63 }, // B flat tenor and E flat alto
     { 60, 96, 11, 72 }, { 74, 103, 11, 86 }, // C flute and piccolo
-    { 52, 83, 15, 64 }, { 34, 65, 15, 46 }, // English horn and bassoon
+    { 52, 83, 22, 64 }, { 34, 65, 22, 46 }, // English horn and bassoon
     { 52, 82, 0, 58 }, { 35, 65, 0, 53 }, { 28, 58, 0, 46 } // three-valve subset
 }};
 
@@ -105,23 +107,26 @@ inline Note lookup (int preset, int midi)
         note.air = offset < 16 ? 0.91f : 1.065f;
         note.tension = offset < 16 ? 0.24f : 0.485f;
     }
-    else if (preset <= 6 || preset == 11 || preset == 12)
+    else if (DoubleReed::uses (preset))
     {
-        // Equivalent chromatic tone holes. Clarinet opens the register vent
-        // at the twelfth. Conical reeds repeat an octave higher from the
-        // first register break and use a fourth partial for the high keys.
-        const bool clarinet = preset == 4;
-        const int shift = clarinet ? (offset >= 19 ? 19 : 0)
-                                   : (offset >= 28 ? 24 : offset >= 16 ? 12 : 0);
-        note.harmonic = shift == 19 ? 3 : (1 << (shift / 12));
-        const int opened = offset - shift;
-        note.openMask = ((1u << opened) - 1u) << (map.holes - opened);
-        if (clarinet) note.openMask = Clarinet::fingering (opened) | (shift ? Clarinet::speaker : 0u);
-        const float height = float (shift) / 24.0f;
-        const bool doubleReed = preset == 6 || preset == 11 || preset == 12;
-        note.air = (doubleReed ? 0.83f : 0.91f) + 0.15f * height
-                   + (shift ? 0.08f : 0.0f);
-        note.tension = (doubleReed ? 0.34f : 0.24f) + 0.49f * height;
+        const bool upper = offset >= DoubleReed::breakAt (preset);
+        using Band = DoubleReed::Register;
+        note.reedRegister = !upper ? (offset < (preset == 12 ? 11 : 7) ? Band::low : Band::middle)
+                                   : offset < 26 ? Band::octave : Band::high;
+        note.openMask = DoubleReed::fingering (preset, offset);
+        note.halfMask = note.openMask & DoubleReed::half (preset);
+        note.harmonic = upper ? 2 : 1;
+        note.air = upper ? .985f : .83f;
+        note.tension = upper ? .585f : .34f;
+    }
+    else if (preset == 4)
+    {
+        const bool upper = offset >= 19;
+        note.harmonic = upper ? 3 : 1;
+        note.openMask = Clarinet::fingering (upper ? offset - 19 : offset) | (upper ? Clarinet::speaker : 0u);
+        const float height = upper ? 19.0f / 24.0f : 0.0f;
+        note.air = 0.91f + 0.15f * height + (upper ? 0.08f : 0.0f);
+        note.tension = 0.24f + 0.49f * height;
     }
     else
     {

@@ -1265,6 +1265,14 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                 if (note.position) info += "   Slide " + juce::String (note.position);
             }
         }
+        if (DoubleReed::uses (preset) && showKey)
+        {
+            const auto vents = note.openMask & DoubleReed::registers (preset);
+            const juce::String action = note.halfMask ? "Half-hole"
+                : preset == 12 ? (vents & 2u ? "Flick" : vents ? "Whisper open" : "Whisper closed")
+                : vents == 1 ? "Second octave vent" : vents == 2 ? "First octave vent" : "Vents closed";
+            info = action + "   |   " + info;
+        }
         if (Technique::valveMap (preset) && note.playable)
         {
             info += "   |   Valves ";
@@ -1298,6 +1306,7 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
             const bool halfOpen = note.playable && (note.halfMask & bit);
             const bool fullyOpen = note.playable && (note.openMask & bit) && !halfOpen;
             float hy = centre;
+            if (DoubleReed::uses (preset) && (bit & DoubleReed::registers (preset))) hy += 10;
             if (preset == 5)
             {
                 if (bit == Soprano::body) hy -= 10;

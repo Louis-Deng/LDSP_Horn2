@@ -27,7 +27,10 @@ int main()
         double previous = 0;
         for (int i = 0; i < Technique::holeCount (id); ++i)
         {
-            assert (ToneHoles::firstOpen (id, 3u << i) == (id == 4 && i == 0 ? 1 : id == 5 && (Soprano::registers & (1u << i)) ? i + 1 : i));
+            const auto registers = id == 4 ? Clarinet::speaker : id == 5 ? Soprano::registers
+                                 : DoubleReed::uses (id) ? DoubleReed::registers (id) : 0u;
+            const unsigned bit = 1u << i;
+            assert (ToneHoles::firstOpen (id, bit) == ((registers & bit) ? Technique::holeCount (id) : i));
             const double station = ToneHoles::fraction (id, i);
             assert (station > previous && station < 1);
             previous = station;

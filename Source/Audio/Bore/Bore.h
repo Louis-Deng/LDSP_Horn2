@@ -24,6 +24,7 @@ public:
         bool stopped = false;
         double rest {}, sounding {}, loopEnd {}, extra {};
         bool acoustic {}, embouchure {};
+        int flickVent = -1;
         unsigned registerMask {}; // moving key network, bits identify nonlinear octave/register vents
         double microphoneGain = 1;
         std::array<Vent, 24> vents {};
@@ -227,6 +228,7 @@ public:
         if (mount.acoustic)
         {
             for (auto& wall : walls) wall.reset();
+            startKeys();
             for (auto& shunt : shunts)
             {
                 shunt.memory = shunt.lastFlow = shunt.closedMemory = 0;
@@ -242,7 +244,7 @@ public:
         matrixReturn = stateReturn = 0.0;
     }
 
-    // Only called for two cached, unedited single-reed fingerings. Move
+    // Only called for two cached, unedited reed fingerings. Move
     // the complete wave state without allocating or duplicating the column.
     bool continueFingering (Bore& old) noexcept
     {
@@ -251,11 +253,8 @@ public:
             || shunts.size() != std::size_t (mount.ventCount) || line.size() != old.line.size()) return false;
         std::swap (mount, old.mount);
         std::swap (*this, old);
-        for (std::size_t i = 0; i < shunts.size(); ++i)
-        {
-            shunts[i].target = mount.vents[i].opening;
-            old.shunts[i].target = old.mount.vents[i].opening;
-        }
+        startKeys();
+        old.startKeys();
         return true;
     }
 
@@ -485,6 +484,18 @@ private:
     std::vector<Port> ports;
     std::size_t sampleIndex {}, propagationSize {};
     double samplesPerM {}, keyStep {};
+    int flickRemaining {};
+
+    void startKeys() noexcept
+    {
+        if (!mount.registerMask) return;
+        for (std::size_t i = 0; i < shunts.size(); ++i)
+            shunts[i].target = mount.vents[i].opening;
+        // Brief left-thumb vent on bassoon attacks. The pad closes at
+        // the same finite speed as the other keys after the initial puff.
+        flickRemaining = mount.flickVent >= 0 && std::size_t (mount.flickVent) < shunts.size()
+                       ? int (0.05 * samplesPerM * 347.23) : 0;
+    }
 
     void prepareAcoustics (double rate, double inletRadius)
     {
@@ -570,6 +581,8 @@ private:
         double forward = drive + mount.reflection * returning;
         if (mount.acoustic)
         {
+            if (flickRemaining > 0 && --flickRemaining == 0)
+                shunts[std::size_t (mount.flickVent)].target = 0;
             if (++sampleIndex == propagationSize) sampleIndex = 0;
             if (mount.embouchure) ports[1].push (returning - forward, sampleIndex);
         }

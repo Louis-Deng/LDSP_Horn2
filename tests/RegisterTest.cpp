@@ -57,11 +57,13 @@ int main()
             // Exercise every register without feeding the display label
             // into the geometry builder, source, or microphone model.
             int last = 0;
+            auto band = a.reedRegister;
             for (int key = low; key <= Technique::mapFor (id).highest; ++key)
             {
                 const auto note = Technique::lookup (id, key);
-                if (!note.playable || note.harmonic == last) continue;
+                if (!note.playable || (note.harmonic == last && note.reedRegister == band)) continue;
                 last = note.harmonic;
+                band = note.reedRegister;
                 const int cc = waveguide ? 104 : 48;
                 const auto original = render (id, key, key, waveguide, cc);
                 assert (original == render (id, key, key + 7, waveguide, cc));

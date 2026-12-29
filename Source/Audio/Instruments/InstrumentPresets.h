@@ -17,7 +17,7 @@ inline constexpr Preset bank[] {
     { Source::reed, "Clarinet body", { { 77, 14.8 }, { 28.5, 14.7 }, { 35, 15.05 }, { 340, 14.5 }, { 33.5, 14.8 },
                          { 39, 16 }, { 13.2, 17.65 }, { 19.8, 20.3 }, { 66, 41.1 } } },
     { Source::reed, "Soprano sax", { { 20, 12.8 }, { 24, 7.2 }, { 590, 27.12 }, { 50, 49.5 }, { 27, 72 } } },
-    { Source::reed, "Oboe cone", { { 134.5, 5.5 }, { 115.5, 8.5 }, { 128, 11.66 }, { 128, 14.99 } }, 19 },
+    { Source::reed, "Oboe cone", { { 24, 4.1 }, { 46, 3.375 }, { 212, 7.4 }, { 235, 14.15 }, { 63, 20 }, { 32, 26 } } },
     { Source::lip, "Franck tenor", { { 1659.5, 9.4 }, { 365, 12.3 }, { 513, 23.4 }, { 140, 77.25 } } },
     { Source::lip, "Fiebig alto", { { 1229, 9.6 }, { 185.5, 11.9 }, { 447, 16.2 }, { 140, 61.25 } } },
     // Nominal orchestral models, not measurements of historic specimens.
@@ -26,8 +26,8 @@ inline constexpr Preset bank[] {
     // both nominal headjoints by three inlet radii (shared empirical fit).
     { Source::jet, "Concert flute", { { 140, 18 }, { 510, 19 } }, 17 },
     { Source::jet, "Piccolo", { { 132.5, 11 }, { 155, 10 } }, 9 },
-    { Source::reed, "English horn", { { 190, 6 }, { 200, 10 }, { 200, 14 }, { 200, 18 } } },
-    { Source::reed, "Bassoon", { { 440, 5 }, { 700, 12 }, { 700, 23 }, { 700, 34 } } },
+    { Source::reed, "English horn", { { 28, 4.4 }, { 28, 3.1 }, { 75, 4.6 }, { 299, 8.75 }, { 305, 15.05 }, { 95, 21.05 }, { 36, 35.5 }, { 32, 35 } } },
+    { Source::reed, "Bassoon", { { 28, 7.45 }, { 27, 3.6 }, { 295, 6.9 }, { 482, 13.65 }, { 328, 18.4 }, { 45, 19.85 }, { 325, 22.25 }, { 612, 29.6 }, { 298, 35.4 } } },
     { Source::lip, "Bb trumpet", { { 86, 9 }, { 1121, 11.64 }, { 147, 19.75 }, { 126, 48.25 } } },
     { Source::lip, "Horn in F", { { 300, 9 }, { 2400, 12 }, { 800, 24 }, { 200, 85 } } },
     { Source::lip, "BBb tuba", { { 500, 14 }, { 2500, 20 }, { 1800, 44 }, { 700, 114 } } }

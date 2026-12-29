@@ -18,10 +18,12 @@ Soprano sax,2,24,7.2,10.037,0,0,Composite estimate
 Soprano sax,3,590,27.12,0.707437,0,0,Composite estimate
 Soprano sax,4,50,49.5,0.212352,0,0,Composite estimate
 Soprano sax,5,27,72,0.10037,0,0,Composite estimate
-Oboe cone,1,134.5,5.5,17.2005,19,0,Literature reduction
-Oboe cone,2,115.5,8.5,7.2016,19,0,Literature reduction
-Oboe cone,3,128,11.66,3.8271,19,0,Literature reduction
-Oboe cone,4,128,14.99,2.3156,19,0,Literature reduction
+Oboe cone,1,24,4.1,30.9527,0,0,Composite estimate
+Oboe cone,2,46,3.375,45.6793,0,0,Composite estimate
+Oboe cone,3,212,7.4,9.50175,0,0,Composite estimate
+Oboe cone,4,235,14.15,2.59869,0,0,Composite estimate
+Oboe cone,5,63,20,1.30079,0,0,Composite estimate
+Oboe cone,6,32,26,0.769698,0,0,Composite estimate
 Franck tenor,1,1659.5,9.4,5.88859,0,0,Literature reduction
 Franck tenor,2,365,12.3,3.43919,0,0,Literature reduction
 Franck tenor,3,513,23.4,0.950244,0,0,Literature reduction
@@ -34,14 +36,23 @@ Concert flute,1,140,18,1.60591,17,0,Nominal model
 Concert flute,2,510,19,1.44132,17,0,Nominal model
 Piccolo,1,132.5,11,4.30013,9,0,Nominal model
 Piccolo,2,155,10,5.20316,9,0,Nominal model
-English horn,1,190,6,14.4532,0,0,Nominal model
-English horn,2,200,10,5.20316,0,0,Nominal model
-English horn,3,200,14,2.65467,0,0,Nominal model
-English horn,4,200,18,1.60591,0,0,Nominal model
-Bassoon,1,440,5,20.8126,0,0,Nominal model
-Bassoon,2,700,12,3.6133,0,0,Nominal model
-Bassoon,3,700,23,0.983584,0,0,Nominal model
-Bassoon,4,700,34,0.4501,0,0,Nominal model
+English horn,1,28,4.4,26.8758,0,0,Composite estimate
+English horn,2,28,3.1,54.1432,0,0,Composite estimate
+English horn,3,75,4.6,24.5896,0,0,Composite estimate
+English horn,4,299,8.75,6.79596,0,0,Composite estimate
+English horn,5,305,15.05,2.29717,0,0,Composite estimate
+English horn,6,95,21.05,1.17426,0,0,Composite estimate
+English horn,7,36,35.5,0.412867,0,0,Composite estimate
+English horn,8,32,35,0.424748,0,0,Composite estimate
+Bassoon,1,28,7.45,9.37464,0,0,Composite estimate
+Bassoon,2,27,3.6,40.1478,0,0,Composite estimate
+Bassoon,3,295,6.9,10.9287,0,0,Composite estimate
+Bassoon,4,482,13.65,2.79255,0,0,Composite estimate
+Bassoon,5,328,18.4,1.53685,0,0,Composite estimate
+Bassoon,6,45,19.85,1.32052,0,0,Composite estimate
+Bassoon,7,325,22.25,1.05101,0,0,Composite estimate
+Bassoon,8,612,29.6,0.593859,0,0,Composite estimate
+Bassoon,9,298,35.4,0.415203,0,0,Composite estimate
 Bb trumpet,1,86,9,6.42365,0,0,Nominal model
 Bb trumpet,2,1121,11.64,3.84026,0,0,Nominal model
 Bb trumpet,3,147,19.75,1.33393,0,0,Nominal model

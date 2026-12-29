@@ -22,13 +22,13 @@ For each addition, create a linked study like [clarinet.md](clarinet.md). Includ
 
 ## Six-phase progress
 
-**1/6 phases complete.** The clarinet is the reference model outside these six phases.
+**2/6 phases complete.** The clarinet is the reference model outside these six phases.
 
 | Phase | Instruments | Status |
 | --- | --- | --- |
 | 1 | Soprano saxophone | Complete · [study](soprano.md) |
-| 2 | Oboe, English horn, bassoon | Next |
-| 3 | Concert flute, piccolo | Pending |
+| 2 | Oboe, English horn, bassoon | Complete · [study](double-reeds.md) |
+| 3 | Concert flute, piccolo | Next |
 | 4 | Lissieu, Assisi, Haka flutes | Pending |
 | 5 | Franck tenor and Fiebig alto trombones | Pending |
 | 6 | B♭ trumpet, horn in F, BB♭ tuba | Pending |
@@ -37,7 +37,7 @@ Work on one phase at a time. Complete the seven steps above for every instrument
 
 ## Factory instruments in phase order
 
-The soprano saxophone is implemented. The remaining 13 entries are planned. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
+The soprano saxophone and three double reeds are implemented. The remaining ten entries are planned. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
 
 | Order | Preset | Construction to establish first | Decisive comparison |
 | --- | --- | --- | --- |

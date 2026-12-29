@@ -50,7 +50,10 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
     mount.embouchure = mount.acoustic && type == Source::jet;
     const bool factory = mount.acoustic && AcousticGeometry::matchesBody (sections, map);
     if (factory && type == Source::reed)
-        mount.registerMask = map == 4 ? Clarinet::speaker : map == 5 ? Soprano::registers : 0;
+        mount.registerMask = map == 4 ? Clarinet::speaker : map == 5 ? Soprano::registers
+                           : DoubleReed::uses (map) ? DoubleReed::registers (map) : 0;
+    if (map == 12 && mount.registerMask && (note.openMask & 2u))
+        mount.flickVent = 1;
     // Fixed broadband preamp trims for the small double-reed inlets
     // and strong lateral jet radiation. No dependence on key or register.
     if (factory)
@@ -73,7 +76,7 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
         double remaining = delta;
         // Move the tuning slide or barrel without changing the cup or reed.
         const std::size_t fixed = !factory ? 0 : type == Source::lip ? index
-                                  : (map == 4 || map == 5) ? 2 : map == 6 ? 4 : 0;
+                                  : (map == 4 || map == 5) ? 2 : DoubleReed::uses (map) ? 3 : 0;
         for (std::size_t i = fixed; i < sections.size(); ++i)
         {
             auto& section = sections[i];

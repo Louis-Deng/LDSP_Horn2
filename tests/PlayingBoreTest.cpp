@@ -25,8 +25,6 @@ int main()
         {
             if (pass == 1) body.front().length += 0.031;
             double rest = length (body);
-            if (!pass && id == 5) rest += .0046 / (3 * std::tan (1.74 * std::numbers::pi / 180));
-            if (!pass && id == 6) rest += .070;
             for (int key = 0; key < 128; ++key)
             {
                 const auto note = Technique::lookup (id, key);
@@ -62,6 +60,14 @@ int main()
                     // an equal-tempered first-open-hole distance.
                     assert (mount.ventCount == 24);
                     assert (mount.vents[0].opening == (key >= 68 ? 1.0 : 0.0));
+                }
+                else if (id == 5 || DoubleReed::uses (id))
+                {
+                    const auto mask = id == 5 ? Soprano::registers : DoubleReed::registers (id);
+                    assert (mount.ventCount == Technique::holeCount (id));
+                    assert (mount.registerMask == (pass ? 0u : mask));
+                    assert (ToneHoles::firstOpen (id, note.openMask) ==
+                            ToneHoles::firstOpen (id, note.openMask & ~mask));
                 }
                 else assert (Technique::fundamentalMidi (id, key) + std::lround (interval) == key);
                 assert (note.concertMidi == key);

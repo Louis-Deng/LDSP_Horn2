@@ -38,7 +38,7 @@ int main()
     assert (lookup (2, 74).harmonic == 2 && lookup (2, 86).harmonic == 4);
     assert (lookup (4, 69).harmonic == 3 && lookup (4, 69).openMask == (lookup (4, 50).openMask | Clarinet::speaker));
     assert (lookup (5, 72).openMask == (lookup (5, 60).openMask | Soprano::body));
-    assert (lookup (6, 74).harmonic == 2 && lookup (6, 86).harmonic == 4);
+    assert (lookup (6, 74).harmonic == 2 && lookup (6, 86).harmonic == 2);
     assert (!lookup (13, 83).playable && lookup (13, 65).harmonic == 3);
     assert (lookup (7, 40).position == 7 && lookup (8, 51).position == 1);
 

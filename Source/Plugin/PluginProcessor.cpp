@@ -626,6 +626,17 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
             loading = true;
             revision = 0;
             auto rows = state.getChildWithName ("Cylinders");
+            // The old oboe's 19 mm trim represented its empty reed well.
+            // The assembled factory profile now starts at the reed tip.
+            // Leave user edits and custom offsets untouched.
+            if (rows.getNumChildren() == 0
+                && int (state.getChildWithProperty ("id", "instrument")["value"]) == 6
+                && int (state.getProperty ("geometryBase", 6)) == 6)
+            {
+                auto inlet = state.getChildWithProperty ("id", "inputMm");
+                if (double (inlet["value"]) == 19.0)
+                    inlet.setProperty ("value", Instruments::bank[6].inputMm, nullptr);
+            }
             if (rows.getNumChildren() > 0 && rows.getNumChildren() <= 512)
             {
                 std::vector<Bore::Segment> restored;

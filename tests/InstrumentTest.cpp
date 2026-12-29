@@ -5,7 +5,7 @@
 
 int main()
 {
-    constexpr double totals[] { 0, 519.4, 597, 662, 652, 711, 506, 2677.5, 2001.5, 650, 287.5, 790, 2540, 1480, 3700, 5500 };
+    constexpr double totals[] { 0, 519.4, 597, 662, 652, 711, 612, 2677.5, 2001.5, 650, 287.5, 898, 2440, 1480, 3700, 5500 };
     static_assert (std::size (totals) == Instruments::count + 1);
     for (int id = 1; id <= Instruments::count; ++id)
     {
@@ -26,7 +26,7 @@ int main()
         assert (p.roll (0, 1).instrument == 0);
         const auto& preset = Instruments::bank[id];
         p.setOffsets (preset.inputMm, preset.outputMm);
-        constexpr double active[] { 0, 502.4, 580, 645, 652, 711, 487, 2677.5, 2001.5, 633, 278.5, 790, 2540, 1480, 3700, 5500 };
+        constexpr double active[] { 0, 502.4, 580, 645, 652, 711, 612, 2677.5, 2001.5, 633, 278.5, 898, 2440, 1480, 3700, 5500 };
         const auto sections = p.activeGeometry();
         double span = 0;
         for (auto s : sections) span += s.length * 1000;

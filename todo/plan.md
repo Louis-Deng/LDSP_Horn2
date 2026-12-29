@@ -8,6 +8,8 @@ Horn2 is a monophonic MIDI instrument. It starts with Lip, Waveguide and 64 seed
 
 The [soprano study](soprano.md) supersedes the historical F4-only reduction below.
 
+The [double-reed study](double-reeds.md) supersedes the historical oboe, English horn and bassoon reductions below.
+
 ## Hosted capture
 
 The Debug VST3 host plays all 458 mapped notes across 15 factory instruments in ascending MIDI order within each preset. Use 48 kHz stereo, velocity 0.8, 200 ms gates and 180 ms between attacks including preset changes. The last gate ends at 82.46 s. Allow 40 ms of release and pad the last video frame with 20 ms of silence for 2,063 frames at 25 fps. Check preset, fingering and type, finite sustained output on both channels, and 40,304 keyboard colors. Earlier captures below are historical records.
@@ -137,7 +139,7 @@ The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 suppo
 | Assisi and Haka | 62–86 | Six holes plus D♯ key |
 | Clarinet | 50–82 | 24 measured drillings, speaker added for paired twelfths from 69 |
 | Soprano saxophone | 56–87 | 19 estimated main and palm holes plus two octave vents, break at 72 and vent handover at 79 |
-| Oboe | 58–89 | 15 equivalent vents, octave break at 74 |
+| Oboe | 58–89 | 19 main openings and three register openings, half-hole from 73 |
 | Tenor and alto trombones | 40–70 and 45–75 | Seven slide positions, partials 2–6 and 8 |
 
 For the older equivalent maps, [ToneHoles.h](../Source/Audio/Bore/ToneHoles.h) places effective vents by the equal-tempered length ratio for each interval. It subtracts a two-percent chimney correction from the station, assuming a half-diameter opening and effective chimney depth of 0.5% of the active span. The first open hole ends the resonator with this correction restored. Half holes and forks lower the result by one semitone where mapped. This approximation excludes downstream reflections, full tone-hole scattering and individual register vent acoustics. Slide positions scale all cylinder lengths together. Positions are relative to the current port span, including the previous clarinet outlet approximation.
