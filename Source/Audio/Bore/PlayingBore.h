@@ -61,6 +61,13 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
                              : (map == 6 || map == 11 || map == 12) ? 5.0 : 1.0;
     const auto index = factory ? AcousticGeometry::refine (sections, map)
                                : variableSection (map, sections.size());
+    if (factory && mount.embouchure && Flute::uses (map))
+    {
+        // Equal-area ellipse and effective riser including radiation.
+        mount.aperture = map == 9 ? .015 : .0078;
+        const double diameter = std::sqrt (map == 9 ? 11.6 * 10.3 : 7.6 * 6.5);
+        sections.insert (sections.begin(), { mount.aperture, diameter * .0005 });
+    }
     for (auto s : sections) mount.rest += s.length;
     mount.sounding = mount.rest;
     const double untuned = mount.rest;
@@ -75,7 +82,7 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
         const double delta = mouthpieceDelta (mount.sounding + mount.extra, cents);
         double remaining = delta;
         // Move the tuning slide or barrel without changing the cup or reed.
-        const std::size_t fixed = !factory ? 0 : type == Source::lip ? index
+        const std::size_t fixed = !factory ? 0 : mount.aperture > 0 ? 1 : type == Source::lip ? index
                                   : (map == 4 || map == 5) ? 2 : DoubleReed::uses (map) ? 3 : 0;
         for (std::size_t i = fixed; i < sections.size(); ++i)
         {

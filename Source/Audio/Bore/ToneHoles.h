@@ -21,6 +21,7 @@ inline double fraction (int preset, int hole)
         return (Clarinet::holes[std::size_t (hole)].x - Clarinet::origin) / Clarinet::length;
     if (preset == 5) return Soprano::holes[std::size_t (hole)].x / Soprano::length;
     if (DoubleReed::uses (preset)) return DoubleReed::holes (preset)[std::size_t (hole)].x / Instruments::totalMm (preset);
+    if (Flute::uses (preset)) return Flute::hole (preset, hole).x / (preset == 9 ? 638 : 262);
     constexpr int fluteSteps[] { 11, 9, 7, 5, 4, 2, 1 };
     const int steps = preset <= 3 ? fluteSteps[hole] : count - hole;
     return std::exp2 (-double (steps) / 12.0) - ventCorrection;
@@ -84,7 +85,12 @@ inline void network (std::vector<Bore::Segment>& tube, Bore::Mount& mount, int m
     };
     // Represent the sealed headjoint stub at the nearest practical
     // junction downstream of the embouchure.
-    if (factory && mount.embouchure) add (0.010, 0, true);
+    if (mount.aperture > 0)
+    {
+        add (mount.aperture, 0, true);
+        mount.vents[0].radius = tube[1].radius;
+    }
+    else if (factory && mount.embouchure) add (0.010, 0, true);
     const int count = Technique::holeCount (map);
     const double scale = length;
     for (int hole = 0; hole < count; ++hole)
@@ -92,7 +98,14 @@ inline void network (std::vector<Bore::Segment>& tube, Bore::Mount& mount, int m
         const auto bit = 1u << hole;
         const double opening = !(note.openMask & bit) ? 0 : (note.halfMask & bit) ? 0.5 : 1;
         const auto prior = mount.ventCount;
-        add (fraction (map, hole) * scale + (mount.rest - length), opening);
+        add (mount.aperture + fraction (map, hole) * (scale - mount.aperture) + (mount.rest - length), opening);
+        if (mount.aperture > 0 && mount.ventCount > prior)
+        {
+            const auto drilling = Flute::hole (map, hole);
+            auto& vent = mount.vents[std::size_t (prior)];
+            vent.radius = drilling.diameter * .0005;
+            vent.chimney = drilling.height * .001;
+        }
         if (factory && DoubleReed::uses (map) && mount.ventCount > prior)
         {
             const auto& drilling = DoubleReed::holes (map)[std::size_t (hole)];

@@ -242,8 +242,8 @@ I checked the published [music21 10.5.3 distribution](https://pypi.org/project/m
 
 | Added preset | Concert MIDI | Resting path mm | Playing model |
 | --- | --- | ---: | --- |
-| Concert flute | 60–96 | 660 | 17 mm cork offset, octave registers |
-| Piccolo | 74–103 | 295 | 9 mm cork offset, octave registers |
+| [Concert flute](flutes.md) | 60–96 | 653 | 638 mm body plus 15 mm equivalent inlet, 17 mm cork |
+| [Piccolo](flutes.md) | 74–103 | 269.8 | 262 mm body plus 7.8 mm equivalent inlet, 8 mm cork |
 | English horn | 52–83 | 790 | Conical double reed |
 | Bassoon | 34–65 | 2540 | Unfolded conical double reed |
 | B♭ trumpet | 52–82 | 1480 | Three valves, B♭2 fundamental |

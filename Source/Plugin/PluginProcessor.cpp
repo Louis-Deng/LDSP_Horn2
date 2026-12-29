@@ -556,7 +556,7 @@ juce::AudioProcessorEditor* LDSP_Horn2AudioProcessor::createEditor()
 void LDSP_Horn2AudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();
-    state.setProperty ("bankRevision", 2, nullptr);
+    state.setProperty ("bankRevision", 3, nullptr);
     state.setProperty ("geometryBase", geometryBase.load(), nullptr);
     state.removeChild (state.getChildWithName ("Cylinders"), nullptr);
     const auto current = profile();
@@ -626,6 +626,16 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
             loading = true;
             revision = 0;
             auto rows = state.getChildWithName ("Cylinders");
+            // Only migrate the old factory piccolo stopper. A new
+            // session may deliberately use 9 mm or a custom head.
+            if (int (state.getProperty ("bankRevision", 1)) < 3 && rows.getNumChildren() == 0
+                && int (state.getChildWithProperty ("id", "instrument")["value"]) == 10
+                && int (state.getProperty ("geometryBase", 10)) == 10)
+            {
+                auto inlet = state.getChildWithProperty ("id", "inputMm");
+                if (std::abs (double (inlet["value"]) - 9.0) < 1e-6)
+                    inlet.setProperty ("value", Instruments::bank[10].inputMm, nullptr);
+            }
             // The old oboe's 19 mm trim represented its empty reed well.
             // The assembled factory profile now starts at the reed tip.
             // Leave user edits and custom offsets untouched.

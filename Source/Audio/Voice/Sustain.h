@@ -46,8 +46,8 @@ public:
         phaseScale = 2 * std::numbers::pi / sampleRate;
         family = Instruments::bank[map].source;
         // Gauge pressure in kPa for jets, units of 5 kPa for valves.
-        const double base = map == 10 ? 0.62 : 0.32;
-        nominal = flute() ? std::min (1.5, base * note.harmonic)
+        nominal = Flute::uses (map) ? Flute::jet (map, note.jetGroup).pressure
+                          : flute() ? std::min (1.5, 0.32 * note.harmonic)
                           : 0.8 * note.air;
         if (family == Instruments::Source::lip)
         {

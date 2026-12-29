@@ -91,6 +91,11 @@ inline std::size_t refine (Tube& body, int id)
             cone (result, 612, 24.5, 34.7, 19);
             cone (result, 298, 34, 36.8, 9);
             break;
+        case 9: case 10:
+            cone (result, body.front().length * 1000, body.front().radius * 2000,
+                  body.back().radius * 2000, 6);
+            result.push_back (body.back());
+            break;
         case 7: case 8: case 13: case 14: case 15:
         {
             // Estimated cup, throat and backbore inside the existing

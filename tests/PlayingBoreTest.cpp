@@ -32,7 +32,7 @@ int main()
                 auto sections = body;
                 const auto mount = PlayingBore::configure (sections, id, key, preset.source);
                 const double path = length (sections);
-                assert (std::abs (mount.rest - rest) < 1e-9);
+                assert (std::abs (mount.rest - mount.aperture - rest) < 1e-9);
                 assert (std::abs (mount.sounding + mount.extra - path) < 1e-9);
                 for (double cents : { -50.0, 0.0, 50.0 })
                 {
@@ -60,6 +60,12 @@ int main()
                     // an equal-tempered first-open-hole distance.
                     assert (mount.ventCount == 24);
                     assert (mount.vents[0].opening == (key >= 68 ? 1.0 : 0.0));
+                }
+                else if (Flute::uses (id))
+                {
+                    assert (mount.ventCount == Technique::holeCount (id) + (pass ? 0 : 1));
+                    assert ((mount.aperture > 0) == !pass);
+                    if (!pass) assert (mount.vents[0].position == mount.aperture);
                 }
                 else if (id == 5 || DoubleReed::uses (id))
                 {

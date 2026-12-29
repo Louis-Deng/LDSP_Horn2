@@ -20,12 +20,9 @@ inline constexpr Preset bank[] {
     { Source::reed, "Oboe cone", { { 24, 4.1 }, { 46, 3.375 }, { 212, 7.4 }, { 235, 14.15 }, { 63, 20 }, { 32, 26 } } },
     { Source::lip, "Franck tenor", { { 1659.5, 9.4 }, { 365, 12.3 }, { 513, 23.4 }, { 140, 77.25 } } },
     { Source::lip, "Fiebig alto", { { 1229, 9.6 }, { 185.5, 11.9 }, { 447, 16.2 }, { 140, 61.25 } } },
-    // Nominal orchestral models, not measurements of historic specimens.
-    // The nominal 660/295 mm half-wave spans included end effects.
-    // With jet transit, wall dispersion and radiation explicit, shorten
-    // both nominal headjoints by three inlet radii (shared empirical fit).
-    { Source::jet, "Concert flute", { { 140, 18 }, { 510, 19 } }, 17 },
-    { Source::jet, "Piccolo", { { 132.5, 11 }, { 155, 10 } }, 9 },
+    // Cork to first trill, then cylindrical body. See todo/flutes.md.
+    { Source::jet, "Concert flute", { { 219, 16.65 }, { 436, 18.85 } }, 17 },
+    { Source::jet, "Piccolo", { { 98, 10 }, { 172, 11.5 } }, 8 },
     { Source::reed, "English horn", { { 28, 4.4 }, { 28, 3.1 }, { 75, 4.6 }, { 299, 8.75 }, { 305, 15.05 }, { 95, 21.05 }, { 36, 35.5 }, { 32, 35 } } },
     { Source::reed, "Bassoon", { { 28, 7.45 }, { 27, 3.6 }, { 295, 6.9 }, { 482, 13.65 }, { 328, 18.4 }, { 45, 19.85 }, { 325, 22.25 }, { 612, 29.6 }, { 298, 35.4 } } },
     { Source::lip, "Bb trumpet", { { 86, 9 }, { 1121, 11.64 }, { 147, 19.75 }, { 126, 48.25 } } },

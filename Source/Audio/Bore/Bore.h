@@ -26,6 +26,8 @@ public:
         bool acoustic {}, embouchure {};
         int flickVent = -1;
         unsigned registerMask {}; // moving key network, bits identify nonlinear octave/register vents
+        double aperture {}; // effective transverse inlet length in metres
+        bool movingKeys() const noexcept { return registerMask || aperture > 0; }
         double microphoneGain = 1;
         std::array<Vent, 24> vents {};
         int ventCount {};
@@ -244,11 +246,12 @@ public:
         matrixReturn = stateReturn = 0.0;
     }
 
-    // Only called for two cached, unedited reed fingerings. Move
+    // Only called for two cached, unedited fingerings. Move
     // the complete wave state without allocating or duplicating the column.
     bool continueFingering (Bore& old) noexcept
     {
-        if (!mount.registerMask || mount.registerMask != old.mount.registerMask || !old.healthy() || !healthy()
+        if (!mount.movingKeys() || std::abs (mount.aperture - old.mount.aperture) > 1e-12
+            || mount.registerMask != old.mount.registerMask || !old.healthy() || !healthy()
             || samplesPerM != old.samplesPerM || shunts.size() != old.shunts.size()
             || shunts.size() != std::size_t (mount.ventCount) || line.size() != old.line.size()) return false;
         std::swap (mount, old.mount);
@@ -488,7 +491,7 @@ private:
 
     void startKeys() noexcept
     {
-        if (!mount.registerMask) return;
+        if (!mount.movingKeys()) return;
         for (std::size_t i = 0; i < shunts.size(); ++i)
             shunts[i].target = mount.vents[i].opening;
         // Brief left-thumb vent on bassoon attacks. The pad closes at
@@ -542,9 +545,9 @@ private:
                 if (std::abs (s.endSamples - x)
                     < std::abs (closest->endSamples - x)) closest = &s;
             }
-            const bool open = mount.registerMask || v.opening > 0;
+            const bool open = mount.movingKeys() || v.opening > 0;
             const double ratio = inletRadius / v.radius;
-            const double z = ratio * ratio / (open && !mount.registerMask ? v.opening : 1);
+            const double z = ratio * ratio / (open && !mount.movingKeys() ? v.opening : 1);
             const double reactance = open ? 2 * samplesPerM * (v.chimney + 1.4 * v.radius)
                                           : 1 / (2 * samplesPerM * v.chimney);
             constexpr double resistance = 0.015;
@@ -552,7 +555,7 @@ private:
             const double y = 1 / (z * (resistance + reactance));
             shunts.push_back ({ y, sign * (reactance - resistance) / (reactance + resistance),
                                 sign * y, 0, closest->firstVent });
-            if (mount.registerMask)
+            if (mount.movingKeys())
             {
                 auto& key = shunts.back();
                 const double compliance = 1 / (2 * samplesPerM * v.chimney);
@@ -603,7 +606,7 @@ private:
                 {
                     auto& vent = shunts[std::size_t (j)];
                     vent.updateResistance();
-                    if (mount.registerMask)
+                    if (mount.movingKeys())
                     {
                         vent.lift += std::clamp (vent.target - vent.lift, -keyStep, keyStep);
                         load += std::lerp (vent.closedY, vent.admittance, vent.lift);
@@ -642,7 +645,7 @@ private:
                     const double flow = vent.admittance * pressure + vent.memory;
                     vent.lastFlow = flow;
                     vent.memory = vent.pole * flow + vent.previous * pressure;
-                    if (mount.registerMask)
+                    if (mount.movingKeys())
                     {
                         const double closed = vent.closedY * pressure + vent.closedMemory;
                         vent.closedMemory = vent.closedPole * closed - vent.closedY * pressure;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Flute.h"
 #include <array>
 #include "Clarinet.h"
 #include "Soprano.h"
@@ -22,6 +23,7 @@ struct Note
     unsigned valves = 0; // bits 0, 1 and 2 are valves 1, 2 and 3
     Soprano::Register saxRegister = Soprano::Register::low;
     DoubleReed::Register reedRegister = DoubleReed::Register::low;
+    int jetGroup = 0;
     unsigned halfMask = 0; // partially open subset of openMask
 };
 
@@ -33,7 +35,7 @@ inline constexpr std::array<Map, 16> maps {{
     { 56, 87, 21, 65 }, // B flat soprano sax
     { 58, 89, 22, 67 }, // oboe
     { 40, 70, 0, 58 }, { 45, 75, 0, 63 }, // B flat tenor and E flat alto
-    { 60, 96, 11, 72 }, { 74, 103, 11, 86 }, // C flute and piccolo
+    { 60, 96, 16, 72 }, { 74, 103, 13, 86 }, // C flute and piccolo
     { 52, 83, 22, 64 }, { 34, 65, 22, 46 }, // English horn and bassoon
     { 52, 82, 0, 58 }, { 35, 65, 0, 53 }, { 28, 58, 0, 46 } // three-valve subset
 }};
@@ -90,12 +92,12 @@ inline Note lookup (int preset, int midi)
     }
     else if (preset == 9 || preset == 10)
     {
-        const int opened = offset % 12;
-        note.openMask = ((1u << opened) - 1u) << (map.holes - opened);
-        note.harmonic = 1 << (offset / 12);
-        const float height = float (offset / 12) / 3.0f;
-        note.air = (preset == 10 ? 0.94f : 0.86f) + 0.14f * float (offset / 12) + 0.1f * height;
-        note.tension = 0.20f + 0.62f * height;
+        const int written = offset + (preset == 10 ? 2 : 0);
+        note.jetGroup = written < 7 ? 0 : written < 14 ? 1 : written < 20 ? 2
+                      : written < 26 ? 3 : written < (preset == 10 ? 30 : 32) ? 4 : 5;
+        note.openMask = Flute::pads (written) & ((1u << map.holes) - 1u);
+        note.harmonic = written < 14 ? 1 : written < 26 ? 2 : 4;
+        note.tension = 0.2f * float (note.harmonic);
     }
     else if (preset == 5)
     {

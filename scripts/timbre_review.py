@@ -37,7 +37,7 @@ def metrics(stereo):
     lag = np.arange(1, 1921)
     score = 2 * corr[lag] / (energy[-1] - energy[lag] + energy[-1-lag] + 1e-24)
     peaks = 1 + np.flatnonzero((score[1:-1] > score[:-2]) & (score[1:-1] >= score[2:]))
-    peaks = peaks[lag[peaks] >= 16]
+    peaks = peaks[lag[peaks] >= 11]
     hz = 0
     if len(peaks):
         strong = peaks[score[peaks] >= max(0.7, 0.92 * score[peaks].max())]

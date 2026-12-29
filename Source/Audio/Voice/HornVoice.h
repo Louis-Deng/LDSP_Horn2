@@ -110,13 +110,14 @@ public:
         const auto sax = Soprano::response (technique.saxRegister);
         const bool paired = DoubleReed::uses (map);
         const auto pair = DoubleReed::response (map, technique.reedRegister);
-        const double centre = paired ? pair.centre
+        const auto jet = Flute::jet (map, technique.jetGroup);
+        const double centre = Flute::uses (map) ? jet.centre : paired ? pair.centre
                             : map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
                             : map == 5 ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
         for (auto& driver : drivers)
             driver.setRegister (centre, sampleRate, map, paired ? pair.damping : sax.damping,
-                                paired ? pair.motion : sax.motion);
+                                paired ? pair.motion : sax.motion, jet.span);
         const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? centre : 382.0;
         // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.

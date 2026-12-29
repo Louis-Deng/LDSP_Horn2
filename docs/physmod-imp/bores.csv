@@ -32,10 +32,10 @@ Fiebig alto,1,1229,9.6,5.64579,0,0,Literature reduction
 Fiebig alto,2,185.5,11.9,3.67429,0,0,Literature reduction
 Fiebig alto,3,447,16.2,1.98261,0,0,Literature reduction
 Fiebig alto,4,140,61.25,0.138693,0,0,Literature reduction
-Concert flute,1,140,18,1.60591,17,0,Nominal model
-Concert flute,2,510,19,1.44132,17,0,Nominal model
-Piccolo,1,132.5,11,4.30013,9,0,Nominal model
-Piccolo,2,155,10,5.20316,9,0,Nominal model
+Concert flute,1,219,16.65,1.87689,17,0,Rindel Jupiter endpoints
+Concert flute,2,436,18.85,1.46435,17,0,Rindel Jupiter endpoints
+Piccolo,1,98,10,5.20316,8,0,Composite estimate
+Piccolo,2,172,11.5,3.93433,8,0,Composite estimate
 English horn,1,28,4.4,26.8758,0,0,Composite estimate
 English horn,2,28,3.1,54.1432,0,0,Composite estimate
 English horn,3,75,4.6,24.5896,0,0,Composite estimate

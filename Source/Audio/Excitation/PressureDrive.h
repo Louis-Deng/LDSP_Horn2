@@ -79,12 +79,15 @@ class PressureDrive
 
 public:
     void setRegister (double centre, double rate, int instrument = 0,
-                      double reedDamping = 0.9, double reedGain = 1.85) noexcept
+                      double reedDamping = 0.9, double reedGain = 1.85, double span = 0) noexcept
     {
+        transverse = (instrument == 9 || instrument == 10) && span > 0;
         reedResponse = instrument == 5 || instrument == 6 || instrument == 11 || instrument == 12;
         reedMotion = reedGain;
         mappedReed = instrument == 4 || reedResponse;
-        player.setRegister (centre, rate, reedResponse ? reedDamping : mappedReed ? 1.3 : 0.8);
+        const double damping = transverse ? (span <= 2.1 ? 0.32 : 0.43)
+                             : reedResponse ? reedDamping : mappedReed ? 1.3 : 0.8;
+        player.setRegister (centre, rate, damping);
         if (!player.enabled()) relaxed = 0;
         relaxation = -std::expm1 (-2 * std::numbers::pi * centre / rate);
         // Provisional family parameters, shared across all fingerings.
@@ -99,7 +102,7 @@ public:
             case 12: blade = { 1450, 0.65, 0.30, 0.96, 3 }; break; // bassoon
             default: blade = {};
         }
-        jetLength = instrument == 10 ? 0.0028 : 0.004;
+        jetLength = transverse ? span * .001 : instrument == 10 ? 0.0028 : 0.004;
     }
 
     double flow (MouthPressure::Sample air, double returning, double rate, double focus,
@@ -153,16 +156,29 @@ public:
         const auto lag = static_cast<std::size_t> (delay);
         auto at = [&] (std::size_t n) { return history[(cursor + history.size() - n) % history.size()]; };
         const double convected = std::lerp (at (lag), at (lag + 1), delay - double (lag));
-        // Band-limit the returning perturbation and reject the static jet bias.
-        // With inlet reflection -0.96, returning carries 4% of the incoming
-        // wave. The factor 25 restores that scale at the edge.
-        smooth += 1.0 / (1.0 + rate / (2 * std::numbers::pi * 900.0 * band)) * (returning - smooth);
-        dc += 1.0 / (1.0 + rate / (2 * std::numbers::pi * 400.0 * band)) * (smooth - dc);
-        history[cursor] = std::clamp (smooth - dc - (6.0 / 25.0) * motion, -0.1, 0.1);
+        double jet;
+        if (transverse)
+        {
+            history[cursor] = motion;
+            // Wider lip openings at longer spans divert more volume
+            // and require more displacement to saturate the split.
+            const double width = std::max (1.0, jetLength / .0025);
+            const double diverted = std::tanh (0.15 + 0.025 * air.turbulence + 8 * convected / width);
+            // Edge dipole from the change in diverted flow, with a
+            // single relaxation pole limiting high-frequency gain.
+            edge += relaxation * (diverted - edge);
+            jet = opening * 0.096 * width * std::sqrt (std::max (0.0, p)) * (diverted - edge);
+        }
+        else
+        {
+            smooth += 1.0 / (1.0 + rate / (2 * std::numbers::pi * 900.0 * band)) * (returning - smooth);
+            dc += 1.0 / (1.0 + rate / (2 * std::numbers::pi * 400.0 * band)) * (smooth - dc);
+            history[cursor] = std::clamp (smooth - dc - (6.0 / 25.0) * motion, -0.1, 0.1);
+            const double offset = 0.10 + 0.12 * air.turbulence;
+            const double split = std::tanh (offset - 25.0 * convected);
+            jet = opening * 0.3 * p * (split - std::tanh (0.1));
+        }
         cursor = (cursor + 1) % history.size();
-        const double offset = 0.10 + 0.12 * air.turbulence;
-        const double split = std::tanh (offset - 25.0 * convected);
-        const double jet = opening * 0.3 * p * (split - std::tanh (0.1));
         // Relaxed embouchure dissipates residual bore energy at rest.
         const double load = (mappedReed ? 0.07 - 0.02 * support : 0.08) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
         const double valve = mapped ? previousFlow - load * returning : previousFlow;
@@ -170,6 +186,8 @@ public:
     }
 
 private:
+    bool transverse {};
+    double edge {};
     double reedMotion {};
     bool reedResponse {}, mappedReed {};
     Reed blade;
