@@ -78,10 +78,13 @@ class PressureDrive
     };
 
 public:
-    void setRegister (double centre, double rate, int instrument = 0) noexcept
+    void setRegister (double centre, double rate, int instrument = 0,
+                      double saxDamping = 0.9, double saxGain = 1.85) noexcept
     {
-        clarinet = instrument == 4;
-        player.setRegister (centre, rate, clarinet ? 1.3 : 0.8);
+        sax = instrument == 5;
+        saxMotion = saxGain;
+        singleReed = instrument == 4 || instrument == 5;
+        player.setRegister (centre, rate, sax ? saxDamping : singleReed ? 1.3 : 0.8);
         if (!player.enabled()) relaxed = 0;
         relaxation = -std::expm1 (-2 * std::numbers::pi * centre / rate);
         // Provisional family parameters, shared across all fingerings.
@@ -90,7 +93,7 @@ public:
         switch (instrument)
         {
             case 4:  blade = { 2700, 0.65, 0.25, 1, 0 }; break; // clarinet
-            case 5:  blade = { 1850, 0.80, 0.42, 0.95, 0 }; break; // soprano sax
+            case 5:  blade = { 3000, 0.6, 0.25, 0.95, 0 }; break; // soprano sax
             case 6:  blade = { 3150, 0.90, 0.23, 1.20, 5 }; break; // oboe
             case 11: blade = { 2450, 0.90, 0.27, 1.15, 4 }; break; // English horn
             case 12: blade = { 1450, 0.85, 0.31, 1.05, 3 }; break; // bassoon
@@ -110,17 +113,17 @@ public:
         const double motion = mapped ? player.step (wave, pitchRatio) : 0;
         // Effective compliance of a paired blade in a narrow staple.
         relaxed += relaxation * (motion - relaxed);
-        // The measured clarinet load needs no second relaxation pole.
-        const double apertureMotion = clarinet ? 2 * motion
+        // The single reed needs no second relaxation pole.
+        const double apertureMotion = sax ? saxMotion * motion : singleReed ? 2 * motion
                                     : (blade.constriction > 0 ? 42 : 6) * relaxed;
         const double delta = p * std::lerp (1.1, 0.55, reedMix) - returning;
         const double force = std::clamp (delta - previousFlow, -2.0, 2.0);
         const double k = std::numbers::pi / rate;
         const double lipHz = lipRestHz * (0.85 + 0.35 * focus);
         const double lipTravel = lips.step (force * (5000.0 / 1152.0), k * lipHz, 0.30);
-        // Estimated clarinet lip support lowers the reed closing pressure
+        // Estimated single-reed lip support lowers the reed closing pressure
         // and input loading at soft dynamics. Shared by all fingerings.
-        const double support = clarinet ? softSupport : 0;
+        const double support = singleReed ? softSupport : 0;
         const double closing = blade.closing * (1 - 0.15 * support);
         const double reedTravel = reed.step (force / closing, k * blade.hz, 1.0 / blade.q);
         // The returning disturbance changes the aperture. Flow still
@@ -161,13 +164,14 @@ public:
         const double split = std::tanh (offset - 25.0 * convected);
         const double jet = opening * 0.3 * p * (split - std::tanh (0.1));
         // Relaxed embouchure dissipates residual bore energy at rest.
-        const double load = (clarinet ? 0.07 - 0.02 * support : 0.08) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
+        const double load = (singleReed ? 0.07 - 0.02 * support : 0.08) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
         const double valve = mapped ? previousFlow - load * returning : previousFlow;
         return std::lerp (valve, jet, jetMix);
     }
 
 private:
-    bool clarinet {};
+    double saxMotion {};
+    bool sax {}, singleReed {};
     Reed blade;
     double jetLength = 0.004, relaxation {}, relaxed {};
     PlayerMode player;

@@ -54,10 +54,13 @@ inline std::size_t refine (Tube& body, int id)
             cone (result, 66, 22.2, 60, 6);
             break;
         case 5:
-            // Missing cone compliance: V = area * apex distance / 3.
-            // Equivalent chamber of bore area (4.6 mm radius).
-            result.push_back ({ .0046 / (3 * std::tan (1.74 * std::numbers::pi / 180)), .0046 });
-            cone (result, 396, 9.2, 9.2 + 792 * std::tan (1.74 * std::numbers::pi / 180), 16);
+            // Equivalent chamber includes reed compliance. Expand the
+            // measured cone into an estimated two-stage bell flare.
+            result.push_back (body[0]);
+            result.push_back (body[1]);
+            cone (result, 590, 9.2, 9.2 + 1180 * std::tan (1.74 * std::numbers::pi / 180), 32);
+            cone (result, 50, 45.05, 54, 4);
+            cone (result, 27, 54, 90, 3);
             break;
         case 6:
             // Estimated double reed and staple leading to the 4 mm seat.

@@ -6,6 +6,8 @@ Use the [instrument workflow and roadmap](instruments.md) for every new instrume
 
 Horn2 is a monophonic MIDI instrument. It starts with Lip, Waveguide and 64 seeded segments. Both bore methods share geometry, air properties and radiation. Switch methods on a held note to compare them with the same excitation. The [theory](../docs/physmod-imp/theory.md) separates the three-cylinder MATLAB fixture from the playable geometry.
 
+The [soprano study](soprano.md) supersedes the historical F4-only reduction below.
+
 ## Hosted capture
 
 The Debug VST3 host plays all 458 mapped notes across 15 factory instruments in ascending MIDI order within each preset. Use 48 kHz stereo, velocity 0.8, 200 ms gates and 180 ms between attacks including preset changes. The last gate ends at 82.46 s. Allow 40 ms of release and pad the last video frame with 20 ms of silence for 2,063 frames at 25 fps. Check preset, fingering and type, finite sustained output on both channels, and 40,304 keyboard colors. Earlier captures below are historical records.
@@ -134,7 +136,7 @@ The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 suppo
 | Lissieu | 62–86 | Six holes, half-hole D♯, forked accidentals |
 | Assisi and Haka | 62–86 | Six holes plus D♯ key |
 | Clarinet | 50–82 | 24 measured drillings, speaker added for paired twelfths from 69 |
-| Soprano saxophone | 56–87 | 15 equivalent vents, octave break at 72 |
+| Soprano saxophone | 56–87 | 19 estimated main and palm holes plus two octave vents, break at 72 and vent handover at 79 |
 | Oboe | 58–89 | 15 equivalent vents, octave break at 74 |
 | Tenor and alto trombones | 40–70 and 45–75 | Seven slide positions, partials 2–6 and 8 |
 

@@ -24,7 +24,7 @@ Use the [legato capture](plan.md#hosted-capture). Verify that Preset, Key mappin
 
 ## Bore profile
 
-The [finger display](../Source/Plugin/FingeringDisplay.h) shows the index, middle and ring fingers of each hand. Orange disks mean pressed, bars mean partial contact and hollow gray rings mean lifted. The six main contacts are a schematic. A keyed instrument may operate many pads at once. Thumb, little finger and side keys and alternate fingerings are omitted. The transitional flutes use their first six openings. Other winds use common written-pitch patterns adapted from [The Woodwind Fingering Guide](https://www.wfg.woodwind.org/). Run [FingeringDisplayTest](../tests/FingeringDisplayTest.cpp) for all 303 woodwind notes, including register changes and transposing instruments.
+Woodwind notes show the acoustic vents, partial and concert note. The L and R markers identify the stereo microphones.
 
 - [x] Show Pressure in above the tube and microphones below. Keep total length centered. Brass and Unrestricted offer Pressure out from the right. For tone-hole maps, replace the outlet slider with a read-only fingering label and an amber marker at the first open hole or unvented outlet. Use teal disks, rings and bars for open, closed and partially open vents. See [automatic outlets](plan.md#17-physics-and-automatic-outlets).
 - [x] Share one count across Matrix and Waveguide using the [legacy parameter and extended override](randomize.md#presets-and-automation). The slider and editable number span 1 to 512, with 64 selected initially.

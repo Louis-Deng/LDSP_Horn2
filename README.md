@@ -1,8 +1,8 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.0**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.1**.
 
-See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example.
+See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The [soprano saxophone study](todo/soprano.md) documents the first follow-up reconstruction.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -18,7 +18,7 @@ Choose **Preset** to load one of [15 instrument models](todo/plan.md#15-orchestr
 
 Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot aligns with the first open hole or the unvented outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers keep the downstream column beyond the first open hole. The marker indicates the fingering. The solver includes separate open and closed vent loads. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
 
-See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. The active key appears in orange with its note name and MIDI number, for example C4 (60). For woodwinds, **Fingers** shows the index, middle and ring fingers of each hand. Orange disks show presses, a bar indicates partial coverage and hollow gray rings show lifted fingers. This schematic omits thumbs, little fingers and auxiliary keys. On the bore, teal disks, rings and bars show open, closed and partially open vents. Unsupported notes leave a held playable note sounding. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
+See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. The active key appears in orange with its note name and MIDI number, for example C4 (60). On the bore, teal disks, rings and bars show open, closed and partially open vents. Unsupported notes leave a held playable note sounding. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
 
 Set **Segments** from 1 to 512. Click the die to roll a new sound and a different key mapping. Open the checklist beside it to keep checked settings fixed. Locking lengths also preserves count and total length. Locking diameters preserves count. **Reset** keeps the count, excitation, solver and locks while restoring the seed-zero profile, 180 mm, ports at both ends and 0 dB added loss.
 
@@ -58,6 +58,11 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.0.1
+
+- Rebuilt the soprano saxophone with a full bore, two measured octave vents and estimated main keywork. See the [Phase 1 comparison](todo/soprano.md).
+- Removed the L/R finger diagram. Acoustic vents and stereo microphone controls remain visible.
 
 ### 1.0.0
 

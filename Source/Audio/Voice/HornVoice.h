@@ -107,10 +107,12 @@ public:
         static constexpr std::array<double, Instruments::count + 1> centres {
             0, 460, 410, 370, 300, 370, 410, 51, 69, 370, 780, 235, 110, 96, 49, 26
         };
-        // Two broad, note-independent clarinet embouchure responses.
+        const auto sax = Soprano::response (technique.saxRegister);
         const double centre = map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
+                            : map == 5 ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
-        for (auto& driver : drivers) driver.setRegister (centre, sampleRate, map);
+        for (auto& driver : drivers)
+            driver.setRegister (centre, sampleRate, map, sax.damping, sax.motion);
         const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? centre : 382.0;
         // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.
@@ -258,7 +260,7 @@ private:
     {
         auto* next = std::exchange (queued, nullptr);
         if (next == factory[slot]) return;
-        if (factory[slot] && legato && next->continueClarinet (*factory[slot]))
+        if (factory[slot] && legato && next->continueFingering (*factory[slot]))
         {
             factory[slot] = next;
             return;

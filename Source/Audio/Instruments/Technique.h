@@ -2,6 +2,7 @@
 
 #include <array>
 #include "Clarinet.h"
+#include "Soprano.h"
 #include <cmath>
 
 namespace Technique
@@ -18,6 +19,7 @@ struct Note
     double lengthRatio = 1.0;
     int position = 0; // slide, 1 = closed
     unsigned valves = 0; // bits 0, 1 and 2 are valves 1, 2 and 3
+    Soprano::Register saxRegister = Soprano::Register::low;
     unsigned halfMask = 0; // partially open subset of openMask
 };
 
@@ -26,7 +28,7 @@ inline constexpr std::array<Map, 16> maps {{
     { 0, 127, 0, 60 }, // Custom
     { 62, 86, 6, 72 }, { 62, 86, 7, 69 }, { 62, 86, 7, 67 }, // nominal D flutes
     { 50, 82, 24, 60 }, // B flat clarinet
-    { 56, 87, 15, 65 }, // B flat soprano sax
+    { 56, 87, 21, 65 }, // B flat soprano sax
     { 58, 89, 15, 67 }, // oboe
     { 40, 70, 0, 58 }, { 45, 75, 0, 63 }, // B flat tenor and E flat alto
     { 60, 96, 11, 72 }, { 74, 103, 11, 86 }, // C flute and piccolo
@@ -92,6 +94,16 @@ inline Note lookup (int preset, int midi)
         const float height = float (offset / 12) / 3.0f;
         note.air = (preset == 10 ? 0.94f : 0.86f) + 0.14f * float (offset / 12) + 0.1f * height;
         note.tension = 0.20f + 0.62f * height;
+    }
+    else if (preset == 5)
+    {
+        note.openMask = Soprano::fingering (offset);
+        note.saxRegister = offset < 8 ? Soprano::Register::low
+                         : offset < 16 ? Soprano::Register::middle
+                         : offset < 28 ? Soprano::Register::octave : Soprano::Register::palm;
+        note.harmonic = offset < 16 ? 1 : 2;
+        note.air = offset < 16 ? 0.91f : 1.065f;
+        note.tension = offset < 16 ? 0.24f : 0.485f;
     }
     else if (preset <= 6 || preset == 11 || preset == 12)
     {

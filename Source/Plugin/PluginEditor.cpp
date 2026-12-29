@@ -1,5 +1,5 @@
 #include "PluginEditor.h"
-#include "FingeringDisplay.h"
+
 #include "../Audio/Bore/PlayingBore.h"
 
 namespace
@@ -1255,31 +1255,7 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
 
         juce::String info = "MIDI " + juce::String (map.lowest) + "-" + juce::String (map.highest);
         if (map.holes && showKey)
-        {
-            const auto fingers = FingeringDisplay::lookup (preset, note);
-            g.setColour (secondary);
-            g.drawText ("Fingers", 236, 427, 68, 24, juce::Justification::centredLeft);
-            for (int hand = 0; hand < 2; ++hand)
-            {
-                const int left = 310 + hand * 89;
-                g.setColour (secondary);
-                g.drawText (hand ? "R" : "L", left, 427, 16, 24, juce::Justification::centredLeft);
-                for (int finger = 0; finger < 3; ++finger)
-                {
-                    const auto contact = fingers.fingers[hand * 3 + finger];
-                    const float x = float (left + 24 + 20 * finger);
-                    g.setColour (contact == '-' ? secondary : pressed);
-                    if (contact == 'X')
-                        g.fillEllipse (x - 6, 433, 12, 12);
-                    else
-                    {
-                        g.drawEllipse (x - 6, 433, 12, 12, 1.5f);
-                        if (contact == 'H') g.fillRect (x - 1.5f, 434.0f, 3.0f, 10.0f);
-                    }
-                }
-            }
             info = "Partial " + juce::String (note.harmonic);
-        }
         else if (shownNote >= 0)
         {
             if (!note.playable) info += "   |   " + juce::String (shownNote) + " muted";
@@ -1322,6 +1298,18 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
             const bool halfOpen = note.playable && (note.halfMask & bit);
             const bool fullyOpen = note.playable && (note.openMask & bit) && !halfOpen;
             float hy = centre;
+            if (preset == 5)
+            {
+                if (bit == Soprano::body) hy -= 10;
+                if (bit == Soprano::neck)
+                {
+                    const auto vents = note.openMask & Soprano::registers;
+                    g.setColour (vents ? teal : secondary);
+                    g.drawText (vents == Soprano::neck ? "Neck vent" : vents ? "Body vent" : "Vents closed",
+                                juce::roundToInt (hx) - 48, juce::roundToInt (centre) + 13,
+                                96, 20, juce::Justification::centred);
+                }
+            }
             if (preset == 4)
             {
                 // Stagger adjacent key drillings without moving their axial stations.

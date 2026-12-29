@@ -20,13 +20,28 @@ Report cents relative to equal temperament offline for orientation. There is no 
 
 For each addition, create a linked study like [clarinet.md](clarinet.md). Include source pages, assumptions, coordinate conversions, chart, passive and played results, listening notes, test settings, limitations and next experiments. Update [bores.csv](../docs/physmod-imp/bores.csv), [fingerings.csv](../docs/physmod-imp/fingerings.csv), the editor and regression coverage together.
 
-## Remaining factory instruments, in proposed order
+## Six-phase progress
 
-All 14 entries are planning only. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
+**1/6 phases complete.** The clarinet is the reference model outside these six phases.
+
+| Phase | Instruments | Status |
+| --- | --- | --- |
+| 1 | Soprano saxophone | Complete · [study](soprano.md) |
+| 2 | Oboe, English horn, bassoon | Next |
+| 3 | Concert flute, piccolo | Pending |
+| 4 | Lissieu, Assisi, Haka flutes | Pending |
+| 5 | Franck tenor and Fiebig alto trombones | Pending |
+| 6 | B♭ trumpet, horn in F, BB♭ tuba | Pending |
+
+Work on one phase at a time. Complete the seven steps above for every instrument in that phase, including the recorded Debug VST3 comparison and documented results, before starting the next phase. Update the status and count together. Show **x/6 phases complete** in every update and final response, counting only finished phases.
+
+## Factory instruments in phase order
+
+The soprano saxophone is implemented. The remaining 13 entries are planned. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
 
 | Order | Preset | Construction to establish first | Decisive comparison |
 | --- | --- | --- | --- |
-| 1 | Soprano sax F4 | Obtain a full soprano profile beyond the F4 reduction. Include mouthpiece volume, neck, cone, bell, keywork and both octave vents. | Hold the main fingering fixed and compare the two vents around their handover. |
+| 1 | [Soprano sax](soprano.md) | Obtain a full soprano profile beyond the F4 reduction. Include mouthpiece volume, neck, cone, bell, keywork and both octave vents. | Hold the main fingering fixed and compare the two vents around their handover. |
 | 2 | Oboe cone | Measure reed cavity, staple, narrow upper bore, bell, half-hole and octave keys. Couple a double reed. | Compare half-hole and octave-key response, soft starts and forked F. |
 | 3 | English horn | Source its own reed, bocal, bore, bulb bell and vent chart. | Isolate bocal and bell effects on low response before testing octave crossings. |
 | 4 | Bassoon | Trace bocal, wing, boot return, long joint, bell and oblique chimneys along the air path. Map whisper and flick keys. | Compare low starts and vented attacks through the tenor break. |

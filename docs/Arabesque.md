@@ -52,11 +52,11 @@ Run `python3 tests/test_arabesque.py` to check the generated files and section a
 ## SHA-256 reference
 
 ```text
-fb63f8917752f33bf73d7a79c9585c70c015448abcec28e842b4e4b40a0d257c  Arabesque-15-Instruments-CC14.mid
+3532673cbc033c391d26437b885d5cec9ee8babf5fc6a5ae91d0050b534289e2  Arabesque-15-Instruments-CC14.mid
 2b77e8bac3525cf1477d122cf324cfb301b10b940036223fc61b4429e03997bb  cc0.txt
 54b8985e4ba423bdf9b1ccf2a21357a09edcbd406cb4dbc74dbc0b29ced65fe4  cc1.txt
 2f54fe4ea0d0acb75fdebc53fcfd3ba9461eea6c5f1acdeff35cd99a43803c34  cc2.txt
-ed4cf8c80564442923e2a022766582971e942c466ce4e6ffae53541b304f092c  chapters.txt
+f4e1ff34da091e82186c4fdb15d1825616a7e508b33a9febde6475455f8bfe2c  chapters.txt
 a901f8888f2abc4655a9738a92c561c8d0a1fe1df2bc69a88841e13fbe14aede  lane0.txt
 bc6c775f46eec734bc885ce4e80d51d65af57d68b1c3b44cf25557a616804f48  lane1.txt
 23dda49326e152d3439d091049e681452b1b52e32a8f143fa289ea6d30b635f3  lane2.txt

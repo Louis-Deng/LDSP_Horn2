@@ -68,7 +68,7 @@ CLOSE = (
 # Values in tenths of a cent, keyed by the factory chart name.
 TUNING = {
     "Lissieu flute": 7, "Assisi flute": -9, "Haka flute": 4,
-    "Clarinet body": -6, "Soprano sax F4": 11, "Oboe cone": -4,
+    "Clarinet body": -6, "Soprano sax": 11, "Oboe cone": -4,
     "Franck tenor": -8, "Fiebig alto": 6, "Concert flute": -5,
     "Piccolo": 8, "English horn": 3, "Bassoon": -7,
     "Bb trumpet": -3, "Horn in F": 5, "BBb tuba": -2,

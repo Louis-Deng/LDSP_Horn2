@@ -116,17 +116,10 @@
     <text x="668" y="444" text-anchor="end" font-size="15"><tspan fill="#A6B6B2">Partial 3   ·   Valves 13   </tspan>C4 (60)</text>
   </g>
   <g id="woodwind-fingering" transform="translate(0 28)" display="none">
-    <desc>Six main fingers, index to ring on each hand. Orange disks show pressed fingers, bars indicate partial coverage. The bore shows teal vents and the amber outlet separately.</desc>
+    <desc>Woodwind vents, partial and concert note.</desc>
     <g fill="#A6B6B2" font-size="15">
-      <text x="236" y="416">Fingers</text><text x="310" y="416">L</text><text x="399" y="416">R</text>
       <text x="580" y="416" text-anchor="end">Partial 1</text>
       <text x="668" y="416" text-anchor="end" fill="#FF9138">A4 (69)</text>
-    </g>
-    <g stroke="#A6B6B2" stroke-width="1.5" fill="#111718">
-      <circle cx="334" cy="411" r="6" fill="#FF9138" stroke="#FF9138"/>
-      <circle cx="354" cy="411" r="6" fill="#FF9138" stroke="#FF9138"/>
-      <circle cx="374" cy="411" r="6"/>
-      <circle cx="423" cy="411" r="6"/><circle cx="443" cy="411" r="6"/><circle cx="463" cy="411" r="6"/>
     </g>
     <g stroke="#63D4BC" stroke-width="1.4" fill="#111718">
       <circle cx="376" cy="310" r="4"/><circle cx="405" cy="310" r="4"/>

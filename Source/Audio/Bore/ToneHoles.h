@@ -19,6 +19,7 @@ inline double fraction (int preset, int hole)
     if (hole < 0 || hole >= count) return 1.0;
     if (preset == 4)
         return (Clarinet::holes[std::size_t (hole)].x - Clarinet::origin) / Clarinet::length;
+    if (preset == 5) return Soprano::holes[std::size_t (hole)].x / Soprano::length;
     constexpr int fluteSteps[] { 11, 9, 7, 5, 4, 2, 1 };
     const int steps = preset <= 3 ? fluteSteps[hole] : count - hole;
     return std::exp2 (-double (steps) / 12.0) - ventCorrection;
@@ -28,6 +29,7 @@ inline double fraction (int preset, int hole)
 inline int firstOpen (int preset, unsigned openMask)
 {
     const int count = Technique::holeCount (preset);
+    if (preset == 5) openMask &= ~Soprano::registers;
     int first = preset == 4 ? 1 : 0;
     while (first < count && !(openMask & (1u << first))) ++first;
     return first;
@@ -89,6 +91,13 @@ inline void network (std::vector<Bore::Segment>& tube, Bore::Mount& mount, int m
         const double opening = !(note.openMask & bit) ? 0 : (note.halfMask & bit) ? 0.5 : 1;
         const auto prior = mount.ventCount;
         add (fraction (map, hole) * scale + (mount.rest - length), opening);
+        if (factory && map == 5 && mount.ventCount > prior)
+        {
+            const auto& drilling = Soprano::holes[std::size_t (hole)];
+            auto& vent = mount.vents[std::size_t (prior)];
+            vent.radius = drilling.radius * .001;
+            vent.chimney = drilling.height * .001;
+        }
         if (factory && map == 4 && mount.ventCount > prior)
         {
             const auto& measured = Clarinet::holes[std::size_t (hole)];

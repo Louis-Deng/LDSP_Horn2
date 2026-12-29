@@ -11,7 +11,7 @@ int main()
         {
             auto tube = Instruments::geometry (4);
             auto mount = PlayingBore::configure (tube, 4, k, Instruments::Source::reed);
-            assert (mount.clarinet && mount.ventCount == 24);
+            assert (mount.registerMask == Clarinet::speaker && mount.ventCount == 24);
             assert (std::abs (tube.back().radius - .030) < 1e-9);
             assert (std::abs (mount.vents[0].position - .1407) < 1e-9);
             assert (std::abs (mount.vents[0].radius - .0014) < 1e-9);
@@ -33,7 +33,7 @@ int main()
         for (int n = 0; n < rate/100; ++n) low.process (0.03f, true);
         const auto pressure = low.feedback (true);
         assert (std::abs (pressure) > 1e-7);
-        const auto moved = bank[19].continueClarinet (low);
+        const auto moved = bank[19].continueFingering (low);
         assert (moved && bank[19].feedback (true) == pressure);
         for (bool guide : {true, false})
         {

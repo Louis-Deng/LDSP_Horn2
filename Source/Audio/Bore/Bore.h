@@ -23,7 +23,8 @@ public:
         double reflection = 1.0;
         bool stopped = false;
         double rest {}, sounding {}, loopEnd {}, extra {};
-        bool acoustic {}, embouchure {}, clarinet {};
+        bool acoustic {}, embouchure {};
+        unsigned registerMask {}; // moving key network, bits identify nonlinear octave/register vents
         double microphoneGain = 1;
         std::array<Vent, 24> vents {};
         int ventCount {};
@@ -241,13 +242,13 @@ public:
         matrixReturn = stateReturn = 0.0;
     }
 
-    // Only called for two cached, unedited clarinet fingerings. Move
+    // Only called for two cached, unedited single-reed fingerings. Move
     // the complete wave state without allocating or duplicating the column.
-    bool continueClarinet (Bore& old) noexcept
+    bool continueFingering (Bore& old) noexcept
     {
-        if (!mount.clarinet || !old.mount.clarinet || !old.healthy() || !healthy()
+        if (!mount.registerMask || mount.registerMask != old.mount.registerMask || !old.healthy() || !healthy()
             || samplesPerM != old.samplesPerM || shunts.size() != old.shunts.size()
-            || shunts.size() != 24 || line.size() != old.line.size()) return false;
+            || shunts.size() != std::size_t (mount.ventCount) || line.size() != old.line.size()) return false;
         std::swap (mount, old.mount);
         std::swap (*this, old);
         for (std::size_t i = 0; i < shunts.size(); ++i)
@@ -530,9 +531,9 @@ private:
                 if (std::abs (s.endSamples - x)
                     < std::abs (closest->endSamples - x)) closest = &s;
             }
-            const bool open = mount.clarinet || v.opening > 0;
+            const bool open = mount.registerMask || v.opening > 0;
             const double ratio = inletRadius / v.radius;
-            const double z = ratio * ratio / (open && !mount.clarinet ? v.opening : 1);
+            const double z = ratio * ratio / (open && !mount.registerMask ? v.opening : 1);
             const double reactance = open ? 2 * samplesPerM * (v.chimney + 1.4 * v.radius)
                                           : 1 / (2 * samplesPerM * v.chimney);
             constexpr double resistance = 0.015;
@@ -540,7 +541,7 @@ private:
             const double y = 1 / (z * (resistance + reactance));
             shunts.push_back ({ y, sign * (reactance - resistance) / (reactance + resistance),
                                 sign * y, 0, closest->firstVent });
-            if (mount.clarinet)
+            if (mount.registerMask)
             {
                 auto& key = shunts.back();
                 const double compliance = 1 / (2 * samplesPerM * v.chimney);
@@ -548,7 +549,7 @@ private:
                 key.closedPole = (resistance - compliance) / (resistance + compliance);
                 key.lift = key.target = v.opening;
             }
-            if (mount.clarinet && i == 0)
+            if (mount.registerMask & (1u << i))
             {
                 auto& speaker = shunts.back();
                 speaker.base = 1 / z;
@@ -589,7 +590,7 @@ private:
                 {
                     auto& vent = shunts[std::size_t (j)];
                     vent.updateResistance();
-                    if (mount.clarinet)
+                    if (mount.registerMask)
                     {
                         vent.lift += std::clamp (vent.target - vent.lift, -keyStep, keyStep);
                         load += std::lerp (vent.closedY, vent.admittance, vent.lift);
@@ -628,7 +629,7 @@ private:
                     const double flow = vent.admittance * pressure + vent.memory;
                     vent.lastFlow = flow;
                     vent.memory = vent.pole * flow + vent.previous * pressure;
-                    if (mount.clarinet)
+                    if (mount.registerMask)
                     {
                         const double closed = vent.closedY * pressure + vent.closedMemory;
                         vent.closedMemory = vent.closedPole * closed - vent.closedY * pressure;
