@@ -2,6 +2,7 @@
 
 #include "../Bore/Bore.h"
 #include "../Excitation/PressureDrive.h"
+#include "../Excitation/Articulation.h"
 #include "../Instruments/Technique.h"
 #include "Sustain.h"
 #include <numbers>
@@ -49,7 +50,8 @@ public:
         active = -1;
         focus = focusTarget = 0;
         mouth.reset();
-        mapped = false;
+        articulation = {};
+        mapped = legato = false;
         sustain = {};
         drivers = {};
         lipRest = lipTarget = 382;
@@ -95,6 +97,7 @@ public:
     void noteOn (int note, float velocity, int map = 0, Technique::Note technique = {}) noexcept
     {
         if (sampleRate <= 0.0) return;
+        legato = mapped && active >= 0;
         active = note;
         mapped = map > 0 && map <= Instruments::count;
         if (mapped) sustain.start (technique, sampleRate, map);
@@ -104,13 +107,15 @@ public:
         static constexpr std::array<double, Instruments::count + 1> centres {
             0, 460, 410, 370, 300, 370, 410, 51, 69, 370, 780, 235, 110, 96, 49, 26
         };
-        const double centre = mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
-        for (auto& driver : drivers) driver.setRegister (centre, sampleRate);
+        // Two broad, note-independent clarinet embouchure responses.
+        const double centre = map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
+                            : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
+        for (auto& driver : drivers) driver.setRegister (centre, sampleRate, map);
         const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? centre : 382.0;
         // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.
         target = mapped ? 1.0 : velocity * technique.air;
-        attack = mapped ? smoothing * (0.35 + 0.65 * velocity) : smoothing;
+        if (mapped && !legato) articulation.start (sampleRate, velocity, sustain.flute(), brass);
         focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
     }
 
@@ -170,7 +175,8 @@ public:
                 fadeRemaining = fadeSamples;
         }
 
-        breath += (target > breath ? attack : smoothing) * (target - breath);
+        breath = mapped ? articulation.step (breath, target > 0)
+                        : breath + smoothing * (target - breath);
         blend += smoothing * (double (reed) - blend);
         jetBlend += smoothing * (double (jet) - jetBlend);
         focus += smoothing * (focusTarget - focus);
@@ -191,13 +197,21 @@ public:
             const double returning = bore.feedback (waveguide);
             const auto drive = drivers[index].flow (air, returning, sampleRate,
                                                     focus, blend, jetBlend, lipRest * pitch, pitch,
-                                                    sustain.flute(), modulation.octave);
+                                                    sustain.flute(), modulation.octave,
+                                                    mapped ? articulation.opening() : 1.0, sustain.softSupport());
             // Equivalent vent loss referred to the inlet. Solve u = drive - Y*p
             // with p = u + returning for either solver, without rebuilding a bore.
             const double flow = (drive - modulation.admittance * returning) / (1 + modulation.admittance);
             bore.process (static_cast<float> (flow), waveguide);
-            return std::array { bore.pickupAt (positions[0]), bore.pickupAt (positions[1]),
-                                bore.pickupAt (1.0) };
+            // Favor the exterior field. Retain some local pressure in
+            // stereo for close placement. Share the outlet calculation.
+            const auto outlet = bore.radiatedAt (1.0);
+            const auto mic = [&] (double x)
+            {
+                const auto external = x == 1.0 ? outlet : bore.radiatedAt (x);
+                return std::lerp (bore.pickupAt (x), external, 0.95);
+            };
+            return std::array { mic (positions[0]), mic (positions[1]), outlet };
         };
         auto pressure = capture (slot);
         if (fadeRemaining > 0)
@@ -230,7 +244,7 @@ public:
     }
 
 private:
-    bool mapped {};
+    bool mapped {}, legato {};
     Sustain sustain;
     std::array<Bore*, 2> factory {};
     std::array<bool, 2> factoryGain {};
@@ -244,6 +258,11 @@ private:
     {
         auto* next = std::exchange (queued, nullptr);
         if (next == factory[slot]) return;
+        if (factory[slot] && legato && next->continueClarinet (*factory[slot]))
+        {
+            factory[slot] = next;
+            return;
+        }
         next->reset();
         factory[1 - slot] = next;
         factoryGain[1 - slot] = true;
@@ -259,10 +278,8 @@ private:
     std::array<double, 3> dc {};
     void resetIncomingDriver() noexcept
     {
-        // Keep the player's phase through geometry updates, but start a
-        // separate pressure history for the newly prepared bore.
-        drivers[1 - slot] = {};
-        drivers[1 - slot].inheritRegister (drivers[slot]);
+        // Preserve valve displacement and jet history through a slur.
+        drivers[1 - slot] = drivers[slot];
     }
 
     void finishTransition() noexcept
@@ -287,5 +304,6 @@ private:
     std::array<PressureDrive, 2> drivers {};
     double tuningCents {}, tuning = 1, tuningTarget = 1;
     double lipRest {}, lipTarget {};
-    double attack {}, breath {}, target {}, blend {}, jetBlend {};
+    Articulation articulation;
+    double breath {}, target {}, blend {}, jetBlend {};
 };

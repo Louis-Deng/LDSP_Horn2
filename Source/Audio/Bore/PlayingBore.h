@@ -2,6 +2,7 @@
 
 #include "../Instruments/InstrumentPresets.h"
 #include "ToneHoles.h"
+#include "AcousticGeometry.h"
 
 namespace PlayingBore
 {
@@ -45,12 +46,22 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
     const auto note = Technique::lookup (map, midi);
     mount.stopped = type == Source::stopped && !note.openMask;
     if (sections.empty()) return mount;
+    mount.acoustic = map > 0 && map <= Instruments::count;
+    mount.embouchure = mount.acoustic && type == Source::jet;
+    const bool factory = mount.acoustic && AcousticGeometry::matchesBody (sections, map);
+    mount.clarinet = factory && map == 4 && type == Source::reed;
+    // Fixed broadband preamp trims for the small double-reed inlets
+    // and strong lateral jet radiation. No dependence on key or register.
+    if (factory)
+        mount.microphoneGain = mount.embouchure ? 0.4
+                             : (map == 6 || map == 11 || map == 12) ? 5.0 : 1.0;
+    const auto index = factory ? AcousticGeometry::refine (sections, map)
+                               : variableSection (map, sections.size());
     for (auto s : sections) mount.rest += s.length;
-    mount.sounding = mount.rest * ToneHoles::soundingFraction (map, note.openMask, note.halfMask);
-    ToneHoles::apply (sections, map, note.openMask, note.halfMask);
+    mount.sounding = mount.rest;
+    const double untuned = mount.rest;
     if (note.lengthRatio > 1)
     {
-        const auto index = variableSection (map, sections.size());
         for (std::size_t i = 0; i <= index; ++i) mount.loopEnd += sections[i].length;
         mount.extra = mount.rest * (note.lengthRatio - 1);
         sections[index].length += mount.extra;
@@ -59,8 +70,12 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
     {
         const double delta = mouthpieceDelta (mount.sounding + mount.extra, cents);
         double remaining = delta;
-        for (auto& section : sections)
+        // Move the tuning slide or barrel without changing the cup or reed.
+        const std::size_t fixed = !factory ? 0 : type == Source::lip ? index
+                                  : map == 4 ? 2 : map == 5 ? 1 : map == 6 ? 4 : 0;
+        for (std::size_t i = fixed; i < sections.size(); ++i)
         {
+            auto& section = sections[i];
             section.length = adjustedLength (section.length, remaining);
             if (std::abs (remaining) < 1e-12) break;
         }
@@ -68,6 +83,8 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
         mount.sounding += delta;
         if (mount.loopEnd > 0) mount.loopEnd += delta;
     }
+    if (Technique::holeCount (map))
+        ToneHoles::network (sections, mount, map, note, untuned, factory);
     return mount;
 }
 }

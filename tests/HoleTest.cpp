@@ -27,7 +27,7 @@ int main()
         double previous = 0;
         for (int i = 0; i < Technique::holeCount (id); ++i)
         {
-            assert (ToneHoles::firstOpen (id, 3u << i) == i);
+            assert (ToneHoles::firstOpen (id, 3u << i) == (id == 4 && i == 0 ? 1 : i));
             const double station = ToneHoles::fraction (id, i);
             assert (station > previous && station < 1);
             previous = station;
@@ -38,32 +38,32 @@ int main()
             const auto note = Technique::lookup (id, midi);
             if (!note.playable) continue;
             auto sections = full;
-            ToneHoles::apply (sections, id, note.openMask, note.halfMask);
-            const auto ratio = ToneHoles::soundingFraction (id, note.openMask, note.halfMask);
-            assert (std::abs (length (sections) / span - ratio) < 1e-9);
-            assert (!sections.empty() && sections.size() <= full.size());
-            for (std::size_t i = 0; i < sections.size(); ++i)
-            {
-                assert (sections[i].length > 0 && sections[i].length <= full[i].length);
-                assert (sections[i].radius == full[i].radius);
-            }
-            const int reg = note.harmonic == 8 ? 36 : note.harmonic == 4 ? 24 : note.harmonic == 3 ? 19 :
-                            note.harmonic == 2 ? 12 : 0;
-            const int steps = Technique::holeCount (id) ? midi - Technique::mapFor (id).lowest - reg : 0;
-            assert (std::abs (length (sections) / span - std::exp2 (-steps / 12.0)) < 1e-9);
-            Bore bore;
-            bore.prepare (48000, sections);
-            for (int i = 0; i < 2000; ++i)
-                assert (std::isfinite (bore.process (i == 0 ? 1.f : 0.f, true)));
-            assert (bore.healthy());
-
-            sections = full;
             const auto mount = PlayingBore::configure (sections, id, midi, preset.source);
-            assert (std::abs (length (sections) / span - ratio * note.lengthRatio) < 1e-9);
-            if (note.lengthRatio > 1.0)
-                for (std::size_t i = 0; i < full.size(); ++i)
-                    if (i != PlayingBore::variableSection (id, full.size()))
-                        assert (sections[i].length == full[i].length);
+            assert (std::abs (length (sections) - mount.rest * note.lengthRatio) < 1e-9);
+            const int stub = preset.source == Instruments::Source::jet ? 1 : 0;
+            assert (mount.ventCount == Technique::holeCount (id) + stub);
+            if (stub) assert (mount.vents[0].opening == 0);
+            for (int i = 0; i < Technique::holeCount (id); ++i)
+            {
+                auto vent = mount.vents[std::size_t (i + stub)];
+                assert (vent.position > 0 && vent.position < mount.rest);
+                assert (vent.chimney > 0 && vent.radius > 0);
+                assert (vent.opening == ((note.halfMask >> i) & 1 ? 0.5 : (note.openMask >> i) & 1));
+                double x = 0;
+                for (auto section : sections)
+                {
+                    x += section.length;
+                    if (x >= vent.position - 1e-10) break;
+                }
+                assert (std::abs (x - vent.position) < 1e-9);
+            }
+            if (id == 4)
+            {
+                assert (std::abs (span - 0.652) < 1e-9);
+                assert (std::abs (mount.rest - 0.652) < 1e-9);
+                assert (std::abs (mount.vents[23].position - 0.5317) < 1e-9);
+            }
+            Bore bore;
             for (bool waveguide : { false, true })
             {
                 HornVoice voice;

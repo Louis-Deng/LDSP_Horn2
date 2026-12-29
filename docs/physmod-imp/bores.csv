@@ -4,13 +4,15 @@ Assisi flute,1,307,19.2,1.41145,17,0,Literature reduction
 Assisi flute,2,290,15.7,2.1109,17,0,Literature reduction
 Haka flute,1,339.5,18.5,1.52028,17,0,Literature reduction
 Haka flute,2,322.5,16.7,1.86567,17,0,Literature reduction
-Clarinet body,1,28.5,14.7,2.40787,0,54.3,Literature reduction
-Clarinet body,2,35,15.05,2.29717,0,54.3,Literature reduction
-Clarinet body,3,340,14.5,2.47475,0,54.3,Literature reduction
-Clarinet body,4,33.5,14.8,2.37544,0,54.3,Literature reduction
-Clarinet body,5,39,16,2.03248,0,54.3,Literature reduction
-Clarinet body,6,13.2,17.65,1.67023,0,54.3,Literature reduction
-Clarinet body,7,19.8,20.3,1.26263,0,54.3,Literature reduction
+Clarinet body,1,77,14.8,2.37544,0,0,Literature reduction
+Clarinet body,2,28.5,14.7,2.40787,0,0,Literature reduction
+Clarinet body,3,35,15.05,2.29717,0,0,Literature reduction
+Clarinet body,4,340,14.5,2.47475,0,0,Literature reduction
+Clarinet body,5,33.5,14.8,2.37544,0,0,Literature reduction
+Clarinet body,6,39,16,2.03248,0,0,Literature reduction
+Clarinet body,7,13.2,17.65,1.67023,0,0,Literature reduction
+Clarinet body,8,19.8,20.3,1.26263,0,0,Literature reduction
+Clarinet body,9,66,41.1,0.308023,0,0,Literature reduction
 Soprano sax F4,1,99,12.21,3.49008,0,0,Literature reduction
 Soprano sax F4,2,99,18.22,1.56737,0,0,Literature reduction
 Soprano sax F4,3,99,24.24,0.885527,0,0,Literature reduction
@@ -27,9 +29,9 @@ Fiebig alto,1,1229,9.6,5.64579,0,0,Literature reduction
 Fiebig alto,2,185.5,11.9,3.67429,0,0,Literature reduction
 Fiebig alto,3,447,16.2,1.98261,0,0,Literature reduction
 Fiebig alto,4,140,61.25,0.138693,0,0,Literature reduction
-Concert flute,1,167,18,1.60591,17,0,Nominal model
+Concert flute,1,140,18,1.60591,17,0,Nominal model
 Concert flute,2,510,19,1.44132,17,0,Nominal model
-Piccolo,1,149,11,4.30013,9,0,Nominal model
+Piccolo,1,132.5,11,4.30013,9,0,Nominal model
 Piccolo,2,155,10,5.20316,9,0,Nominal model
 English horn,1,190,6,14.4532,0,0,Nominal model
 English horn,2,200,10,5.20316,0,0,Nominal model

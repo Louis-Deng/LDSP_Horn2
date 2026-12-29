@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include "Clarinet.h"
 #include <cmath>
 
 namespace Technique
@@ -24,7 +25,7 @@ struct Map { int lowest, highest, holes, demo; };
 inline constexpr std::array<Map, 16> maps {{
     { 0, 127, 0, 60 }, // Custom
     { 62, 86, 6, 72 }, { 62, 86, 7, 69 }, { 62, 86, 7, 67 }, // nominal D flutes
-    { 50, 82, 18, 60 }, // B flat clarinet
+    { 50, 82, 24, 60 }, // B flat clarinet
     { 56, 87, 15, 65 }, // B flat soprano sax
     { 58, 89, 15, 67 }, // oboe
     { 40, 70, 0, 58 }, { 45, 75, 0, 63 }, // B flat tenor and E flat alto
@@ -103,6 +104,7 @@ inline Note lookup (int preset, int midi)
         note.harmonic = shift == 19 ? 3 : (1 << (shift / 12));
         const int opened = offset - shift;
         note.openMask = ((1u << opened) - 1u) << (map.holes - opened);
+        if (clarinet) note.openMask = Clarinet::fingering (opened) | (shift ? Clarinet::speaker : 0u);
         const float height = float (shift) / 24.0f;
         const bool doubleReed = preset == 6 || preset == 11 || preset == 12;
         note.air = (doubleReed ? 0.83f : 0.91f) + 0.15f * height

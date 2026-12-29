@@ -1,0 +1,5 @@
+# Instrument development
+
+For every new instrument or physical reconstruction, follow [the instrument workflow](todo/instruments.md) and use the [clarinet study](todo/clarinet.md) as the worked example. Add an instrument-specific plan before editing DSP. Keep the roadmap and measurements current.
+
+Let standing waves determine pitch. MIDI may select physical configuration and broad register. Keep excitation free of target frequencies and pickups free of harmonic selection. Treat equal-tempered deviation as an offline observation. Preserve documented natural intonation.

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <numbers>
 #include <random>
 #include <vector>
 
@@ -16,11 +17,16 @@ class Bore
 public:
     struct Segment { double length, radius; }; // metres, inlet to outlet
 
+    struct Vent { double position, radius, chimney, opening; }; // m, open area fraction
     struct Mount
     {
         double reflection = 1.0;
         bool stopped = false;
         double rest {}, sounding {}, loopEnd {}, extra {};
+        bool acoustic {}, embouchure {}, clarinet {};
+        double microphoneGain = 1;
+        std::array<Vent, 24> vents {};
+        int ventCount {};
     };
 
     static std::vector<Segment> makeSegments (int count, int seed = 0)
@@ -91,6 +97,7 @@ private:
     {
         history.clear();
         sections.clear();
+        if (mount.acoustic && (!std::isfinite (mount.rest) || mount.rest < 0)) return;
         if (geometry.empty() || !(sampleRate > 0) || !std::isfinite (sampleRate)
             || lossDb < 0 || !std::isfinite (lossDb)) return;
 
@@ -102,6 +109,7 @@ private:
                 || !std::isfinite (segment.length) || !std::isfinite (segment.radius)) return;
             total += segment.length;
         }
+        if (mount.acoustic && mount.rest > total + 1e-6) return;
         // Allow space for the round-trip polynomial, its two filter states
         // and the independent rounding of three legacy fixture cylinders.
         const double samples = std::round (total * samplesPerMetre);
@@ -129,15 +137,51 @@ private:
             const double ratio = geometry.front().radius / geometry[i].radius;
             const double impedance = ratio * ratio;
             if (!(impedance > 0) || !std::isfinite (impedance)) return;
-            if (!sections.empty() && std::abs (sections.back().impedance - impedance) <=
+            if (!mount.ventCount && !sections.empty() && std::abs (sections.back().impedance - impedance) <=
                                       std::numeric_limits<double>::epsilon() * impedance)
                 sections.back().delay += delay;
             else
                 sections.push_back ({ used, delay, impedance });
+            sections.back().endSamples = position * samplesPerMetre;
             sections.back().gain *= pending;
             pending = 1.0;
             used += delay;
         }
+        if (mount.acoustic && mount.ventCount && total * samplesPerMetre >= double (sections.size()))
+        {
+            // Use the existing vent splits, giving vent locations priority
+            // over coincident taper steps. Each delay needs a causal sample.
+            for (int i = 0; i < std::min (mount.ventCount, int (mount.vents.size())); ++i)
+            {
+                const double x = mount.vents[std::size_t (i)].position * samplesPerMetre;
+                for (auto& s : sections)
+                    if (&s != &sections.back() && std::abs (double (s.start + s.delay) - std::round (x)) < 0.5)
+                        s.endSamples = x;
+            }
+            double limit = total * samplesPerMetre;
+            for (auto it = sections.rbegin(); it != sections.rend(); ++it)
+            {
+                it->endSamples = std::min (it->endSamples, limit);
+                limit = it->endSamples - 1;
+            }
+            used = 0;
+            double previous = 0;
+            for (auto& s : sections)
+            {
+                s.endSamples = std::max (previous + 1, s.endSamples);
+                s.span = std::max (1.0, s.endSamples - previous);
+                s.start = used;
+                s.delay = static_cast<std::size_t> (s.span);
+                used += s.delay;
+                previous = s.endSamples;
+            }
+        }
+        else
+            for (auto& s : sections)
+            {
+                s.endSamples = double (s.start + s.delay);
+                s.span = double (s.delay);
+            }
         line.resize (used);
 
         // Scavone's 8 mm fit at 44.1 kHz. Substitute (q+w)/(1+w*q)
@@ -162,7 +206,14 @@ private:
             a = { 1, 0, 0 };
             b = { 0.98, 0, 0 };
         }
-        prepareMatrix();
+        if (mount.acoustic)
+        {
+            // A product of all the side branch and wall denominators gives
+            // an ill-conditioned high-order direct form. Factor Q1 locally.
+            history.resize (1);
+            prepareAcoustics (sampleRate, geometry.front().radius);
+        }
+        else prepareMatrix();
         reset();
     }
 
@@ -172,6 +223,17 @@ public:
         failed = false;
         std::fill (line.begin(), line.end(), Waves {});
         for (auto& section : sections) { section.cursor = 0; section.endPressure = 0; }
+        if (mount.acoustic)
+        {
+            for (auto& wall : walls) wall.reset();
+            for (auto& shunt : shunts)
+            {
+                shunt.memory = shunt.lastFlow = shunt.closedMemory = 0;
+                shunt.lift = shunt.target;
+            }
+            for (auto& port : ports) port.reset();
+            sampleIndex = 0;
+        }
         inletPressure = 0;
         filter1 = filter2 = 0.0;
         std::fill (history.begin(), history.end(), 0.0);
@@ -179,11 +241,28 @@ public:
         matrixReturn = stateReturn = 0.0;
     }
 
+    // Only called for two cached, unedited clarinet fingerings. Move
+    // the complete wave state without allocating or duplicating the column.
+    bool continueClarinet (Bore& old) noexcept
+    {
+        if (!mount.clarinet || !old.mount.clarinet || !old.healthy() || !healthy()
+            || samplesPerM != old.samplesPerM || shunts.size() != old.shunts.size()
+            || shunts.size() != 24 || line.size() != old.line.size()) return false;
+        std::swap (mount, old.mount);
+        std::swap (*this, old);
+        for (std::size_t i = 0; i < shunts.size(); ++i)
+        {
+            shunts[i].target = mount.vents[i].opening;
+            old.shunts[i].target = old.mount.vents[i].opening;
+        }
+        return true;
+    }
+
     // Inlet pressure / Zc1 = current drive + feedback from prior samples.
     float feedback (bool waveguide) const noexcept
     {
         if (history.empty()) return 0.0f;
-        return static_cast<float> (waveguide ? (1.0 + mount.reflection) * line[sections.front().cursor].backward
+        return static_cast<float> ((waveguide || mount.acoustic) ? (1.0 + mount.reflection) * line[sections.front().cursor].backward
                                              : matrixReturn);
     }
 
@@ -196,7 +275,14 @@ public:
         if (!healthy()) return 0;
         if (fraction <= 0) return inletPressure;
         if (fraction >= 1) return sections.back().endPressure;
-        const double distance = fraction * double (line.size());
+        double distance = fraction * double (line.size());
+        if (mount.acoustic && mount.ventCount)
+        {
+            const double x = fraction * sections.back().endSamples;
+            const auto& s = *std::lower_bound (sections.begin(), sections.end(), x,
+                [] (const Section& part, double at) { return part.endSamples < at; });
+            distance = double (s.start) + double (s.delay) * std::clamp (1 - (s.endSamples - x) / s.span, 0., 1.);
+        }
         const auto i = static_cast<std::size_t> (distance);
         return std::lerp (pressureAtSample (i), pressureAtSample (i + 1), distance - double (i));
     }
@@ -214,21 +300,56 @@ public:
         return pressureAt (path / (mount.sounding + mount.extra));
     }
 
+    // Microphone on a line 25 cm from the bore axis. Use retarded time
+    // for each opening and a finite aperture bandwidth at the source.
+    double radiatedAt (double fraction) const noexcept
+    {
+        if (!mount.acoustic) return pickupAt (fraction);
+        if (!healthy() || !std::isfinite (fraction)) return 0;
+        const double mic = std::clamp (fraction, 0.0, 1.0) * mount.rest;
+        double result = 0;
+        for (const auto& port : ports)
+        {
+            if (port.signal.empty()) continue;
+            const double dx = mic - port.position;
+            const double distance = std::sqrt (dx * dx + 0.25 * 0.25);
+            const double lag = distance * samplesPerM;
+            // Two-point quadrature for the projected disk. Mean-square
+            // lateral offset a^2 / 4 gives the circular piston small-ka
+            // directivity 1 - (ka sin(theta))^2 / 8. Bell faces axially,
+            // side chimneys and embouchure face toward the mic line.
+            const double lateral = port.axial ? 0.25 : std::abs (dx);
+            const double spread = port.halfRadiusSamples * lateral / distance;
+            const auto sample = [&] (std::size_t back)
+            {
+                const auto size = port.signal.size();
+                return port.signal[sampleIndex >= back ? sampleIndex - back : sampleIndex + size - back];
+            };
+            const auto read = [&] (double time)
+            {
+                const auto n = static_cast<std::size_t> (time);
+                return std::lerp (sample (n), sample (n + 1), time - double (n));
+            };
+            result += 0.5 * (read (lag - spread) + read (lag + spread)) / distance;
+        }
+        return result;
+    }
+
     float process (float drive, bool waveguide) noexcept
     {
         if (!healthy()) return 0.0f;
         // Both models follow the same drive even when the selector changes.
-        const auto q1 = matrixSample (drive);
-        const auto q2 = waveguideSample (drive);
+        const auto q1 = mount.acoustic ? 0.0 : matrixSample (drive);
+        const auto q2 = waveguideSample (drive, mount.acoustic && !waveguide);
         if (!std::isfinite (matrixReturn) || !std::isfinite (stateReturn)
             || !std::isfinite (feedback (true)) || std::abs (matrixReturn) > 100
-            || std::abs (feedback (true)) > 100 || std::abs (q1 - q2) > 0.001)
+            || std::abs (feedback (true)) > 100 || (!mount.acoustic && std::abs (q1 - q2) > 0.001))
         {
             reset();
             failed = true;
             return 0;
         }
-        inletPressure = waveguide ? q2 : q1;
+        inletPressure = waveguide || mount.acoustic ? q2 : q1;
         return static_cast<float> (inletPressure);
     }
 
@@ -241,6 +362,8 @@ private:
         std::size_t cursor {};
         double gain = 1.0;
         double endPressure {};
+        int firstVent = -1;
+        double endSamples {}, span {};
     };
     std::vector<Section> sections;
     std::vector<Waves> line;
@@ -264,25 +387,255 @@ private:
         return wave (d).forward + wave (s.delay - d).backward;
     }
 
-    double waveguideSample (double drive) noexcept
+    // Approximate Kirchhoff's narrow-boundary-layer loss proportional
+    // to sqrt(s) using positive relaxation weights, integrated in log pole
+    // frequency. Each stage is a passive shelving lowpass. Each direction
+    // has independent state and the same radius and path length.
+    struct Wall
+    {
+        struct Shelf { double pole, mix; };
+        std::array<Shelf, 5> shelves {};
+        std::array<std::array<double, 5>, 2> memory {};
+        double coefficient = 1;
+        std::array<double, 2> residual {};
+        void reset() noexcept { memory = {}; residual = {}; }
+
+        void prepare (double rate, double length, double radius)
+        {
+            constexpr double pi = std::numbers::pi;
+            const double loss = 1.475 * std::sqrt (1.52e-5) * length / (347.23 * radius);
+            double frequency = 30;
+            for (auto& shelf : shelves)
+            {
+                const double omega = 2 * pi * frequency;
+                const double weight = loss * std::sqrt (omega) * std::log (6.0) / pi;
+                // Bilinear lowpass. The stored state is the integrator memory.
+                shelf = { omega / (2 * rate + omega), -std::expm1 (-weight) };
+                frequency *= 6;
+            }
+        }
+
+        double travel (double x, unsigned direction) noexcept
+        {
+            for (std::size_t i = 0; i < shelves.size(); ++i)
+            {
+                auto& m = memory[direction][i];
+                const auto [pole, mix] = shelves[i];
+                const double delta = x - m;
+                m += 2 * pole * delta;
+                x -= mix * (1 - pole) * delta;
+            }
+            // First-order allpass gives the remaining delay at DC without
+            // adding frequency-dependent attenuation to the feedback loop.
+            if (coefficient < 1)
+            {
+                const double y = coefficient * x + residual[direction];
+                residual[direction] = x - coefficient * y;
+                return y;
+            }
+            return x;
+        }
+    };
+
+    // Normalized flow U = Y * pressure + memory. Apply the bilinear
+    // transform to a series inertance for an open chimney, or a sealed
+    // volume compliance for a closed pad. Series resistance damps both.
+    struct Shunt
+    {
+        double admittance, pole, previous, memory {};
+        int next;
+        // Pressure loss at the small speaker key, linearized about the
+        // previous flow. Positive resistance dissipates acoustic energy.
+        double scale {}, base {}, reactance {}, lastFlow {};
+        // Parallel area approximation during key travel. The two passive
+        // loads keep independent memories. Only the open area radiates.
+        double closedY {}, closedPole {}, closedMemory {}, lift = 1, target = 1;
+        void updateResistance() noexcept
+        {
+            if (scale <= 0) return;
+            const double resistance = 0.015 + scale * std::abs (lastFlow);
+            admittance = previous = base / (resistance + reactance);
+            pole = (reactance - resistance) / (reactance + resistance);
+        }
+    };
+
+    struct Port
+    {
+        double position {}, scale {}, pole {}, last {}, filtered {};
+        bool axial {};
+        double halfRadiusSamples {};
+        std::vector<double> signal;
+        void reset() noexcept
+        {
+            last = filtered = 0;
+            std::fill (signal.begin(), signal.end(), 0.0);
+        }
+        void push (double flow, std::size_t index) noexcept
+        {
+            if (signal.empty()) return;
+            filtered += pole * ((flow - last) - filtered);
+            last = flow;
+            signal[index] = scale * filtered;
+        }
+    };
+
+    std::vector<Wall> walls;
+    std::vector<Shunt> shunts;
+    std::vector<Port> ports;
+    std::size_t sampleIndex {}, propagationSize {};
+    double samplesPerM {}, keyStep {};
+
+    void prepareAcoustics (double rate, double inletRadius)
+    {
+        samplesPerM = rate / 347.23;
+        keyStep = 1 / (0.006 * rate);
+        walls.resize (sections.size());
+        for (std::size_t i = 0; i < sections.size(); ++i)
+        {
+            const auto& s = sections[i];
+            const double fraction = s.span - double (s.delay);
+            walls[i].coefficient = fraction < 1e-9 ? 1 : (1 - fraction) / (1 + fraction);
+            walls[i].prepare (rate, s.span / samplesPerM, inletRadius / std::sqrt (s.impedance));
+        }
+        // Far-field monopole pressure rho * dU/dt / (4 pi r), normalized
+        // to the inlet wave impedance. Fixed 40 dB microphone preamp.
+        ports.clear();
+        propagationSize = std::size_t ((mount.rest + 0.50) * samplesPerM) + 3;
+        auto port = [&] (double position, double radius)
+        {
+            auto& out = ports.emplace_back();
+            out.axial = ports.size() == 1;
+            out.halfRadiusSamples = std::min (radius * 0.5, 0.25) * samplesPerM;
+            out.position = std::clamp (position, 0.0, mount.rest);
+            out.scale = mount.microphoneGain * 25 * inletRadius * inletRadius * samplesPerM;
+            out.pole = -std::expm1 (-1 / (samplesPerM * radius));
+            out.signal.resize (propagationSize);
+        };
+        const double bellRadius = inletRadius / std::sqrt (sections.back().impedance);
+        if (!mount.stopped) port (mount.rest, bellRadius);
+        else ports.emplace_back();
+        if (mount.embouchure) port (0, inletRadius);
+        else ports.emplace_back();
+        shunts.clear();
+        if (sections.size() < 2) return;
+        for (int i = 0; i < mount.ventCount && i < int (mount.vents.size()); ++i)
+        {
+            const auto& v = mount.vents[std::size_t (i)];
+            if (!(v.radius > 0 && v.chimney > 0) || !std::isfinite (v.position)) continue;
+            auto* closest = &sections.front();
+            const double x = v.position * samplesPerM;
+            for (auto& s : sections)
+            {
+                if (&s == &sections.back()) break;
+                if (std::abs (s.endSamples - x)
+                    < std::abs (closest->endSamples - x)) closest = &s;
+            }
+            const bool open = mount.clarinet || v.opening > 0;
+            const double ratio = inletRadius / v.radius;
+            const double z = ratio * ratio / (open && !mount.clarinet ? v.opening : 1);
+            const double reactance = open ? 2 * samplesPerM * (v.chimney + 1.4 * v.radius)
+                                          : 1 / (2 * samplesPerM * v.chimney);
+            constexpr double resistance = 0.015;
+            const double sign = open ? 1 : -1;
+            const double y = 1 / (z * (resistance + reactance));
+            shunts.push_back ({ y, sign * (reactance - resistance) / (reactance + resistance),
+                                sign * y, 0, closest->firstVent });
+            if (mount.clarinet)
+            {
+                auto& key = shunts.back();
+                const double compliance = 1 / (2 * samplesPerM * v.chimney);
+                key.closedY = 1 / (z * (resistance + compliance));
+                key.closedPole = (resistance - compliance) / (resistance + compliance);
+                key.lift = key.target = v.opening;
+            }
+            if (mount.clarinet && i == 0)
+            {
+                auto& speaker = shunts.back();
+                speaker.base = 1 / z;
+                speaker.reactance = reactance;
+                // 5 kPa reference pressure, estimated discharge coefficient 0.7.
+                speaker.scale = 5000 * z / (2 * 1.1769 * 347.23 * 347.23 * 0.7 * 0.7);
+            }
+            closest->firstVent = int (shunts.size()) - 1;
+            if (open) port (v.position, v.radius);
+            else ports.emplace_back();
+        }
+    }
+
+    double waveguideSample (double drive, bool pressureMatrix) noexcept
     {
         // Cache the two arriving waves before overwriting each ring slot.
         const double returning = line[sections.front().cursor].backward;
         double forward = drive + mount.reflection * returning;
+        if (mount.acoustic)
+        {
+            if (++sampleIndex == propagationSize) sampleIndex = 0;
+            if (mount.embouchure) ports[1].push (returning - forward, sampleIndex);
+        }
         for (std::size_t i = 0; i < sections.size(); ++i)
         {
             auto& section = sections[i];
             auto& slot = line[section.start + section.cursor];
             const double x = slot.forward;
-            slot.forward = section.gain * forward;
+            slot.forward = section.gain * (mount.acoustic ? walls[i].travel (forward, 0) : forward);
             if (i + 1 < sections.size())
             {
                 const auto& right = sections[i+1];
                 const double r = (right.impedance - section.impedance) / (right.impedance + section.impedance);
                 const double y = line[right.start + right.cursor].backward;
-                const double reflection = r * (x - y);
-                slot.backward = y + reflection;
-                forward = x + reflection;
+                const int first = section.firstVent;
+                double load = 0, memory = 0;
+                for (int j = first; j >= 0;)
+                {
+                    auto& vent = shunts[std::size_t (j)];
+                    vent.updateResistance();
+                    if (mount.clarinet)
+                    {
+                        vent.lift += std::clamp (vent.target - vent.lift, -keyStep, keyStep);
+                        load += std::lerp (vent.closedY, vent.admittance, vent.lift);
+                        memory += std::lerp (vent.closedMemory, vent.memory, vent.lift);
+                    }
+                    else
+                    {
+                        load += vent.admittance;
+                        memory += vent.memory;
+                    }
+                    j = vent.next;
+                }
+                double pressure;
+                if (pressureMatrix)
+                {
+                    // Local Q1 pressure-flow matrix. The shunt adds
+                    // Uleft - Uright = load * P + memory at equal P.
+                    const double leftY = 1 / section.impedance, rightY = 1 / right.impedance;
+                    pressure = (2 * (leftY * x + rightY * y) - memory) / (leftY + rightY + load);
+                }
+                else
+                {
+                    pressure = x + y + r * (x - y);
+                    if (first >= 0)
+                    {
+                        const double parallel = section.impedance * right.impedance /
+                                                (section.impedance + right.impedance);
+                        pressure = (pressure - parallel * memory) / (1 + parallel * load);
+                    }
+                }
+                slot.backward = pressure - x;
+                forward = pressure - y;
+                for (int j = first; j >= 0;)
+                {
+                    auto& vent = shunts[std::size_t (j)];
+                    const double flow = vent.admittance * pressure + vent.memory;
+                    vent.lastFlow = flow;
+                    vent.memory = vent.pole * flow + vent.previous * pressure;
+                    if (mount.clarinet)
+                    {
+                        const double closed = vent.closedY * pressure + vent.closedMemory;
+                        vent.closedMemory = vent.closedPole * closed - vent.closedY * pressure;
+                    }
+                    ports[2 + std::size_t (j)].push (flow * vent.lift, sampleIndex);
+                    j = vent.next;
+                }
             }
             else
             {
@@ -290,8 +643,11 @@ private:
                 filter1 = b[1]*x - a[1]*y + filter2;
                 filter2 = b[2]*x - a[2]*y;
                 slot.backward = y;
+                if (mount.acoustic && !mount.stopped)
+                    ports[0].push ((x - y) / section.impedance, sampleIndex);
             }
             section.endPressure = x + slot.backward;
+            if (mount.acoustic) slot.backward = walls[i].travel (slot.backward, 1);
             slot.backward *= section.gain;
             if (++section.cursor == section.delay) section.cursor = 0;
         }

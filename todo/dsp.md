@@ -1,6 +1,6 @@
 # DSP plan
 
-- [ ] [Timbre research and implementation plan](timbre.md) covers all 15 factory preset inlets, excitation timing, resonance and listening tests. Register-only audio preview ready. Further changes await listening feedback.
+- [ ] [Timbre research and implementation plan](timbre.md) covers all 15 factory preset inlets, excitation timing, resonance and listening tests. See the [proposed order](timbre.md#recommended-order) for improvements without pitch assistance or harmonic selection. The first implementation is in place. See [measurements and outstanding faults](timbre.md#verification-results).
 
 The [preset bank and verification results](plan.md#instrument-bore-research-log) cover both engines and the lock rules for measured geometry.
 
@@ -19,7 +19,7 @@ See the [shared plan](plan.md) and [acoustic theory](../docs/physmod-imp/theory.
 - [ ] Compare onset, register selection and pitch stability with recorded players across a wider range of blowing pressures.
 - [x] Compared the three-section impulse against the [updated MATLAB functions](../matlab/README.md) in GNU Octave 9.4. [ReferenceTest.cpp](../tests/ReferenceTest.cpp) passed at 32, 44.1, 48, 88.2, 96 and 192 kHz. The largest normalized C++ error was under 2.73 × 10⁻⁸. With the same IIR termination, the Q1 and Q2 complex spectra differed by less than 2.15 × 10⁻¹⁰ after normalization.
 - [x] Verified the 350 mm single-cylinder fixture at 44.1 kHz. [BoreTest.cpp](../tests/BoreTest.cpp) also exercises generated profiles at 3, 4, 128 and 257 sections. The last case checks the shared generator beyond the legacy 128-section limit.
-- [ ] Add thermoviscous losses and external radiation. The current microphones estimate normalized pressure at selected positions.
+- [x] Added approximate thermoviscous losses and external radiation for mapped instruments. See [mapped instrument path](../docs/physmod-imp/theory.md#mapped-instrument-path).
 - [x] The 0.4.1 development build of the hosted Debug VST3 passed the MIDI audio smoke test and UI automation and preset checks. The host reported finite stereo output.
 - [ ] Compare rendered audio for all four combinations in a DAW and test switching under sustained notes.
 
@@ -86,6 +86,8 @@ Velocity and mapped air drive a 5 ms envelope with synthesized drift and turbule
 In the original 0.5.0 comparison, for each of 465 isolated notes at 48 kHz and velocity 0.8, subtract the mean over 250–500 ms, apply a Hann window and measure the strongest bin as a share of power from 40 Hz up at 4 Hz resolution. Median shares were 0.344% for mouth pressure, 50.97% for left output and 40.12% for right output. The first four clarinet left peaks were 188, 196, 208 and 220 Hz. Six of 30 piccolo notes had no left bin above 10%. Some bassoon notes favor higher modes. Spectral concentration shows that the coupled model generates tones from aperiodic pressure. It does not establish intonation or realism.
 
 ### Mapped pitch
+
+Historical behavior before 0.8.0. The current voice has no target-frequency oscillator or selected-partial pickup.
 
 The Mouthpiece setting defaults to 0 cents. For a requested shift of c cents, the first active cylinder changes by L × (2^(-c/1200) − 1), where L includes the current vent correction and any valve or slide extension. This approximates a tuning adjustment for each fingering. A physical instrument with a fixed pull can shift different notes by different amounts. Very short inlet sections retain at least 5% of their length and pass any remaining shortening to the next cylinder. Both solvers use the adjusted path. The mapped player follows the reciprocal pitch ratio with 5 ms smoothing, independently of bend and vibrato. Unrestricted mode only changes the bore. The zero setting uses the existing factory cache. Nonzero settings use the background geometry builder.
 

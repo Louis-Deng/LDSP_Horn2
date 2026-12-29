@@ -1,5 +1,7 @@
 # Horn2 physical modeling plan
 
+Use the [instrument workflow and roadmap](instruments.md) for every new instrument or rebuild. The [clarinet study](clarinet.md) supersedes earlier clarinet geometry and tuning targets.
+
 [0.4.2 selective randomization](randomize.md).
 
 Horn2 is a monophonic MIDI instrument. It starts with Lip, Waveguide and 64 seeded segments. Both bore methods share geometry, air properties and radiation. Switch methods on a held note to compare them with the same excitation. The [theory](../docs/physmod-imp/theory.md) separates the three-cylinder MATLAB fixture from the playable geometry.
@@ -41,7 +43,7 @@ Each entry below is **length (mm) × inside diameter (mm) → characteristic imp
 | 1 Lissieu flute | 502.4 | 502.4 × 16 → 2.0325 |
 | 2 Assisi flute | 580 | 290 × 19.2 → 1.4114 · 290 × 15.7 → 2.1109 |
 | 3 Haka flute | 645 | 322.5 × 18.5 → 1.5203 · 322.5 × 16.7 → 1.8657 |
-| 4 Clarinet body | 509 | 28.5 × 14.7 → 2.4079 · 35 × 15.05 → 2.2972 · 340 × 14.5 → 2.4747 · 33.5 × 14.8 → 2.3754 · 39 × 16 → 2.0325 · 13.2 × 17.65 → 1.6702 · 19.8 × 20.3 → 1.2626 |
+| 4 Clarinet body (historical reduction) | 509 | 28.5 × 14.7 → 2.4079 · 35 × 15.05 → 2.2972 · 340 × 14.5 → 2.4747 · 33.5 × 14.8 → 2.3754 · 39 × 16 → 2.0325 · 13.2 × 17.65 → 1.6702 · 19.8 × 20.3 → 1.2626 |
 | 5 Soprano sax F4 | 396 | 99 × 12.21 → 3.4901 · 99 × 18.22 → 1.5674 · 99 × 24.24 → 0.8855 · 99 × 30.25 → 0.5686 |
 | 6 Oboe cone | 487 | 115.5 × 5.5 → 17.2005 · 115.5 × 8.5 → 7.2016 · 128 × 11.66 → 3.8271 · 128 × 14.99 → 2.3156 |
 | 7 Franck tenor | 2677.5 | 1659.5 × 9.4 → 5.8886 · 365 × 12.3 → 3.4392 · 513 × 23.4 → 0.9502 · 140 × 77.25 → 0.0872 |
@@ -112,7 +114,7 @@ Offsets in mm are measured inward from the left and right ends of the **modeled 
 | Preset | In / out (mm) | Evidence and limits |
 |---|---:|---|
 | Lissieu, Assisi, Haka flutes | 17 / 0 | [Roudabush, Table 2.4](https://scholarworks.iu.edu/iuswrrest/api/core/bitstreams/475287df-9e59-4518-80c8-740d41b210f6/content#page=30) reports sounding lengths, without individual cork offsets. [Wolfe, Smith & Green, 2003, Fig. 1](https://phys.unsw.edu.au/jw/reprints/stoppers.pdf) give a typical 17 mm stopper-to-embouchure separation for a transverse flute. This is a modern proxy. Extend the first cylinder by 17 mm to represent the space behind the embouchure, yielding cork-to-foot totals 519.4, 597 and 662 mm. Take the outlet at the foot for closed holes. |
-| Clarinet body | 0 / 54.3 | [Debut et al., Table 3](https://arxiv.org/pdf/physics/0309051#page=22) locate tone hole 1 at 543.7 mm from the reed tip. The modeled body runs from 89 to 598 mm, giving a first-open-hole approximation 598 − 543.7 = 54.3 mm from the right, assuming holes 2–24 closed. This is one fingering, not a fixed clarinet outlet. The actual reed lies upstream of the model. |
+| Clarinet body (historical reduction) | 0 / 54.3 | [Debut et al., Table 3](https://arxiv.org/pdf/physics/0309051#page=22) locate tone hole 1 at 543.7 mm from the reed tip. The modeled body runs from 89 to 598 mm, giving a first-open-hole approximation 598 − 543.7 = 54.3 mm from the right, assuming holes 2–24 closed. This is one fingering, not a fixed clarinet outlet. The actual reed lies upstream of the model. |
 | Soprano sax F4 | 0 / 0 | [Szwarcberg et al., Fig. 2](https://arxiv.org/pdf/2506.16220#page=7) already choose a 396 mm cone for F4. Use its two ends directly. |
 | Oboe cone | 19 / 0 | [De Lancie & Moennig, Fig. 1](https://patents.google.com/patent/US3161102A/en) locate the reed seat c 19 mm inside the body and flare start h 91 mm before the bell end. Extend the first cylinder by 19 mm to span b–h (506 mm total). The added section approximates the socket. The 487 mm active span ends at h before the omitted bell. |
 | Franck tenor and Fiebig alto | 0 / 0 | [Carter, pp. 97 and 99](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6) excludes the mouthpieces from sounding lengths. Use receiver and bell opening. The station 140 mm from the bell describes throat diameter, not the outlet. |
@@ -131,12 +133,12 @@ The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 suppo
 |---|---|---|
 | Lissieu | 62–86 | Six holes, half-hole D♯, forked accidentals |
 | Assisi and Haka | 62–86 | Six holes plus D♯ key |
-| Clarinet | 50–82 | 18 equivalent vents, third partial from 69 |
+| Clarinet | 50–82 | 24 measured drillings, speaker added for paired twelfths from 69 |
 | Soprano saxophone | 56–87 | 15 equivalent vents, octave break at 72 |
 | Oboe | 58–89 | 15 equivalent vents, octave break at 74 |
 | Tenor and alto trombones | 40–70 and 45–75 | Seven slide positions, partials 2–6 and 8 |
 
-[ToneHoles.h](../Source/Audio/Bore/ToneHoles.h) places effective vents by the equal-tempered length ratio for each interval. It subtracts a two-percent chimney correction from the station, assuming a half-diameter opening and effective chimney depth of 0.5% of the active span. The first open hole ends the resonator with this correction restored. Half holes and forks lower the result by one semitone where mapped. This approximation excludes downstream reflections, full tone-hole scattering and individual register vent acoustics. Slide positions scale all cylinder lengths together. Positions are relative to the current port span, including the previous clarinet outlet approximation.
+For the older equivalent maps, [ToneHoles.h](../Source/Audio/Bore/ToneHoles.h) places effective vents by the equal-tempered length ratio for each interval. It subtracts a two-percent chimney correction from the station, assuming a half-diameter opening and effective chimney depth of 0.5% of the active span. The first open hole ends the resonator with this correction restored. Half holes and forks lower the result by one semitone where mapped. This approximation excludes downstream reflections, full tone-hole scattering and individual register vent acoustics. Slide positions scale all cylinder lengths together. Positions are relative to the current port span, including the previous clarinet outlet approximation.
 
 Mapped MIDI keys select fingering, slide position and register. Only the partial changes the excitation frequency within a map. Airflow and tension shape the drive. The background bore rebuild can lag a fast note change. An unsupported note resets the monophonic voice at the MIDI event and silences the previous note.
 
@@ -271,7 +273,7 @@ Physics places Specific damping next to Advanced. The existing automation ID `at
 
 Pressure in measures from the left. Key mapping controls outlet behaviour independently of edited geometry and boundary type. All ten hole maps replace the blue Pressure out slider with an amber readout. Hole numbers count from the inlet. The amber dot sits directly above the first open tone hole. The chimney and fingering corrections in [ToneHoles](../Source/Audio/Bore/ToneHoles.h) affect the acoustic length while the displayed opening stays fixed. Teal disks identify fully open vents, hollow teal rings show closed vents and a teal bar shows partial opening. The separate orange finger display follows the [editor guide](ui.md#bore-profile). With all holes closed the span ends at the reference termination. The model approximates the vent network with one effective outlet. It does not compute radiation from every open hole.
 
-Both solvers ignore manual `outputMm` for those ten maps and keep the loaded bore’s reference trim, including the clarinet’s 54.3 mm. The stored parameter remains available to legacy sessions and returns to use with Unrestricted or any of the six brass maps. Microphone mounts stay at their resting positions when the fingering changes.
+Both solvers ignore manual `outputMm` for those ten maps and keep the loaded bore’s reference trim, with zero outlet trim for the rebuilt clarinet. The stored parameter remains available to legacy sessions and returns to use with Unrestricted or any of the six brass maps. Microphone mounts stay at their resting positions when the fingering changes.
 
 In the hosted Lissieu check, dragging the hidden outlet had no effect. Pressure in moved from 17 to 58.87 mm. Specific damping moved from 0 to 3.05 dB and double-click restored 0. Switching to Unrestricted brought the right handle back and dragging it set 121.19 mm. The final check ran without JUCE assertions. Nine standalone C++20 tests passed, including the first-open-hole rule and reference offsets in HoleTest.
 

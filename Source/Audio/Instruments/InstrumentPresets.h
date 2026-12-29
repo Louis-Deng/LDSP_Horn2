@@ -14,15 +14,18 @@ inline constexpr Preset bank[] {
     { Source::jet, "Lissieu flute", { { 519.4, 16 } }, 17 },
     { Source::jet, "Assisi flute", { { 307, 19.2 }, { 290, 15.7 } }, 17 },
     { Source::jet, "Haka flute", { { 339.5, 18.5 }, { 322.5, 16.7 } }, 17 },
-    { Source::reed, "Clarinet body", { { 28.5, 14.7 }, { 35, 15.05 }, { 340, 14.5 }, { 33.5, 14.8 },
-                         { 39, 16 }, { 13.2, 17.65 }, { 19.8, 20.3 } }, 0, 54.3 },
+    { Source::reed, "Clarinet body", { { 77, 14.8 }, { 28.5, 14.7 }, { 35, 15.05 }, { 340, 14.5 }, { 33.5, 14.8 },
+                         { 39, 16 }, { 13.2, 17.65 }, { 19.8, 20.3 }, { 66, 41.1 } } },
     { Source::reed, "Soprano sax F4", { { 99, 12.21 }, { 99, 18.22 }, { 99, 24.24 }, { 99, 30.25 } } },
     { Source::reed, "Oboe cone", { { 134.5, 5.5 }, { 115.5, 8.5 }, { 128, 11.66 }, { 128, 14.99 } }, 19 },
     { Source::lip, "Franck tenor", { { 1659.5, 9.4 }, { 365, 12.3 }, { 513, 23.4 }, { 140, 77.25 } } },
     { Source::lip, "Fiebig alto", { { 1229, 9.6 }, { 185.5, 11.9 }, { 447, 16.2 }, { 140, 61.25 } } },
     // Nominal orchestral models, not measurements of historic specimens.
-    { Source::jet, "Concert flute", { { 167, 18 }, { 510, 19 } }, 17 },
-    { Source::jet, "Piccolo", { { 149, 11 }, { 155, 10 } }, 9 },
+    // The nominal 660/295 mm half-wave spans included end effects.
+    // With jet transit, wall dispersion and radiation explicit, shorten
+    // both nominal headjoints by three inlet radii (shared empirical fit).
+    { Source::jet, "Concert flute", { { 140, 18 }, { 510, 19 } }, 17 },
+    { Source::jet, "Piccolo", { { 132.5, 11 }, { 155, 10 } }, 9 },
     { Source::reed, "English horn", { { 190, 6 }, { 200, 10 }, { 200, 14 }, { 200, 18 } } },
     { Source::reed, "Bassoon", { { 440, 5 }, { 700, 12 }, { 700, 23 }, { 700, 34 } } },
     { Source::lip, "Bb trumpet", { { 86, 9 }, { 1121, 11.64 }, { 147, 19.75 }, { 126, 48.25 } } },

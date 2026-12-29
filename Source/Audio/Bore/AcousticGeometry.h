@@ -1,0 +1,105 @@
+#pragma once
+#include <numbers>
+#include "../Instruments/InstrumentPresets.h"
+
+// Private solver geometry. Keep the published reductions in the editor
+// and never silently smooth or replace an edited/custom set of cylinders.
+namespace AcousticGeometry
+{
+using Tube = std::vector<Bore::Segment>;
+
+inline bool matchesBody (const Tube& body, int id)
+{
+    const auto& preset = Instruments::bank[id];
+    if (body.size() != preset.sections.size()) return false;
+    std::size_t i = 0;
+    for (const auto& cylinder : preset.sections)
+    {
+        const auto length = cylinder.lengthMm - (i == 0 ? preset.inputMm : 0);
+        if (std::abs (body[i].length * 1000 - length) > 1e-5 ||
+            std::abs (body[i].radius * 2000 - cylinder.diameterMm) > 1e-5) return false;
+        ++i;
+    }
+    return true;
+}
+
+// Endpoint quadrature samples the actual inlet and outlet diameters.
+// Length, start and end inside diameter in mm.
+inline void cone (Tube& tube, double length, double start, double end, int intervals)
+{
+    const auto dx = length * 0.001 / intervals;
+    for (int i = 0; i <= intervals; ++i)
+        tube.push_back ({ (i == 0 || i == intervals) ? 0.5 * dx : dx,
+                          std::lerp (start, end, double (i) / intervals) * 0.0005 });
+}
+
+// Returns the index of the movable tube (slide or valve block).
+inline std::size_t refine (Tube& body, int id)
+{
+    Tube result;
+    switch (id)
+    {
+        case 2: cone (result, 580, 19.2, 15.7, 12); break;
+        case 3: cone (result, 645, 18.5, 16.7, 12); break;
+        case 4:
+            // Table 3 endpoints, including the abrupt joint at 117.5 mm.
+            result.push_back (body.front());
+            cone (result, 28.5, 14.8, 14.6, 2);
+            cone (result, 35, 15.6, 14.5, 2);
+            result.push_back ({.340, .00725});
+            cone (result, 33.5, 14.5, 15.1, 2);
+            cone (result, 39, 15.1, 16.9, 3);
+            cone (result, 13.2, 16.9, 18.4, 1);
+            cone (result, 19.8, 18.4, 22.2, 2);
+            cone (result, 66, 22.2, 60, 6);
+            break;
+        case 5:
+            // Missing cone compliance: V = area * apex distance / 3.
+            // Equivalent chamber of bore area (4.6 mm radius).
+            result.push_back ({ .0046 / (3 * std::tan (1.74 * std::numbers::pi / 180)), .0046 });
+            cone (result, 396, 9.2, 9.2 + 792 * std::tan (1.74 * std::numbers::pi / 180), 16);
+            break;
+        case 6:
+            // Estimated double reed and staple leading to the 4 mm seat.
+            cone (result, 70, 2.1, 4, 3);
+            cone (result, 487, 4, 4 + 487 * 6.0 / 231, 16);
+            break;
+        case 11:
+            // Nominal orchestral lengths already include the inlet.
+            cone (result, 100, 2.4, 5, 4);
+            cone (result, 690, 5, 20, 18);
+            break;
+        case 12:
+            cone (result, 440, 3.5, 8, 8);
+            cone (result, 2100, 8, 39.5, 24);
+            break;
+        case 7: case 8: case 13: case 14: case 15:
+        {
+            // Estimated cup, throat and backbore inside the existing
+            // entry span. Preserve the closed tubing length and flare.
+            struct Mouth { double depth, cup, throat, back, bell; };
+            constexpr Mouth mouths[] {
+                { 26, 19, 6.5, 56, 120 }, { 23, 17, 5.8, 50, 102 },
+                { 15, 13, 3.8, 50, 80 }, { 30, 13, 4.6, 45, 125 },
+                { 38, 25, 8.5, 65, 180 }
+            };
+            const auto m = mouths[id < 9 ? id - 7 : id - 11];
+            result = { { m.depth * .001, m.cup * .0005 }, { .012, m.throat * .0005 } };
+            cone (result, m.back, m.throat, body.front().radius * 2000, 2);
+            auto entry = body.front();
+            entry.length -= (m.depth + 12 + m.back) * .001;
+            const auto variable = result.size() + (id >= 13 ? 1 : 0);
+            result.push_back (entry);
+            result.push_back (body[1]);
+            const double neck = 4000 * body[3].radius - m.bell;
+            cone (result, body[2].length * 1000, body[1].radius * 2000, neck, 12);
+            cone (result, body[3].length * 1000, neck, m.bell, 8);
+            body.swap (result);
+            return variable;
+        }
+        default: return 0;
+    }
+    body.swap (result);
+    return 0;
+}
+}

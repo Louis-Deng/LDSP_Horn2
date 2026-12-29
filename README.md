@@ -1,6 +1,8 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **0.8.0**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.0**.
+
+See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -14,7 +16,7 @@ Use the **Mouthpiece** knob at the top to tune from −50 to +50 cents in 0.1-ce
 
 Choose **Preset** to load one of [15 instrument models](todo/plan.md#15-orchestral-models-and-key-mapping). **Instrument type** selects the inlet and outlet conditions independently of excitation. Use **Key mapping** to pair the current bore with any map, or select **Unrestricted** to play MIDI 0–127 without automatic fingering. Changing microphone placement, pickup, damping, tuning, room or master output keeps the factory name. Changing the geometry, key mapping, instrument type, excitation, method or ports selects **Custom**. Changing segment count generates a new bore.
 
-Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot aligns with the first open hole or the unvented outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers use the same active span. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
+Above the bore, drag **Pressure in** from the left. For brass or Unrestricted, drag **Pressure out** from the right. With a tone-hole map, the outlet slider disappears. The label names the first open hole or the end of the column, and an amber dot aligns with the first open hole or the unvented outlet. Arrow keys move 1 mm, Shift+arrow moves 0.01 mm and double-click resets that distance. Both solvers keep the downstream column beyond the first open hole. The marker indicates the fingering. The solver includes separate open and closed vent loads. **Segment details** opens the full bore table. Type a length or diameter in millimetres or adjust either slider. The total must stay between 1 and 6000 mm.
 
 See the [playing chart](docs/physmod-imp/fingerings.csv) and [technique notes](todo/plan.md#7-segment-editing-and-playable-notes). Play concert MIDI pitches. The active key appears in orange with its note name and MIDI number, for example C4 (60). For woodwinds, **Fingers** shows the index, middle and ring fingers of each hand. Orange disks show presses, a bar indicates partial coverage and hollow gray rings show lifted fingers. This schematic omits thumbs, little fingers and auxiliary keys. On the bore, teal disks, rings and bars show open, closed and partially open vents. Unsupported notes leave a held playable note sounding. Preset edits retain the instrument map. Reset returns to unrestricted Custom playback.
 
@@ -26,7 +28,7 @@ In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The d
 
 Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
 
-The monophonic prototype reads pressure at the selected positions. An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity shapes the attack on mapped instruments. In Unrestricted mode it sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. The player favors a broad register. Bore feedback determines the sounding pitch, which can differ from the displayed note. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
+On mapped instruments the stereo signal combines 95% external radiation with 5% local pressure. Mono uses the exterior field at the outlet. The model sums delayed contributions from the bell, open vents and flute embouchure. The editor displays the original cylinder reductions. Matching factory bodies use additional inlet and taper detail internally. Edited bodies use their supplied dimensions. See the [measurements and limitations](todo/timbre.md#verification-results). An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity shapes the attack on mapped instruments. In Unrestricted mode it sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. The player favors a broad register. Bore feedback determines the sounding pitch, which can differ from the displayed note. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
@@ -38,7 +40,7 @@ All 15 factory key maps respond to MIDI 1.0 controls on the playing channel. Hol
 
 | Message | Default | Effect |
 | --- | --- | --- |
-| CC11 Expression | 80 | Sets blowing pressure. Zero fades to silence. Values above 110 overblow the five flute maps to the octave. |
+| CC11 Expression | 80 | Sets blowing pressure. Zero fades to silence. Values above 110 shorten effective jet travel on flutes. The resulting register depends on the bore. |
 | CC1 Modulation | 0 | Adds a breath pulse and vibrato up to about ±15 cents on flutes, ±12 on reeds and ±10 on brass. |
 | CC14 Vibrato Rate | 64 | Sets speed from 3 to 8 Hz. The default is about 5.5 Hz. |
 | Pitch wheel | 8192 | Bends through partial venting on woodwinds, slide travel on trombones and lip adjustment on fixed brass. |
@@ -51,11 +53,17 @@ Assignments are saved with the plugin state and apply to all playing channels. T
 
 ### Piccolo sustain
 
-Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and back. The [pressure curve](todo/dsp.md#piccolo-mouth-pressure) changes jet speed and the balance of the resonant modes. The same octave transition applies to the concert, Lissieu, Assisi and Haka flutes.
+Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and back. The [pressure curve](todo/dsp.md#piccolo-mouth-pressure) changes jet speed and the balance of the resonant modes. The other four flutes use the same pressure control. An octave transition is possible and varies with fingering.
 
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.0.0
+
+- **Only the clarinet received the measured reconstruction.** It uses a 652 mm equivalent bore, 24 measured drillings including the register vent, reconstructed key linkages and pressure-driven reed feedback. The [Debug VST3 study](todo/clarinet.md) covers all 33 concert notes.
+- The other 14 reconstructions are [planned](todo/instruments.md). Earlier shared waveguide, radiation and player changes and preliminary flute and piccolo adjustments are included in this release and can affect existing sessions.
+- Standing waves determine pitch. Equal-tempered deviations are reported for reference. The model preserves natural intonation without pitch assist or harmonic selection.
 
 ### 0.8.0
 

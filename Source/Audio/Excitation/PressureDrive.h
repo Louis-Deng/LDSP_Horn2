@@ -69,44 +69,84 @@ class PressureDrive
         }
     };
 
+    // Effective loaded values. Width is the dimensionless Bernoulli
+    // coefficient. Pressure for one full travel is in units of 5 kPa.
+    struct Reed
+    {
+        double hz = 2700, q = 0.65, width = 0.35, closing = 1.0;
+        double constriction = 0;
+    };
+
 public:
-    void setRegister (double centre, double rate) noexcept
+    void setRegister (double centre, double rate, int instrument = 0) noexcept
     {
-        player.setRegister (centre, rate);
-    }
-    void inheritRegister (const PressureDrive& other) noexcept
-    {
-        player = other.player;
+        clarinet = instrument == 4;
+        player.setRegister (centre, rate, clarinet ? 1.3 : 0.8);
+        if (!player.enabled()) relaxed = 0;
+        relaxation = -std::expm1 (-2 * std::numbers::pi * centre / rate);
+        // Provisional family parameters, shared across all fingerings.
+        // Double blades have an additional flow-dependent pressure drop
+        // in the narrow channel between the blades.
+        switch (instrument)
+        {
+            case 4:  blade = { 2700, 0.65, 0.25, 1, 0 }; break; // clarinet
+            case 5:  blade = { 1850, 0.80, 0.42, 0.95, 0 }; break; // soprano sax
+            case 6:  blade = { 3150, 0.90, 0.23, 1.20, 5 }; break; // oboe
+            case 11: blade = { 2450, 0.90, 0.27, 1.15, 4 }; break; // English horn
+            case 12: blade = { 1450, 0.85, 0.31, 1.05, 3 }; break; // bassoon
+            default: blade = {};
+        }
+        jetLength = instrument == 10 ? 0.0028 : 0.004;
     }
 
     double flow (MouthPressure::Sample air, double returning, double rate, double focus,
                  double reedMix, double jetMix, double lipRestHz, double pitchRatio = 1,
-                 bool flute = false, double octaveMix = 0) noexcept
+                 bool flute = false, double octaveMix = 0, double opening = 1, double softSupport = 0) noexcept
     {
         const double p = air.pressure;
+        // Restore incident wave scaling from the mount reflection.
+        const double wave = returning * std::lerp (0.5, -25.0, jetMix);
+        const bool mapped = player.enabled();
+        const double motion = mapped ? player.step (wave, pitchRatio) : 0;
+        // Effective compliance of a paired blade in a narrow staple.
+        relaxed += relaxation * (motion - relaxed);
+        // The measured clarinet load needs no second relaxation pole.
+        const double apertureMotion = clarinet ? 2 * motion
+                                    : (blade.constriction > 0 ? 42 : 6) * relaxed;
         const double delta = p * std::lerp (1.1, 0.55, reedMix) - returning;
         const double force = std::clamp (delta - previousFlow, -2.0, 2.0);
         const double k = std::numbers::pi / rate;
         const double lipHz = lipRestHz * (0.85 + 0.35 * focus);
         const double lipTravel = lips.step (force * (5000.0 / 1152.0), k * lipHz, 0.30);
-        // Effective loaded damping (see measured comparison in todo/dsp.md).
-        const double reedTravel = reed.step (force, k * 2700, 1.0 / 0.65);
-        const double lipGap = 0.077 * std::clamp (1.0 + lipTravel, 0.0, 7.0);
-        const double reedGap = 0.35 * std::clamp (1.0 - 0.12 * focus - reedTravel, 0.0, 2.0);
-        const double gap = std::lerp (lipGap, reedGap, reedMix);
+        // Estimated clarinet lip support lowers the reed closing pressure
+        // and input loading at soft dynamics. Shared by all fingerings.
+        const double support = clarinet ? softSupport : 0;
+        const double closing = blade.closing * (1 - 0.15 * support);
+        const double reedTravel = reed.step (force / closing, k * blade.hz, 1.0 / blade.q);
+        // The returning disturbance changes the aperture. Flow still
+        // requires pressure across the valve, and stops at contact.
+        const double lipGap = 0.077 * std::clamp (1.0 + lipTravel + 22 * motion, 0.0, 7.0);
+        const double reedGap = blade.width * std::clamp (1.0 - 0.12 * focus - reedTravel
+                                                      + apertureMotion, 0.0, 2.0);
+        const double area = opening * std::lerp (lipGap, reedGap, reedMix);
+        // Series quadratic losses add in inverse squared conductance.
+        const double gap = area / std::sqrt (1 + reedMix * blade.constriction * area * area);
         // Solve the Bernoulli flow with instantaneous normalized inlet load.
         const double mag = std::abs (delta);
         const double flow = gap > 0 ? 2 * gap * mag / (std::sqrt (gap * gap + 4 * mag) + gap) : 0;
         previousFlow = std::copysign (flow, delta);
 
         // Bernoulli jet speed at nominal 25 m/s. A perturbation crosses
-        // 4 mm at half the jet speed. Fractional delay avoids pitch steps.
+        // the lip-to-edge distance at half the jet speed.
         const double band = 1.0 + 2.8 * focus * focus;
         // Flute p is mouth gauge pressure in kPa. Bernoulli jet speed
         // uses air density 1.2 kg/m^3 before the pressure reaches the edge.
         const double speed = flute ? std::sqrt (2000 * std::max (0.0, p) / 1.2)
                                      : 25 * std::sqrt (std::max (0.0, p)) * (1.0 + 2.2 * focus);
-        const double delay = std::clamp (0.008 * rate / std::max (speed, 8.0), 1.0, double (history.size() - 2));
+        // Raising pressure and narrowing the jet shorten transit time
+        // continuously, without imposing an octave on the feedback.
+        const double travel = jetLength * (1 - 0.18 * octaveMix);
+        const double delay = std::clamp (2 * travel * rate / std::max (speed, 8.0), 1.0, double (history.size() - 2));
         const auto lag = static_cast<std::size_t> (delay);
         auto at = [&] (std::size_t n) { return history[(cursor + history.size() - n) % history.size()]; };
         const double convected = std::lerp (at (lag), at (lag + 1), delay - double (lag));
@@ -115,28 +155,21 @@ public:
         // wave. The factor 25 restores that scale at the edge.
         smooth += 1.0 / (1.0 + rate / (2 * std::numbers::pi * 900.0 * band)) * (returning - smooth);
         dc += 1.0 / (1.0 + rate / (2 * std::numbers::pi * 400.0 * band)) * (smooth - dc);
-        history[cursor] = std::clamp (smooth - dc, -0.1, 0.1);
+        history[cursor] = std::clamp (smooth - dc - (6.0 / 25.0) * motion, -0.1, 0.1);
         cursor = (cursor + 1) % history.size();
-        const double split = std::tanh (0.10 + 0.12 * air.turbulence - 25.0 * convected);
-        double jet = 0.3 * p * (split - 0.1);
-        double valve = previousFlow;
-        if (player.enabled())
-        {
-            // An open inlet reverses pressure and exposes only 4% of
-            // the incoming wave. Restore that scale for the jet branch.
-            const double wave = returning * std::lerp (0.5, -25.0, jetMix);
-            const double motion = player.step (wave, pitchRatio * (flute ? 1 + octaveMix : 1));
-            const double active = std::tanh (5 * p);
-            // Breath powers a saturating response to the selected band.
-            // Keep broadband resistive loading when the breath stops.
-            valve = 0.12 * previousFlow - 0.15 * returning
-                  + 0.09 * active * std::tanh (8 * motion);
-            jet = 0.12 * jet + 0.025 * active * std::tanh (9 * motion);
-        }
+        const double offset = 0.10 + 0.12 * air.turbulence;
+        const double split = std::tanh (offset - 25.0 * convected);
+        const double jet = opening * 0.3 * p * (split - std::tanh (0.1));
+        // Relaxed embouchure dissipates residual bore energy at rest.
+        const double load = (clarinet ? 0.07 - 0.02 * support : 0.08) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
+        const double valve = mapped ? previousFlow - load * returning : previousFlow;
         return std::lerp (valve, jet, jetMix);
     }
 
 private:
+    bool clarinet {};
+    Reed blade;
+    double jetLength = 0.004, relaxation {}, relaxed {};
     PlayerMode player;
     Valve lips, reed;
     double previousFlow {}, smooth {}, dc {};

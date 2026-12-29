@@ -32,6 +32,13 @@ public:
         double pressure = 1, pitch = 1, admittance = 0, octave = 0;
     };
 
+    // Embouchure follows the smoothed expression command independently of
+    // the tongue envelope and vibrato. Full soft response at CC11 = 48.
+    double softSupport() const noexcept
+    {
+        return std::clamp ((1 - current.expression) / 0.22, 0.0, 1.0);
+    }
+
     bool flute() const noexcept { return family == Instruments::Source::jet; }
 
     void start (const Technique::Note& note, double sampleRate, int map) noexcept

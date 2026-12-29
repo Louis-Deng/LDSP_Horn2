@@ -1,5 +1,7 @@
 # Horn2 task index
 
+Use the [instrument workflow and roadmap](instruments.md) for every new instrument or rebuild. The [clarinet study](clarinet.md) supersedes earlier clarinet geometry and tuning targets.
+
 [Instrument bore research log](plan.md#instrument-bore-research-log).
 
 [0.4.2 selective randomization](randomize.md).

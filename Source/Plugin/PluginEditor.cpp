@@ -1152,7 +1152,7 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         {
             const auto first = ToneHoles::firstOpen (preset, note.openMask);
             if (first < Technique::holeCount (preset))
-                outlet = "Hole " + juce::String (first + 1);
+                outlet = "Hole " + juce::String (preset == 4 ? 24 - first : first + 1);
             else
                 outlet = body == Source::stopped ? "Closed" : body == Source::jet ? "Foot" : "Bell";
         }
@@ -1308,7 +1308,8 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         {
             // Display the vent itself. Chimney and fork corrections extend
             // the acoustic length without moving the physical opening.
-            const float vent = note.openMask ? holeX (ToneHoles::firstOpen (preset, note.openMask))
+            const auto front = ToneHoles::firstOpen (preset, note.openMask);
+            const float vent = front < map.holes ? holeX (front)
                                              : outputMarker.markerX();
             g.setColour (juce::Colour (0xffefb36e));
             g.drawLine (vent, centre - 24, vent, centre - 10, 2);
@@ -1320,11 +1321,25 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
             const float hx = holeX (hole);
             const bool halfOpen = note.playable && (note.halfMask & bit);
             const bool fullyOpen = note.playable && (note.openMask & bit) && !halfOpen;
+            float hy = centre;
+            if (preset == 4)
+            {
+                // Stagger adjacent key drillings without moving their axial stations.
+                if (hole == 7 || hole == 11 || hole == 17) hy += 10;
+                if (hole == 12) hy -= 10;
+                if (hole == 0)
+                {
+                    g.setColour (fullyOpen ? teal : secondary);
+                    g.drawText (fullyOpen ? "Register open" : "Register closed",
+                                juce::roundToInt (hx) - 61, juce::roundToInt (centre) + 13,
+                                122, 20, juce::Justification::centred);
+                }
+            }
             g.setColour (fullyOpen ? teal : recess);
-            g.fillEllipse (hx - 4, centre - 4, 8, 8);
+            g.fillEllipse (hx - 4, hy - 4, 8, 8);
             g.setColour (teal);
-            if (halfOpen) g.fillRect (hx - 1, centre - 4, 2.0f, 8.0f);
-            g.drawEllipse (hx - 4, centre - 4, 8, 8, 1.4f);
+            if (halfOpen) g.fillRect (hx - 1, hy - 4, 2.0f, 8.0f);
+            g.drawEllipse (hx - 4, hy - 4, 8, 8, 1.4f);
         }
     }
     if (rejected)

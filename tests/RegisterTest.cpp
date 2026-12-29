@@ -3,7 +3,7 @@
 #include "../Source/Audio/Bore/PlayingBore.h"
 #include <cassert>
 
-static auto render (int id, int fingering, int label, bool waveguide)
+static auto render (int id, int fingering, int label, bool waveguide, int expression = 80)
 {
     const auto& preset = Instruments::bank[id];
     Profile profile;
@@ -21,7 +21,7 @@ static auto render (int id, int fingering, int label, bool waveguide)
     auto note = Technique::lookup (id, fingering);
     note.concertMidi = label;
     voice.noteOn (label, 0.8f, id, note);
-    voice.setSustainControls (80, 0, 64, 8192);
+    voice.setSustainControls (expression, 0, 64, 8192);
     std::vector<float> audio (24000);
     for (auto& x : audio)
     {
@@ -53,6 +53,19 @@ int main()
             const auto audio = render (id, low, low, waveguide);
             assert (audio == render (id, low, low + 4, waveguide));
             assert (cycles (audio) > 0);
+
+            // Exercise every register without feeding the display label
+            // into the geometry builder, source, or microphone model.
+            int last = 0;
+            for (int key = low; key <= Technique::mapFor (id).highest; ++key)
+            {
+                const auto note = Technique::lookup (id, key);
+                if (!note.playable || note.harmonic == last) continue;
+                last = note.harmonic;
+                const int cc = waveguide ? 104 : 48;
+                const auto original = render (id, key, key, waveguide, cc);
+                assert (original == render (id, key, key + 7, waveguide, cc));
+            }
         }
         // Same label and register, shorter column from opening a vent.
         const int closed = cycles (render (4, 50, 50, waveguide));

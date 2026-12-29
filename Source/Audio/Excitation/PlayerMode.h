@@ -7,8 +7,9 @@
 class PlayerMode
 {
 public:
-    void setRegister (double centre, double rate) noexcept
+    void setRegister (double centre, double rate, double bandwidth = 0.8) noexcept
     {
+        damping = bandwidth;
         g = std::tan (std::numbers::pi * centre / rate);
     }
 
@@ -17,7 +18,6 @@ public:
     double step (double input, double ratio) noexcept
     {
         const double k = g * ratio;
-        constexpr double damping = 0.8;
         const double band = (velocity + k * (input - displacement))
                           / (1 + k * (k + damping));
         displacement += 2 * k * band;
@@ -26,5 +26,5 @@ public:
     }
 
 private:
-    double g {}, velocity {}, displacement {};
+    double damping = 0.8, g {}, velocity {}, displacement {};
 };

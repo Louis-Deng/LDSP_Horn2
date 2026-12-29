@@ -124,7 +124,15 @@ Each generated length contributes to a cumulative boundary position $x_i$. The n
 
 ### Added attenuation
 
-For total one-way loss $A$ in dB and $N$ physical sections, each section transmits pressure with gain $g=10^{-A/(20N)}$ in each direction. For an effective interval that groups $m$ physical sections, Q2 applies $g^m$ in each direction and Q1 multiplies the round-trip delay term by $g^{2m}$. At zero added loss the outlet filter retains its calibrated gain. This scalar model omits frequency-dependent wall losses.
+For total one-way loss $A$ in dB and $N$ physical sections, each section transmits pressure with gain $g=10^{-A/(20N)}$ in each direction. For an effective interval that groups $m$ physical sections, Q2 applies $g^m$ in each direction and Q1 multiplies the round-trip delay term by $g^{2m}$. At zero added loss the outlet filter retains its calibrated gain. This scalar control is independent of the wall model below.
+
+### Mapped instrument path
+
+For a mapped bore, [Bore.h](../../Source/Audio/Bore/Bore.h) propagates two traveling waves through each delay and applies five passive relaxation filters per direction. The weights approximate the square-root frequency dependence of boundary-layer loss and scale with length divided by radius. Open chimneys contribute series resistance and inertance. Closed pad cavities contribute compliance with series resistance. Vents that round to the same sample share a junction.
+
+Q1 solves the pressure and flow equations locally to avoid a high-order polynomial with all wall and vent poles. For incident pressures $x,y$, adjacent admittances $Y_L,Y_R$, and total side flow $Y_v p+m$, conservation gives $p=(2Y_L x+2Y_R y-m)/(Y_L+Y_R+Y_v)$. Q2 uses the equivalent reflection coefficient and parallel impedance. Both use the same delay and filter states. The unmounted reference retains its global Q1 polynomial.
+
+The exterior microphone sums delayed, differentiated port flow with spherical spreading. The two-point aperture approximation models the leading angular dependence of a circular piston. The microphone line is 0.25 m off axis. The folded brass path and mutual radiation between vents remain simplified. Fixed broadband trims compensate for normalized pressure scales. The model does not predict calibrated sound pressure level.
 
 ## Literature
 
