@@ -67,15 +67,36 @@ Bassoon,6,45,19.85,1.32052,0,0,Composite estimate
 Bassoon,7,325,22.25,1.05101,0,0,Composite estimate
 Bassoon,8,612,29.6,0.593859,0,0,Composite estimate
 Bassoon,9,298,35.4,0.415203,0,0,Composite estimate
-Bb trumpet,1,86,9,6.42365,0,0,Nominal model
-Bb trumpet,2,1121,11.64,3.84026,0,0,Nominal model
-Bb trumpet,3,147,19.75,1.33393,0,0,Nominal model
-Bb trumpet,4,126,48.25,0.223497,0,0,Nominal model
-Horn in F,1,300,9,6.42365,0,0,Nominal model
-Horn in F,2,2400,12,3.6133,0,0,Nominal model
-Horn in F,3,800,24,0.903326,0,0,Nominal model
-Horn in F,4,200,85,0.072016,0,0,Nominal model
-BBb tuba,1,500,14,2.65467,0,0,Nominal model
-BBb tuba,2,2500,20,1.30079,0,0,Nominal model
-BBb tuba,3,1800,44,0.268758,0,0,Nominal model
-BBb tuba,4,700,114,0.0400366,0,0,Nominal model
+Bb trumpet,1,14,16.46,1.92047,0,0,Yamaha plus estimated assembly
+Bb trumpet,2,6,3.65,39.0554,0,0,Yamaha plus estimated assembly
+Bb trumpet,3,66,8.7,6.8743,0,0,Yamaha plus estimated assembly
+Bb trumpet,4,230,11.65,3.83367,0,0,Yamaha plus estimated assembly
+Bb trumpet,5,250,11.65,3.83367,0,0,Yamaha plus estimated assembly
+Bb trumpet,6,32,11.65,3.83367,0,0,Yamaha plus estimated assembly
+Bb trumpet,7,32,11.65,3.83367,0,0,Yamaha plus estimated assembly
+Bb trumpet,8,32,11.65,3.83367,0,0,Yamaha plus estimated assembly
+Bb trumpet,9,300,12.3,3.43919,0,0,Yamaha plus estimated assembly
+Bb trumpet,10,318,31,0.541432,0,0,Yamaha plus estimated assembly
+Bb trumpet,11,120,123,0.0343919,0,0,Yamaha plus estimated assembly
+Horn in F,1,27,17.48,1.70288,0,0,Yamaha plus estimated assembly
+Horn in F,2,6,3.98,32.8474,0,0,Yamaha plus estimated assembly
+Horn in F,3,35,7.3,9.76385,0,0,Yamaha plus estimated assembly
+Horn in F,4,620,12,3.6133,0,0,Yamaha plus estimated assembly
+Horn in F,5,430,12,3.6133,0,0,Yamaha plus estimated assembly
+Horn in F,6,44,12,3.6133,0,0,Yamaha plus estimated assembly
+Horn in F,7,44,12,3.6133,0,0,Yamaha plus estimated assembly
+Horn in F,8,44,12,3.6133,0,0,Yamaha plus estimated assembly
+Horn in F,9,1120,21,1.17985,0,0,Yamaha plus estimated assembly
+Horn in F,10,1070,45,0.256946,0,0,Yamaha plus estimated assembly
+Horn in F,11,260,305,0.00559329,0,0,Yamaha plus estimated assembly
+BBb tuba,1,35,32.06,0.506221,0,0,Yamaha plus estimated assembly
+BBb tuba,2,12,8.1,7.93043,0,0,Yamaha plus estimated assembly
+BBb tuba,3,53,13,3.07879,0,0,Yamaha plus estimated assembly
+BBb tuba,4,570,18.5,1.52028,0,0,Yamaha plus estimated assembly
+BBb tuba,5,250,18.5,1.52028,0,0,Yamaha plus estimated assembly
+BBb tuba,6,60,18.5,1.52028,0,0,Yamaha plus estimated assembly
+BBb tuba,7,60,18.5,1.52028,0,0,Yamaha plus estimated assembly
+BBb tuba,8,60,18.5,1.52028,0,0,Yamaha plus estimated assembly
+BBb tuba,9,2380,52,0.192424,0,0,Yamaha plus estimated assembly
+BBb tuba,10,1580,165,0.0191117,0,0,Yamaha plus estimated assembly
+BBb tuba,11,440,443,0.0026513,0,0,Yamaha plus estimated assembly

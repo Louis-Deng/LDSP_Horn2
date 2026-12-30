@@ -246,15 +246,15 @@ I checked the published [music21 10.5.3 distribution](https://pypi.org/project/m
 | [Piccolo](flutes.md) | 74–103 | 269.8 | 262 mm body plus 7.8 mm equivalent inlet, 8 mm cork |
 | English horn | 52–83 | 790 | Conical double reed |
 | Bassoon | 34–65 | 2540 | Unfolded conical double reed |
-| B♭ trumpet | 52–82 | 1480 | Three valves, B♭2 fundamental |
-| Horn in F | 35–65 | 3700 | F side only, three valves |
-| BB♭ tuba | 28–58 | 5500 | Three valves, B♭0 fundamental |
+| [B♭ trumpet](valved-brass.md) | 52–82 | 1400 | Three valves, B♭2 fundamental |
+| [Horn in F](valved-brass.md) | 35–65 | 3700 | F side only, three valves |
+| [BB♭ tuba](valved-brass.md) | 28–58 | 5500 | Three valves, B♭0 fundamental |
 
-These seven are nominal models. Lengths approximate the half-wave scale at the reference fundamental, rounded for representative construction and end effects. Diameters and segment breaks are engineering estimates guided by the prior flute, oboe, trumpet and trombone reductions. The B♭ trumpet uses the straight tube diameter and two flare sections from the [Morrison and Worland reduction](https://par.nsf.gov/servlets/purl/10391391#page=3). The piccolo offset scales the existing 17 mm proxy. The woodwind maps use equivalent vents and octave overblowing, not mechanical finger charts. No new measured bore datasets were available. The upper limits describe the implemented registers. They do not establish concert intonation.
+The original nominal models have been revised. See the [double reed](double-reeds.md), [flute](flutes.md) and [valved brass](valved-brass.md) studies for the measurements, remaining estimates and observed intonation. The upper limits describe the implemented registers.
 
 #### Length, boundaries and microphone position
 
-For the [Carter trombones](trombones.md), each leg adds L × (2^(n/12) − 1)/2, where L includes the exposed mouthpiece and n is position minus one. Seventh-position hand travel is about 567 mm for tenor and 417 mm for alto. The receiver and flare stay unchanged. For valved brass, add the compensated length to the second section. The sequence for lowering by 0–6 semitones is open, 2, 1, 12, 23, 13, 123. Real valve combinations require tuning corrections. Segment details preserves the resting dimensions while the diagram shows the live total.
+For the [Carter trombones](trombones.md), each leg adds L × (2^(n/12) − 1)/2, where L includes the exposed mouthpiece and n is position minus one. Seventh-position hand travel is about 567 mm for tenor and 417 mm for alto. The receiver and flare stay unchanged. For factory valved brass, add each engaged loop to its own port. Custom bodies use a lumped extension. The sequence for lowering by 0–6 semitones is open, 2, 1, 12, 23, 13, 123. Combined valve lengths remain uncompensated. Segment details preserves the resting dimensions while the diagram shows the live total.
 
 Both solvers use the selected pressure reflection coefficient at the drive plane. Open and corked transverse instruments use −0.96 at the active opening, reed valves +0.98 and lip valves +1. The custom Open / stopped option reflects +0.98 at the far end unless an earlier vent opens. These are simplified lossy boundaries. The physical cork behind the embouchure is outside the active column.
 

@@ -208,7 +208,7 @@ double LDSP_Horn2AudioProcessor::editSegment (int index, bool diameter, double m
     auto sections = fullGeometry (state);
     if (index < 0 || size_t (index) >= sections.size() || !std::isfinite (mm)) return mm;
     auto& section = sections[size_t (index)];
-    mm = std::clamp (mm, 0.001, diameter ? 200.0 : 6000.0);
+    mm = std::clamp (mm, 0.001, diameter ? 500.0 : 6000.0);
     if (diameter) section.radius = mm / 2000;
     else
     {
@@ -654,7 +654,7 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
                 for (auto row : rows)
                 {
                     const double l = row["length"], r = row["radius"];
-                    if (!(l > 0 && l <= 6 && r > 0 && r <= 0.1)) break;
+                    if (!(l > 0 && l <= 6 && r > 0 && r <= 0.25)) break;
                     restored.push_back ({ l, r });
                     total += l * 1000;
                 }

@@ -1,8 +1,8 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.5**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.6**.
 
-See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The [soprano saxophone study](todo/soprano.md) documents Phase 1. The [double-reed study](todo/double-reeds.md) covers the oboe, English horn and bassoon in Phase 2. The [modern flute study](todo/flutes.md) covers Phase 3. The [historical flute study](todo/early-flutes.md) covers Phase 4 and the [trombone study](todo/trombones.md) covers Phase 5.
+See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The [soprano saxophone study](todo/soprano.md) documents Phase 1. The [double-reed study](todo/double-reeds.md) covers the oboe, English horn and bassoon in Phase 2. The [modern flute study](todo/flutes.md) covers Phase 3. The [historical flute study](todo/early-flutes.md) covers Phase 4 and the [trombone study](todo/trombones.md) covers Phase 5. The [valved brass study](todo/valved-brass.md) covers Phase 6.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -58,6 +58,10 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.0.6
+
+The B♭ trumpet, horn in F and BB♭ tuba use separate mouthpieces, fixed valve loops and expanding bells. Stronger [lip response](todo/brass-flutter.md) restores some attack buzz while retaining the measured register ordering. The editor highlights the active ports. Combined valves retain their physical tuning offsets. See the [valved brass comparison](todo/valved-brass.md) for the remaining low-register discrepancies.
 
 ### 1.0.5
 

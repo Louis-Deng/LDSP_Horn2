@@ -12,6 +12,7 @@ static_assert (Instruments::count + 1 == Technique::maps.size());
 inline std::size_t variableSection (int map, std::size_t count)
 {
     if (Technique::slideMap (map) && count == 11) return 4;
+    if (Technique::valveMap (map) && count == 11) return 5;
     return Technique::valveMap (map) && count > 1 ? 1 : 0;
 }
 
@@ -69,19 +70,30 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
         const double diameter = std::sqrt (inlet.major * inlet.minor);
         sections.insert (sections.begin(), { mount.aperture, diameter * .0005 });
     }
+    if (factory && Technique::valveMap (map))
+    {
+        mount.valveBody = map;
+        mount.valveMask = int (note.valves);
+    }
     if (factory && Technique::slideMap (map)) mount.slide = int (index);
     for (auto s : sections) mount.rest += s.length;
     mount.sounding = mount.rest;
     const double untuned = mount.rest;
     if (note.lengthRatio > 1)
     {
-        const auto last = mount.slide >= 0 ? index + 2 : index;
+        const bool ports = factory && Technique::valveMap (map);
+        const auto last = ports ? index + 3 : mount.slide >= 0 ? index + 2 : index;
         for (std::size_t i = 0; i <= last; ++i) mount.loopEnd += sections[i].length;
         mount.extra = mount.rest * (note.lengthRatio - 1);
         if (mount.slide >= 0)
         {
             sections[index].length += mount.extra * .5;
             sections[last].length += mount.extra * .5;
+        }
+        else if (ports)
+        {
+            for (int v = 0; v < 3; ++v)
+                sections[index + 1 + v].length += mount.rest * Technique::valveExtension (map, note.valves, v);
         }
         else sections[index].length += mount.extra;
     }

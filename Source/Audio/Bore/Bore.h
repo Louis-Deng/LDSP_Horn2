@@ -26,6 +26,7 @@ public:
         double rest {}, sounding {}, loopEnd {}, extra {};
         bool acoustic {}, embouchure {};
         int slide = -1; // first of two moving legs, separated by the bow
+        int valveBody {}, valveMask {}; // cached valved brass only
         int flickVent = -1;
         unsigned registerMask {}; // moving key network, bits identify nonlinear octave/register vents
         double aperture {}; // effective transverse inlet length in metres
@@ -269,7 +270,11 @@ public:
     {
         const bool sliding = mount.slide >= 0 && mount.slide == old.mount.slide
                           && std::abs (mount.rest - old.mount.rest) < 1e-8;
-        if ((!sliding && !mount.movingKeys()) || std::abs (mount.aperture - old.mount.aperture) > 1e-12
+        // A lip slur on unchanged tubing keeps the full travelling wave.
+        // Distinct valve routes use the voice's short path crossfade.
+        const bool sameValves = mount.valveBody && mount.valveBody == old.mount.valveBody
+                             && mount.valveMask == old.mount.valveMask;
+        if ((!sliding && !sameValves && !mount.movingKeys()) || std::abs (mount.aperture - old.mount.aperture) > 1e-12
             || mount.registerMask != old.mount.registerMask || !old.healthy() || !healthy()
             || samplesPerM != old.samplesPerM || shunts.size() != old.shunts.size()
             || shunts.size() != std::size_t (mount.ventCount) || line.size() != old.line.size()) return false;

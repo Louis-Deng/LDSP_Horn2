@@ -28,7 +28,10 @@ int main()
                 if (slideMap (id)) assert (note.position >= 1 && note.position <= 7);
                 else assert (note.position == 0 && note.valves <= 7);
                 const int fundamental = roots[id];
-                assert (std::lround (fundamental + 12 * std::log2 (note.harmonic / note.lengthRatio)) == key);
+                // Combined valve paths are physically short of an ideal chromatic extension.
+                constexpr int steps[] { 0, 2, 1, 3, 3, 5, 4, 6 };
+                const int lower = slideMap (id) ? note.position - 1 : steps[note.valves];
+                assert (fundamental + std::lround (12 * std::log2 (note.harmonic)) - lower == key);
             }
         }
         assert (count == expected[id]);

@@ -33,9 +33,17 @@ inline constexpr Preset bank[] {
     { Source::jet, "Piccolo", { { 98, 10 }, { 172, 11.5 } }, 8 },
     { Source::reed, "English horn", { { 28, 4.4 }, { 28, 3.1 }, { 75, 4.6 }, { 299, 8.75 }, { 305, 15.05 }, { 95, 21.05 }, { 36, 35.5 }, { 32, 35 } } },
     { Source::reed, "Bassoon", { { 28, 7.45 }, { 27, 3.6 }, { 295, 6.9 }, { 482, 13.65 }, { 328, 18.4 }, { 45, 19.85 }, { 325, 22.25 }, { 612, 29.6 }, { 298, 35.4 } } },
-    { Source::lip, "Bb trumpet", { { 86, 9 }, { 1121, 11.64 }, { 147, 19.75 }, { 126, 48.25 } } },
-    { Source::lip, "Horn in F", { { 300, 9 }, { 2400, 12 }, { 800, 24 }, { 200, 85 } } },
-    { Source::lip, "BBb tuba", { { 500, 14 }, { 2500, 20 }, { 1800, 44 }, { 700, 114 } } }
+    // Lip plane to bell. Cup, throat, backbore, leadpipe, tuning section,
+    // three ports, return and two flare sections. See todo/valved-brass.md.
+    { Source::lip, "Bb trumpet", { { 14, 16.46 }, { 6, 3.65 }, { 66, 8.7 },
+        { 230, 11.65 }, { 250, 11.65 }, { 32, 11.65 }, { 32, 11.65 }, { 32, 11.65 },
+        { 300, 12.3 }, { 318, 31 }, { 120, 123 } } },
+    { Source::lip, "Horn in F", { { 27, 17.48 }, { 6, 3.98 }, { 35, 7.3 },
+        { 620, 12 }, { 430, 12 }, { 44, 12 }, { 44, 12 }, { 44, 12 },
+        { 1120, 21 }, { 1070, 45 }, { 260, 305 } } },
+    { Source::lip, "BBb tuba", { { 35, 32.06 }, { 12, 8.1 }, { 53, 13 },
+        { 570, 18.5 }, { 250, 18.5 }, { 60, 18.5 }, { 60, 18.5 }, { 60, 18.5 },
+        { 2380, 52 }, { 1580, 165 }, { 440, 443 } } }
 };
 inline constexpr double maxLengthMm = 6000.0;
 inline constexpr int count = int (std::size (bank)) - 1;

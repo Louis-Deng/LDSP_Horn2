@@ -42,6 +42,21 @@ inline constexpr std::array<Map, 16> maps {{
 
 inline constexpr bool slideMap (int id) { return id == 7 || id == 8; }
 inline constexpr bool valveMap (int id) { return id >= 13 && id <= 15; }
+
+// Incremental lengths relative to the open tube. Combined valves
+// retain the shortfall of fixed loops. No automatic slide corrections.
+inline double valveExtension (int id, unsigned mask, int valve)
+{
+    constexpr double lengths[][4] {
+        { 1400, 175, 85, 280 },
+        { 3700, 450, 220, 740 },
+        { 5500, 673, 327, 1065 }
+    };
+    if (!valveMap (id) || valve < 0 || valve >= 3 || !(mask & (1u << valve))) return 0;
+    const auto& dimensions = lengths[id - 13];
+    return dimensions[valve + 1] / dimensions[0];
+}
+
 inline constexpr Map mapFor (int preset)
 {
     return preset >= 0 && preset < int (maps.size()) ? maps[static_cast<unsigned> (preset)]
@@ -129,19 +144,23 @@ inline Note lookup (int preset, int midi)
     else
     {
         // Nearest semitones for harmonics 2..8. Choose the shortest usable
-        // tubing extension. Slide brass retains the natural seventh.
+        // tubing extension. Retain the natural seventh.
         constexpr int partials[] { 0, 0, 12, 19, 24, 28, 31, 34, 36 };
         const int fundamental = fundamentalMidi (preset, midi);
         for (int h = 2; h <= 8; ++h)
         {
-            if (h == 7 && valveMap (preset)) continue;
             const int lower = fundamental + partials[h] - midi;
             if (lower < 0 || lower > 6) continue;
             note.harmonic = h;
             note.position = slideMap (preset) ? lower + 1 : 0;
             constexpr unsigned valveMasks[] { 0, 2, 1, 3, 6, 5, 7 };
-            if (valveMap (preset)) note.valves = valveMasks[lower];
-            note.lengthRatio = std::exp2 (double (lower) / 12.0);
+            if (valveMap (preset))
+            {
+                note.valves = valveMasks[lower];
+                for (int valve = 0; valve < 3; ++valve)
+                    note.lengthRatio += valveExtension (preset, note.valves, valve);
+            }
+            else note.lengthRatio = std::exp2 (double (lower) / 12.0);
             note.tension = 0.21f + 0.105f * float (h - 2);
             note.air = 0.88f + 0.045f * float (h - 2);
             return note;

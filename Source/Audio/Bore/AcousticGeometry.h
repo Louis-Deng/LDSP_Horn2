@@ -140,24 +140,24 @@ inline std::size_t refine (Tube& body, int id)
         case 7: case 8: return trombone (body);
         case 13: case 14: case 15:
         {
-            // Estimated cup, throat and backbore inside the existing
-            // entry span. Preserve the closed tubing length and flare.
-            struct Mouth { double depth, cup, throat, back, bell; };
-            constexpr Mouth mouths[] {
-                { 15, 13, 3.8, 50, 80 }, { 30, 13, 4.6, 45, 125 },
-                { 38, 25, 8.5, 65, 180 }
-            };
-            const auto m = mouths[id - 13];
-            result = { { m.depth * .001, m.cup * .0005 }, { .012, m.throat * .0005 } };
-            cone (result, m.back, m.throat, body.front().radius * 2000, 2);
-            auto entry = body.front();
-            entry.length -= (m.depth + 12 + m.back) * .001;
-            const auto variable = result.size() + (id >= 13 ? 1 : 0);
-            result.push_back (entry);
-            result.push_back (body[1]);
-            const double neck = 4000 * body[3].radius - m.bell;
-            cone (result, body[2].length * 1000, body[1].radius * 2000, neck, 12);
-            cone (result, body[3].length * 1000, neck, m.bell, 8);
+            const auto cup = body[0], throat = body[1];
+            // Funnel on the F horn, rounded bowls on trumpet and tuba.
+            if (id == 14)
+                flare (result, cup.length, cup.radius, throat.radius, 4, 1.);
+            else
+                for (double scale : { 1., .82, .54 })
+                    result.push_back ({ cup.length / 3, cup.radius * scale });
+            result.push_back (throat);
+            flare (result, body[2].length, throat.radius, body[2].radius, 5, 1.);
+            flare (result, body[3].length, body[2].radius, body[3].radius, 12, 1.);
+            const auto variable = result.size();
+            result.insert (result.end(), body.begin() + 4, body.begin() + 8);
+            flare (result, body[8].length, body[7].radius, body[8].radius, 20, 1.);
+            flare (result, body[9].length, body[8].radius, body[9].radius, 28, 1.65);
+            // Effective open area with a relaxed hand in the horn bell.
+            const auto outlet = body[10].radius * (id == 14 ? .80 : 1.);
+            flare (result, body[10].length, body[9].radius, outlet, 14, 2.7);
+            result.back().radius = outlet;
             body.swap (result);
             return variable;
         }

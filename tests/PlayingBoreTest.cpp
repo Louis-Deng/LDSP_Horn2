@@ -75,6 +75,12 @@ int main()
                     assert (ToneHoles::firstOpen (id, note.openMask) ==
                             ToneHoles::firstOpen (id, note.openMask & ~mask));
                 }
+                else if (Technique::valveMap (id))
+                {
+                    assert (mount.valveBody == (pass ? 0 : id));
+                    assert (std::abs (path / rest - note.lengthRatio) < 1e-9);
+                    if (note.valves == 7) assert (path < rest * std::sqrt (2.0));
+                }
                 else assert (Technique::fundamentalMidi (id, key) + std::lround (interval) == key);
                 assert (note.concertMidi == key);
             }

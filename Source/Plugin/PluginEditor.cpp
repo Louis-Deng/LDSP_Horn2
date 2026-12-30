@@ -426,7 +426,7 @@ class LDSP_Horn2AudioProcessorEditor::SegmentWindow final : public juce::Documen
                                   + (isDiameter ? " diameter in mm" : " length in mm"));
                 slider->setSliderStyle (juce::Slider::LinearHorizontal);
                 slider->setTextBoxStyle (juce::Slider::TextBoxRight, false, 86, 28);
-                slider->setRange (0.001, isDiameter ? 200.0 : Instruments::maxLengthMm, 0.001);
+                slider->setRange (0.001, isDiameter ? 500.0 : Instruments::maxLengthMm, 0.001);
                 slider->setSkewFactorFromMidPoint (isDiameter ? 18.0 : 50.0);
                 slider->setNumDecimalPlacesToDisplay (3);
                 slider->setScrollWheelEnabled (false);
@@ -1070,7 +1070,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     const bool pairedSlide = Technique::slideMap (preset)
                           && inputMarker.getValue() < 1e-6 && outputMarker.getValue() < 1e-6
                           && AcousticGeometry::matchesBody (segments, preset);
-    std::array<juce::Rectangle<float>, 2> activeSections;
+    const bool ports = Technique::valveMap (preset)
+                    && inputMarker.getValue() < 1e-6 && outputMarker.getValue() < 1e-6
+                    && AcousticGeometry::matchesBody (segments, preset);
+    std::array<juce::Rectangle<float>, 3> activeSections;
     const double sounding = Flute::historical (preset)
         ? rest + (horn.profile().type == Instruments::Source::jet && AcousticGeometry::matchesBody (horn.profile().activeGeometry(), preset)
                   ? Flute::inlet (preset).depth * .001 : 0.)
@@ -1082,7 +1085,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     {
         const auto index = std::size_t (&s - segments.data());
         const bool extends = index == moving || (pairedSlide && index == moving + 2);
-        const double base = s.length + (extends ? extension / (pairedSlide ? 2 : 1) : 0.);
+        const double added = ports ? rest * Technique::valveExtension (preset, note.valves, int (index) - 5)
+                                   : extends ? extension / (pairedSlide ? 2 : 1) : 0.;
+        const double base = s.length + added;
+        if (ports && index < 4) return base;
         if (pairedSlide && index < moving) return base;
         if (std::abs (remaining) < 1e-12) return base;
         const double beforeInlet = std::min (skip, base);
@@ -1104,7 +1110,13 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         const auto end = inlet + static_cast<float> (distance * scale);
         const auto r = static_cast<float> (section.radius * radialScale);
         const auto width = end - x;
-        if (variable && &section == &segments[moving])
+        if (ports)
+        {
+            const auto port = int (&section - segments.data()) - 5;
+            if (port >= 0 && port < 3 && (!note.valves || (note.valves & (1u << port))))
+                activeSections[std::size_t (port)] = { x, centre - r, width, 2 * r };
+        }
+        else if (variable && &section == &segments[moving])
             activeSections[0] = { x, centre - r, width, 2 * r };
         if (variable && pairedSlide && &section == &segments[moving + 2])
             activeSections[1] = { x, centre - r, width, 2 * r };

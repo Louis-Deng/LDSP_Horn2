@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Instruments/Flute.h"
+#include "../Instruments/Brass.h"
 #include "PlayerMode.h"
 #include <algorithm>
 #include <array>
@@ -83,14 +84,17 @@ public:
                       double reedDamping = 0.9, double reedGain = 1.85, double span = 0,
                       int lipRegister = 0) noexcept
     {
-        slide = instrument == 7 || instrument == 8;
+        brass = instrument == 7 || instrument == 8 || (instrument >= 13 && instrument <= 15);
         transverse = Flute::uses (instrument) && span > 0;
         reedResponse = instrument == 5 || instrument == 6 || instrument == 11 || instrument == 12;
         reedMotion = reedGain;
         mappedReed = instrument == 4 || reedResponse;
-        lowLip = slide && lipRegister == 2;
-        const double lipDamping = lowLip ? .50 : lipRegister == 3 ? .38 : lipRegister == 4 ? .24 : .16;
-        const double damping = slide ? lipDamping : Flute::historical (instrument) ? .72
+        lipCoupling = Brass::coupling (instrument, lipRegister);
+        lowLip = brass && lipRegister == 2;
+        const double lipDamping = lowLip ? (instrument >= 13 ? .375 : .50)
+                                : lipRegister == 3 ? (instrument == 15 ? .21 : .38)
+                                : lipRegister == 4 ? .24 : .16;
+        const double damping = brass ? lipDamping : Flute::historical (instrument) ? .72
                              : transverse ? (span <= 2.1 ? 0.32 : 0.43)
                              : reedResponse ? reedDamping : mappedReed ? 1.3 : 0.8;
         player.setRegister (centre, rate, damping);
@@ -141,8 +145,8 @@ public:
         // returning-wave motion. In the low register the dynamic part
         // leads the pressure through a leaky velocity estimate.
         const double lipMotion = lowLip ? 2.4 * (motion - relaxed) : motion;
-        const double lipGap = slide
-            ? std::clamp (.018 + .0004 * lipTravel + (.34 + .04 * softSupport) * lipMotion, 0., .24)
+        const double lipGap = brass
+            ? std::clamp (.018 + .0004 * lipTravel + (lipCoupling + .04 * softSupport) * lipMotion, 0., .24)
             : 0.077 * std::clamp (1.0 + lipTravel + 22 * motion, 0.0, 7.0);
         const double reedGap = blade.width * std::clamp (1.0 - 0.12 * focus - reedTravel
                                                       + apertureMotion, 0.0, 2.0);
@@ -192,13 +196,14 @@ public:
         }
         cursor = (cursor + 1) % history.size();
         // Relaxed embouchure dissipates residual bore energy at rest.
-        const double load = (slide ? .018 : (mappedReed ? 0.07 - 0.02 * support : 0.08)) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
+        const double load = (brass ? .018 : (mappedReed ? 0.07 - 0.02 * support : 0.08)) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
         const double valve = mapped ? previousFlow - load * returning : previousFlow;
         return std::lerp (valve, jet, jetMix);
     }
 
 private:
-    bool lowLip {}, slide {};
+    double lipCoupling = .34;
+    bool lowLip {}, brass {};
     bool transverse {};
     double edge {};
     double reedMotion {};
