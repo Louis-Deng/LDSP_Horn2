@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SlideDelay.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -24,6 +25,7 @@ public:
         bool stopped = false;
         double rest {}, sounding {}, loopEnd {}, extra {};
         bool acoustic {}, embouchure {};
+        int slide = -1; // first of two moving legs, separated by the bow
         int flickVent = -1;
         unsigned registerMask {}; // moving key network, bits identify nonlinear octave/register vents
         double aperture {}; // effective transverse inlet length in metres
@@ -116,6 +118,18 @@ private:
         if (mount.acoustic && mount.rest > total + 1e-6) return;
         // Allow space for the round-trip polynomial, its two filter states
         // and the independent rounding of three legacy fixture cylinders.
+        // The input geometry describes the extended path. Keep only
+        // its fixed part here. SlideDelay supplies the remaining travel.
+        if (mount.slide >= 0)
+        {
+            if (!mount.acoustic || std::size_t (mount.slide) + 2 >= geometry.size()
+                || !std::isfinite (mount.extra) || mount.extra < 0 || mount.extra >= total)
+                return;
+            total -= mount.extra;
+            // Preserve the two leg indices even when a cup segment is
+            // shorter than a sample. Fractional spans are assigned below.
+            if (total * samplesPerMetre < double (geometry.size())) return;
+        }
         const double samples = std::round (total * samplesPerMetre);
         if (!std::isfinite (samples) || samples >= static_cast<double> (history.max_size() / 4)) return;
         const auto end = std::max<std::size_t> (geometry.size() > 1 ? 2 : 1,
@@ -128,11 +142,13 @@ private:
         for (std::size_t i = 0; i < geometry.size(); ++i)
         {
             position += geometry[i].length;
+            if (isLeg (i)) position -= mount.extra * .5;
             // Round cumulative boundaries so tiny segments collapse, rather
             // than extending the bore. Leave a sample for each endpoint.
             const auto boundary = i + 1 == geometry.size() ? end
                 : std::clamp (static_cast<std::size_t> (std::round (position * samplesPerMetre)),
-                              std::size_t { 1 }, end - 1);
+                              mount.slide >= 0 ? used + 1 : std::size_t { 1 },
+                              mount.slide >= 0 ? end - (geometry.size() - i - 1) : end - 1);
             const auto delay = fixture
                 ? std::max<std::size_t> (1, static_cast<std::size_t> (std::round (geometry[i].length * samplesPerMetre)))
                 : boundary - used;
@@ -141,7 +157,7 @@ private:
             const double ratio = geometry.front().radius / geometry[i].radius;
             const double impedance = ratio * ratio;
             if (!(impedance > 0) || !std::isfinite (impedance)) return;
-            if (!mount.ventCount && !sections.empty() && std::abs (sections.back().impedance - impedance) <=
+            if (mount.slide < 0 && !mount.ventCount && !sections.empty() && std::abs (sections.back().impedance - impedance) <=
                                       std::numeric_limits<double>::epsilon() * impedance)
                 sections.back().delay += delay;
             else
@@ -151,7 +167,7 @@ private:
             pending = 1.0;
             used += delay;
         }
-        if (mount.acoustic && mount.ventCount && total * samplesPerMetre >= double (sections.size()))
+        if (mount.acoustic && (mount.ventCount || mount.slide >= 0) && total * samplesPerMetre >= double (sections.size()))
         {
             // Use the existing vent splits, giving vent locations priority
             // over coincident taper steps. Each delay needs a causal sample.
@@ -230,6 +246,7 @@ public:
         if (mount.acoustic)
         {
             for (auto& wall : walls) wall.reset();
+            if (mount.slide >= 0) slide.reset (mount.extra * .5 * samplesPerM);
             startKeys();
             for (auto& shunt : shunts)
             {
@@ -250,10 +267,20 @@ public:
     // the complete wave state without allocating or duplicating the column.
     bool continueFingering (Bore& old) noexcept
     {
-        if (!mount.movingKeys() || std::abs (mount.aperture - old.mount.aperture) > 1e-12
+        const bool sliding = mount.slide >= 0 && mount.slide == old.mount.slide
+                          && std::abs (mount.rest - old.mount.rest) < 1e-8;
+        if ((!sliding && !mount.movingKeys()) || std::abs (mount.aperture - old.mount.aperture) > 1e-12
             || mount.registerMask != old.mount.registerMask || !old.healthy() || !healthy()
             || samplesPerM != old.samplesPerM || shunts.size() != old.shunts.size()
             || shunts.size() != std::size_t (mount.ventCount) || line.size() != old.line.size()) return false;
+        // Keep the destination wall-loss coefficients for the new
+        // path while the active waves and filter memories travel together.
+        if (sliding)
+            for (int offset : { 0, 2 })
+            {
+                const auto i = std::size_t (mount.slide + offset);
+                std::swap (walls[i].shelves, old.walls[i].shelves);
+            }
         std::swap (mount, old.mount);
         std::swap (*this, old);
         startKeys();
@@ -279,7 +306,7 @@ public:
         if (fraction <= 0) return inletPressure;
         if (fraction >= 1) return sections.back().endPressure;
         double distance = fraction * double (line.size());
-        if (mount.acoustic && mount.ventCount)
+        if (mount.acoustic && (mount.ventCount || mount.slide >= 0))
         {
             const double x = fraction * sections.back().endSamples;
             const auto& s = *std::lower_bound (sections.begin(), sections.end(), x,
@@ -295,7 +322,7 @@ public:
     // with distance rolloff instead of moving the microphone to that hole.
     double pickupAt (double fraction) const noexcept
     {
-        if (mount.rest <= 0) return pressureAt (fraction);
+        if (mount.rest <= 0 || mount.slide >= 0) return pressureAt (fraction);
         const double x = fraction * mount.rest;
         if (x > mount.sounding)
             return pressureAt (1) / (1 + (x - mount.sounding) / 0.25);
@@ -486,6 +513,12 @@ private:
     std::vector<Shunt> shunts;
     std::vector<Port> ports;
     std::size_t sampleIndex {}, propagationSize {};
+    SlideDelay slide;
+    bool isLeg (std::size_t index) const noexcept
+    {
+        return mount.slide >= 0 && (int (index) == mount.slide || int (index) == mount.slide + 2);
+    }
+
     double samplesPerM {}, keyStep {};
     int flickRemaining {};
 
@@ -504,13 +537,15 @@ private:
     {
         samplesPerM = rate / 347.23;
         keyStep = 1 / (0.006 * rate);
+        if (mount.slide >= 0) slide.prepare (mount.rest, samplesPerM);
         walls.resize (sections.size());
         for (std::size_t i = 0; i < sections.size(); ++i)
         {
             const auto& s = sections[i];
             const double fraction = s.span - double (s.delay);
             walls[i].coefficient = fraction < 1e-9 ? 1 : (1 - fraction) / (1 + fraction);
-            walls[i].prepare (rate, s.span / samplesPerM, inletRadius / std::sqrt (s.impedance));
+            const double length = s.span / samplesPerM + (isLeg (i) ? mount.extra * .5 : 0);
+            walls[i].prepare (rate, length, inletRadius / std::sqrt (s.impedance));
         }
         // Far-field monopole pressure rho * dU/dt / (4 pi r), normalized
         // to the inlet wave impedance. Fixed 40 dB microphone preamp.
@@ -584,6 +619,7 @@ private:
         double forward = drive + mount.reflection * returning;
         if (mount.acoustic)
         {
+            if (mount.slide >= 0) slide.advance (mount.extra * .5 * samplesPerM);
             if (flickRemaining > 0 && --flickRemaining == 0)
                 shunts[std::size_t (mount.flickVent)].target = 0;
             if (++sampleIndex == propagationSize) sampleIndex = 0;
@@ -665,6 +701,12 @@ private:
             }
             section.endPressure = x + slot.backward;
             if (mount.acoustic) slot.backward = walls[i].travel (slot.backward, 1);
+            if (isLeg (i))
+            {
+                const auto channel = unsigned (int (i) - mount.slide);
+                slot.forward = slide.pass (slot.forward, channel);
+                slot.backward = slide.pass (slot.backward, channel + 1);
+            }
             slot.backward *= section.gain;
             if (++section.cursor == section.delay) section.cursor = 0;
         }

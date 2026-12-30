@@ -33,6 +33,38 @@ inline void cone (Tube& tube, double length, double start, double end, int inter
                           std::lerp (start, end, double (i) / intervals) * 0.0005 });
 }
 
+// Sample a curved radius profile at cell centres. Keep the rim
+// radius exact for the radiation filter at the pressure-release end.
+inline void flare (Tube& tube, double length, double from, double to, int count, double power)
+{
+    for (int i = 0; i < count; ++i)
+    {
+        const double u = (i + .5) / count;
+        tube.push_back ({ length / count, std::lerp (from, to, std::pow (u, power)) });
+    }
+}
+
+inline std::size_t trombone (Tube& body)
+{
+    Tube result;
+    // Rounded bowl, short throat and expanding backbore. Body lengths
+    // already exclude the shank insertion from the mouthpipe.
+    const auto cup = body[0], throat = body[1], back = body[2];
+    result.push_back ({ cup.length / 3, cup.radius });
+    result.push_back ({ cup.length / 3, cup.radius * .78 });
+    result.push_back ({ cup.length / 3, cup.radius * .48 });
+    result.push_back (throat);
+    flare (result, back.length, throat.radius, back.radius, 4, 1.);
+    result.push_back (body[3]);
+    const auto leg = result.size();
+    result.insert (result.end(), body.begin() + 4, body.begin() + 9);
+    flare (result, body[9].length, body[8].radius, body[9].radius, 24, 1.5);
+    flare (result, body[10].length, body[9].radius, body[10].radius, 11, 2.5);
+    result.back().radius = body[10].radius;
+    body.swap (result);
+    return leg;
+}
+
 // Returns the index of the movable tube (slide or valve block).
 inline std::size_t refine (Tube& body, int id)
 {
@@ -105,17 +137,17 @@ inline std::size_t refine (Tube& body, int id)
                   body.back().radius * 2000, 6);
             result.push_back (body.back());
             break;
-        case 7: case 8: case 13: case 14: case 15:
+        case 7: case 8: return trombone (body);
+        case 13: case 14: case 15:
         {
             // Estimated cup, throat and backbore inside the existing
             // entry span. Preserve the closed tubing length and flare.
             struct Mouth { double depth, cup, throat, back, bell; };
             constexpr Mouth mouths[] {
-                { 26, 19, 6.5, 56, 120 }, { 23, 17, 5.8, 50, 102 },
                 { 15, 13, 3.8, 50, 80 }, { 30, 13, 4.6, 45, 125 },
                 { 38, 25, 8.5, 65, 180 }
             };
-            const auto m = mouths[id < 9 ? id - 7 : id - 11];
+            const auto m = mouths[id - 13];
             result = { { m.depth * .001, m.cup * .0005 }, { .012, m.throat * .0005 } };
             cone (result, m.back, m.throat, body.front().radius * 2000, 2);
             auto entry = body.front();

@@ -18,8 +18,16 @@ inline constexpr Preset bank[] {
                          { 39, 16 }, { 13.2, 17.65 }, { 19.8, 20.3 }, { 66, 41.1 } } },
     { Source::reed, "Soprano sax", { { 20, 12.8 }, { 24, 7.2 }, { 590, 27.12 }, { 50, 49.5 }, { 27, 72 } } },
     { Source::reed, "Oboe cone", { { 24, 4.1 }, { 46, 3.375 }, { 212, 7.4 }, { 235, 14.15 }, { 63, 20 }, { 32, 26 } } },
-    { Source::lip, "Franck tenor", { { 1659.5, 9.4 }, { 365, 12.3 }, { 513, 23.4 }, { 140, 77.25 } } },
-    { Source::lip, "Fiebig alto", { { 1229, 9.6 }, { 185.5, 11.9 }, { 447, 16.2 }, { 140, 61.25 } } },
+    // Carter 4896 and 5946. Cup, throat, backbore, mouthpipe, legs
+    // and bow, receiver, neck and bell. See todo/trombones.md.
+    { Source::lip, "Franck tenor", {
+        { 26.5, 22.8 }, { 9.5, 5.2 }, { 46, 8.4 }, { 20, 10.2 },
+        { 741, 9.4 }, { 105, 10.4 }, { 741, 9.4 }, { 28.5, 10.4 },
+        { 365, 12.3 }, { 513, 34.5 }, { 140, 120 } } },
+    { Source::lip, "Fiebig alto", {
+        { 23, 20 }, { 9, 5 }, { 42, 8 }, { 20, 11.3 },
+        { 525.5, 9.6 }, { 94, 10.4 }, { 525.5, 9.6 }, { 41.5, 10.4 },
+        { 144, 11.9 }, { 447, 20.5 }, { 140, 102 } } },
     // Cork to first trill, then cylindrical body. See todo/flutes.md.
     { Source::jet, "Concert flute", { { 219, 16.65 }, { 436, 18.85 } }, 17 },
     { Source::jet, "Piccolo", { { 98, 10 }, { 172, 11.5 } }, 8 },

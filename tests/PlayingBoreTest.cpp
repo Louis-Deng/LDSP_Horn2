@@ -108,10 +108,10 @@ int main()
     {
         auto sections = Instruments::geometry (id);
         auto m = PlayingBore::configure (sections, id, Technique::mapFor (id).lowest, Source::lip);
-        const double closed = id == 7 ? 2.6775 : 2.0015;
+        const double closed = id == 7 ? 2.7355 : 2.0115;
         assert (std::abs (m.rest - closed) < 1e-9);
         assert (std::abs (m.extra - closed * (std::sqrt (2.0) - 1)) < 1e-9);
-        assert (std::abs (m.loopEnd - (id == 7 ? 1.6595 : 1.229)) < 1e-9);
+        assert (std::abs (m.loopEnd - (id == 7 ? 1.689 : 1.239)) < 1e-9);
     }
     // A mic mounted 25% down a 96-sample tube must see the impulse at
     // sample 24, even as holes shorten the resonating column.

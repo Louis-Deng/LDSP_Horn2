@@ -1,6 +1,6 @@
 # Horn2 physical modeling plan
 
-Use the [instrument workflow and roadmap](instruments.md) for every new instrument or rebuild. The [clarinet study](clarinet.md) supersedes earlier clarinet geometry and tuning targets.
+Use the [instrument workflow and roadmap](instruments.md) for every new instrument or rebuild. The [clarinet study](clarinet.md) supersedes earlier clarinet geometry and tuning targets. The [Phase 5 study](trombones.md) supersedes the historical four-section trombone reductions, inlet assumptions and uniform slide scaling below.
 
 [0.4.2 selective randomization](randomize.md).
 
@@ -77,8 +77,8 @@ For the table above, air follows Horn2 (1.1769 kg/m³, 347.23 m/s). Side holes, 
 
 The pairs below are length × representative diameter in mm, ordered inlet to outlet. Diameters use the arithmetic mean of each section's endpoints, including a straight-line simplification of the spline.
 
-- **Franck tenor trombone (1744)** — [Carter, Historic Brass Society Journal (1998), #4896, pp. 96–97](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6). Sounding length 2677.5, slide bore 9.4, bell receiver ID 12.3, conical portion 653, throat 34.5 at 140 from the 120 bell. Use 1659.5×9.4, 365×12.3, 513×23.4, 140×77.25.
-- **Fiebig alto trombone (1771)** — [Carter, #5946, pp. 98–99](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=8). Sounding length 2001.5, slide bore 9.6, bell receiver ID 11.9, conical portion 587, throat 20.5 at 140 from the 102 bell. Use 1229×9.6, 185.5×11.9, 447×16.2, 140×61.25. The printed total equals the slide plus bell length despite a listed 41.5 overlap. This model retains the printed total.
+- **Franck tenor trombone (1744)** — [Carter, Historic Brass Society Journal (1998), #4896, pp. 96–97](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6). Sounding length 2677.5, slide bore 9.4, bell receiver ID 12.3, conical portion 653, throat 34.5 at 140 from the 120 bell. The earlier reduction used 1659.5×9.4, 365×12.3, 513×23.4, 140×77.25.
+- **Fiebig alto trombone (1771)** — [Carter, #5946, pp. 98–99](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=8). Sounding length 2001.5, slide bore 9.6, bell receiver ID 11.9, conical portion 587, throat 20.5 at 140 from the 102 bell. The earlier reduction used 1229×9.6, 185.5×11.9, 447×16.2, 140×61.25. The printed total equals the slide plus bell length despite a listed 41.5 overlap. Phase 5 subtracts the overlap.
 
 For both trombones the first length is the slide air column without mouthpiece. The second fills the remaining distance before the cone at assumed constant receiver ID. The last two approximate the flare on either side of the throat. The full bell profile and receiver transitions are unresolved.
 
@@ -121,7 +121,7 @@ Offsets in mm are measured inward from the left and right ends of the **modeled 
 | Clarinet body (historical reduction) | 0 / 54.3 | [Debut et al., Table 3](https://arxiv.org/pdf/physics/0309051#page=22) locate tone hole 1 at 543.7 mm from the reed tip. The modeled body runs from 89 to 598 mm, giving a first-open-hole approximation 598 − 543.7 = 54.3 mm from the right, assuming holes 2–24 closed. This is one fingering, not a fixed clarinet outlet. The actual reed lies upstream of the model. |
 | Soprano sax F4 | 0 / 0 | [Szwarcberg et al., Fig. 2](https://arxiv.org/pdf/2506.16220#page=7) already choose a 396 mm cone for F4. Use its two ends directly. |
 | Oboe cone | 19 / 0 | [De Lancie & Moennig, Fig. 1](https://patents.google.com/patent/US3161102A/en) locate the reed seat c 19 mm inside the body and flare start h 91 mm before the bell end. Extend the first cylinder by 19 mm to span b–h (506 mm total). The added section approximates the socket. The 487 mm active span ends at h before the omitted bell. |
-| Franck tenor and Fiebig alto | 0 / 0 | [Carter, pp. 97 and 99](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6) excludes the mouthpieces from sounding lengths. Use receiver and bell opening. The station 140 mm from the bell describes throat diameter, not the outlet. |
+| Franck tenor and Fiebig alto | 0 / 0 | [Carter, pp. 97 and 99](https://www.historicbrass.org/images/hbj/hbj-1998/HBSJ_1998_JL01_005_Carter.pdf#page=6) excludes the mouthpieces from sounding lengths. Phase 5 includes the mouthpiece explicitly and ends at the bell opening. The station 140 mm from the bell describes throat diameter, not the outlet. |
 
 #### Verification on Linux Debug VST3
 
@@ -220,7 +220,7 @@ The stereo sliders now span a body-specific region. The table supersedes the ful
 
 The starting points for reeds and brass are design approximations based on the recording guidance in section 12. They are not measured radiation boundaries. Chamber and Concert retain their relative widths within each region. Soloist uses the first half for flutes and the last half otherwise. Stored slider percentages are preserved, so older reed and brass sessions sound different. Changing excitation or fingering alone leaves the body type intact. Mono still uses a single outlet tap.
 
-L/R or M marks the pressure sampling positions. The diagram and DSP use the same open-vent length correction. Slide extension scales the column uniformly, so the diagram uses fractional positions on the reference tube. The flute cork stub is excluded from playback as before. The graphic does not add a separate resonator behind the embouchure.
+L/R or M marks the pressure sampling positions. The diagram and DSP use the same open-vent length correction. The Phase 5 waveguide adds length to the two slide legs. The diagram uses fractional positions on the reference tube. The flute cork stub is excluded from playback as before. The graphic does not add a separate resonator behind the embouchure.
 
 All eight standalone tests passed, including stereo checks for 241 fingerings on both solvers. The 43.44 s Debug VST3 capture passed with distinct left and right channels for every note. Reviewed all nine diagrams and checked mono and custom stereo indicators separately. During rapid transitions the editor timer can show the previous key briefly after the host meter advances.
 
@@ -254,7 +254,7 @@ These seven are nominal models. Lengths approximate the half-wave scale at the r
 
 #### Length, boundaries and microphone position
 
-For Carter's tenor and alto profiles the first section alone gains L × (2^(n/12) − 1), where L is the resting air path and n is position minus one. Two parallel legs make hand travel half the added length. Position seven gives 3786.56 mm with 554.53 mm travel for the tenor and 2830.55 mm with 414.52 mm travel for the alto. These are equal-temperament estimates from the cited closed lengths. The receiver and flare stay unchanged. For valved brass, add the compensated length to the second section. The sequence for lowering by 0–6 semitones is open, 2, 1, 12, 23, 13, 123. Real valve combinations require tuning corrections. Segment details preserves the resting dimensions while the diagram shows the live total.
+For the [Carter trombones](trombones.md), each leg adds L × (2^(n/12) − 1)/2, where L includes the exposed mouthpiece and n is position minus one. Seventh-position hand travel is about 567 mm for tenor and 417 mm for alto. The receiver and flare stay unchanged. For valved brass, add the compensated length to the second section. The sequence for lowering by 0–6 semitones is open, 2, 1, 12, 23, 13, 123. Real valve combinations require tuning corrections. Segment details preserves the resting dimensions while the diagram shows the live total.
 
 Both solvers use the selected pressure reflection coefficient at the drive plane. Open and corked transverse instruments use −0.96 at the active opening, reed valves +0.98 and lip valves +1. The custom Open / stopped option reflects +0.98 at the far end unless an earlier vent opens. These are simplified lossy boundaries. The physical cork behind the embouchure is outside the active column.
 

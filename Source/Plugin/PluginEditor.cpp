@@ -1067,7 +1067,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     const auto moving = PlayingBore::variableSection (preset, segments.size());
     const auto pressed = juce::Colour (0xffff9138);
     const bool variable = note.playable && (Technique::slideMap (preset) || Technique::valveMap (preset));
-    juce::Rectangle<float> activeSection;
+    const bool pairedSlide = Technique::slideMap (preset)
+                          && inputMarker.getValue() < 1e-6 && outputMarker.getValue() < 1e-6
+                          && AcousticGeometry::matchesBody (segments, preset);
+    std::array<juce::Rectangle<float>, 2> activeSections;
     const double sounding = Flute::historical (preset)
         ? rest + (horn.profile().type == Instruments::Source::jet && AcousticGeometry::matchesBody (horn.profile().activeGeometry(), preset)
                   ? Flute::inlet (preset).depth * .001 : 0.)
@@ -1077,7 +1080,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     double skip = inputMarker.getValue() * 0.001;
     auto playingLength = [&] (const Bore::Segment& s)
     {
-        const double base = s.length + (&s == &segments[moving] ? extension : 0.0);
+        const auto index = std::size_t (&s - segments.data());
+        const bool extends = index == moving || (pairedSlide && index == moving + 2);
+        const double base = s.length + (extends ? extension / (pairedSlide ? 2 : 1) : 0.);
+        if (pairedSlide && index < moving) return base;
         if (std::abs (remaining) < 1e-12) return base;
         const double beforeInlet = std::min (skip, base);
         skip -= beforeInlet;
@@ -1099,7 +1105,9 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         const auto r = static_cast<float> (section.radius * radialScale);
         const auto width = end - x;
         if (variable && &section == &segments[moving])
-            activeSection = { x, centre - r, width, 2 * r };
+            activeSections[0] = { x, centre - r, width, 2 * r };
+        if (variable && pairedSlide && &section == &segments[moving + 2])
+            activeSections[1] = { x, centre - r, width, 2 * r };
         if (&section == &segments.front())
             walls.startNewSubPath (x, centre - r);
         else
@@ -1124,8 +1132,9 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     g.strokePath (walls, stroke);
     g.strokePath (walls, stroke, juce::AffineTransform::scale (1, -1, 0, centre));
 
-    if (! activeSection.isEmpty())
+    for (const auto& activeSection : activeSections)
     {
+        if (activeSection.isEmpty()) continue;
         // First position and open valves still identify the movable section.
         if (extension > 0)
         {

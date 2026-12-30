@@ -129,12 +129,12 @@ inline Note lookup (int preset, int midi)
     else
     {
         // Nearest semitones for harmonics 2..8. Choose the shortest usable
-        // tubing extension and avoid the flat seventh partial.
+        // tubing extension. Slide brass retains the natural seventh.
         constexpr int partials[] { 0, 0, 12, 19, 24, 28, 31, 34, 36 };
         const int fundamental = fundamentalMidi (preset, midi);
         for (int h = 2; h <= 8; ++h)
         {
-            if (h == 7) continue;
+            if (h == 7 && valveMap (preset)) continue;
             const int lower = fundamental + partials[h] - midi;
             if (lower < 0 || lower > 6) continue;
             note.harmonic = h;

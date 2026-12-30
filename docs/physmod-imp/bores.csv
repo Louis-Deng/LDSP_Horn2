@@ -24,14 +24,28 @@ Oboe cone,3,212,7.4,9.50175,0,0,Composite estimate
 Oboe cone,4,235,14.15,2.59869,0,0,Composite estimate
 Oboe cone,5,63,20,1.30079,0,0,Composite estimate
 Oboe cone,6,32,26,0.769698,0,0,Composite estimate
-Franck tenor,1,1659.5,9.4,5.88859,0,0,Literature reduction
-Franck tenor,2,365,12.3,3.43919,0,0,Literature reduction
-Franck tenor,3,513,23.4,0.950244,0,0,Literature reduction
-Franck tenor,4,140,77.25,0.0871907,0,0,Literature reduction
-Fiebig alto,1,1229,9.6,5.64579,0,0,Literature reduction
-Fiebig alto,2,185.5,11.9,3.67429,0,0,Literature reduction
-Fiebig alto,3,447,16.2,1.98261,0,0,Literature reduction
-Fiebig alto,4,140,61.25,0.138693,0,0,Literature reduction
+Franck tenor,1,26.5,22.8,1.00092,0,0,Carter plus estimated assembly
+Franck tenor,2,9.5,5.2,19.2424,0,0,Carter plus estimated assembly
+Franck tenor,3,46,8.4,7.37409,0,0,Carter plus estimated assembly
+Franck tenor,4,20,10.2,5.00111,0,0,Carter plus estimated assembly
+Franck tenor,5,741,9.4,5.88859,0,0,Carter plus estimated assembly
+Franck tenor,6,105,10.4,4.81061,0,0,Carter plus estimated assembly
+Franck tenor,7,741,9.4,5.88859,0,0,Carter plus estimated assembly
+Franck tenor,8,28.5,10.4,4.81061,0,0,Carter plus estimated assembly
+Franck tenor,9,365,12.3,3.43919,0,0,Carter plus estimated assembly
+Franck tenor,10,513,34.5,0.437148,0,0,Carter plus estimated assembly
+Franck tenor,11,140,120,0.036133,0,0,Carter plus estimated assembly
+Fiebig alto,1,23,20,1.30079,0,0,Carter plus estimated assembly
+Fiebig alto,2,9,5,20.8126,0,0,Carter plus estimated assembly
+Fiebig alto,3,42,8,8.12993,0,0,Carter plus estimated assembly
+Fiebig alto,4,20,11.3,4.07484,0,0,Carter plus estimated assembly
+Fiebig alto,5,525.5,9.6,5.64579,0,0,Carter plus estimated assembly
+Fiebig alto,6,94,10.4,4.81061,0,0,Carter plus estimated assembly
+Fiebig alto,7,525.5,9.6,5.64579,0,0,Carter plus estimated assembly
+Fiebig alto,8,41.5,10.4,4.81061,0,0,Carter plus estimated assembly
+Fiebig alto,9,144,11.9,3.67429,0,0,Carter plus estimated assembly
+Fiebig alto,10,447,20.5,1.23811,0,0,Carter plus estimated assembly
+Fiebig alto,11,140,102,0.0500111,0,0,Carter plus estimated assembly
 Concert flute,1,219,16.65,1.87689,17,0,Rindel Jupiter endpoints
 Concert flute,2,436,18.85,1.46435,17,0,Rindel Jupiter endpoints
 Piccolo,1,98,10,5.20316,8,0,Composite estimate

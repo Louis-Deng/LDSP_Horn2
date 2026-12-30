@@ -1,8 +1,8 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.4**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.5**.
 
-See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The [soprano saxophone study](todo/soprano.md) documents Phase 1. The [double-reed study](todo/double-reeds.md) covers the oboe, English horn and bassoon in Phase 2. The [modern flute study](todo/flutes.md) covers Phase 3.
+See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The [soprano saxophone study](todo/soprano.md) documents Phase 1. The [double-reed study](todo/double-reeds.md) covers the oboe, English horn and bassoon in Phase 2. The [modern flute study](todo/flutes.md) covers Phase 3. The [historical flute study](todo/early-flutes.md) covers Phase 4 and the [trombone study](todo/trombones.md) covers Phase 5.
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
 
@@ -43,7 +43,7 @@ All 15 factory key maps respond to MIDI 1.0 controls on the playing channel. Hol
 | CC11 Expression | 80 | Sets blowing pressure. Zero fades to silence. Values above 110 shorten effective jet travel on flutes. The resulting register depends on the bore. |
 | CC1 Modulation | 0 | Adds a breath pulse and vibrato up to about ±15 cents on flutes, ±12 on reeds and ±10 on brass. |
 | CC14 Vibrato Rate | 64 | Sets speed from 3 to 8 Hz. The default is about 5.5 Hz. |
-| Pitch wheel | 8192 | Bends through partial venting on woodwinds, slide travel on trombones and lip adjustment on fixed brass. |
+| Pitch wheel | 8192 | Bends through partial venting on woodwinds and lip adjustment on brass. |
 
 The **MIDI range** keyboard shows A0 through C8. Its heading gives the active map’s concert note names and MIDI limits. Teal and blue keys are playable. Gray keys are unavailable. Held playable keys turn orange. The bore shows the most recently pressed playable note. Unrestricted accepts MIDI 0–127, including notes beyond the 88 keys shown.
 
@@ -58,6 +58,10 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.0.5
+
+Franck tenor and Fiebig alto now have separate mouthpieces, two moving slide legs and subdivided bell flares. Overlap notes within one register to move the slide under sustained breath. Changing register briefly relaxes the lip seal. See the [comparison and remaining low-register discrepancy](todo/trombones.md).
 
 ### 1.0.4
 

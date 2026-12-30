@@ -22,7 +22,7 @@ For each addition, create a linked study like [clarinet.md](clarinet.md). Includ
 
 ## Six-phase progress
 
-**4/6 phases complete.** The clarinet is the reference model outside these six phases.
+**5/6 phases complete.** The clarinet is the reference model outside these six phases.
 
 | Phase | Instruments | Status |
 | --- | --- | --- |
@@ -30,14 +30,14 @@ For each addition, create a linked study like [clarinet.md](clarinet.md). Includ
 | 2 | Oboe, English horn, bassoon | Complete · [study](double-reeds.md) |
 | 3 | Concert flute, piccolo | Complete · [study](flutes.md) |
 | 4 | Lissieu, Assisi, Haka flutes | Complete · [study](early-flutes.md) |
-| 5 | Franck tenor and Fiebig alto trombones | Next |
-| 6 | B♭ trumpet, horn in F, BB♭ tuba | Pending |
+| 5 | Franck tenor and Fiebig alto trombones | Complete · [study](trombones.md) |
+| 6 | B♭ trumpet, horn in F, BB♭ tuba | Next |
 
 Work on one phase at a time. Complete the seven steps above for every instrument in that phase, including the recorded Debug VST3 comparison and documented results, before starting the next phase. Update the status and count together. Show **x/6 phases complete** in every update and final response, counting only finished phases.
 
 ## Factory instruments in phase order
 
-The soprano saxophone, three double reeds and all five flutes are implemented. The remaining five brass entries are planned. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
+The soprano saxophone, three double reeds, all five flutes and both trombones are implemented. The three valved brass entries are planned. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
 
 | Order | Preset | Construction to establish first | Decisive comparison |
 | --- | --- | --- | --- |
@@ -50,8 +50,8 @@ The soprano saxophone, three double reeds and all five flutes are implemented. T
 | 7 | [Lissieu flute](early-flutes.md) | Recover the six drillings, cork and embouchure from the historical specimen. Establish its tuning reference. | Record half-hole and forked notes against historical fingerings. |
 | 8 | [Assisi flute](early-flutes.md) | Recover the taper, joint steps, six holes and D♯ key geometry. | Compare D♯ key open and closed and check cross-fingerings against the specimen. |
 | 9 | [Haka flute](early-flutes.md) | Trace its individual taper, head, foot, holes and keyed vent. | Check octave spacing and forked notes under a common jet setting. |
-| 10 | Franck tenor | Reconstruct mouthpiece, receiver, both slide legs, crook and bell from the historical dimensions. | Compare impedance at fixed slide positions, then lip-driven slurs at one position. |
-| 11 | Fiebig alto | Establish the alto mouthpiece, slide travel, bore and flare independently. | Verify position-dependent path length and natural partial spacing before glissandi. |
+| 10 | [Franck tenor](trombones.md) | Reconstruct mouthpiece, receiver, both slide legs, crook and bell from the historical dimensions. | Compare impedance at fixed slide positions, then lip-driven slurs at one position. |
+| 11 | [Fiebig alto](trombones.md) | Establish the alto mouthpiece, slide travel, bore and flare independently. | Verify position-dependent path length and natural partial spacing before glissandi. |
 | 12 | Bb trumpet | Measure cup, throat, backbore, leadpipe, valve ports, individual loops and bell. | Compare open, single and combined valve paths, preserving natural combination offsets. |
 | 13 | Horn in F | Trace the F side, mouthpiece, crooks, rotary paths and bell termination. Document hand position. | Check neighboring resonances on one valve state and compare bell loads. |
 | 14 | BBb tuba | Trace the large expanding branches, bows, three valve circuits and bell. | Use longer gates to check low onset, pedal response and combined valve states. |

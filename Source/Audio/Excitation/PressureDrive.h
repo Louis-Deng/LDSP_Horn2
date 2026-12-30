@@ -80,13 +80,18 @@ class PressureDrive
 
 public:
     void setRegister (double centre, double rate, int instrument = 0,
-                      double reedDamping = 0.9, double reedGain = 1.85, double span = 0) noexcept
+                      double reedDamping = 0.9, double reedGain = 1.85, double span = 0,
+                      int lipRegister = 0) noexcept
     {
+        slide = instrument == 7 || instrument == 8;
         transverse = Flute::uses (instrument) && span > 0;
         reedResponse = instrument == 5 || instrument == 6 || instrument == 11 || instrument == 12;
         reedMotion = reedGain;
         mappedReed = instrument == 4 || reedResponse;
-        const double damping = Flute::historical (instrument) ? .72 : transverse ? (span <= 2.1 ? 0.32 : 0.43)
+        lowLip = slide && lipRegister == 2;
+        const double lipDamping = lowLip ? .50 : lipRegister == 3 ? .38 : lipRegister == 4 ? .24 : .16;
+        const double damping = slide ? lipDamping : Flute::historical (instrument) ? .72
+                             : transverse ? (span <= 2.1 ? 0.32 : 0.43)
                              : reedResponse ? reedDamping : mappedReed ? 1.3 : 0.8;
         player.setRegister (centre, rate, damping);
         if (!player.enabled()) relaxed = 0;
@@ -132,7 +137,13 @@ public:
         const double reedTravel = reed.step (force / closing, k * blade.hz, 1.0 / blade.q);
         // The returning disturbance changes the aperture. Flow still
         // requires pressure across the valve, and stops at contact.
-        const double lipGap = 0.077 * std::clamp (1.0 + lipTravel + 22 * motion, 0.0, 7.0);
+        // The lip opening responds to mechanical displacement and
+        // returning-wave motion. In the low register the dynamic part
+        // leads the pressure through a leaky velocity estimate.
+        const double lipMotion = lowLip ? 2.4 * (motion - relaxed) : motion;
+        const double lipGap = slide
+            ? std::clamp (.018 + .0004 * lipTravel + (.34 + .04 * softSupport) * lipMotion, 0., .24)
+            : 0.077 * std::clamp (1.0 + lipTravel + 22 * motion, 0.0, 7.0);
         const double reedGap = blade.width * std::clamp (1.0 - 0.12 * focus - reedTravel
                                                       + apertureMotion, 0.0, 2.0);
         const double area = opening * std::lerp (lipGap, reedGap, reedMix);
@@ -181,12 +192,13 @@ public:
         }
         cursor = (cursor + 1) % history.size();
         // Relaxed embouchure dissipates residual bore energy at rest.
-        const double load = (mappedReed ? 0.07 - 0.02 * support : 0.08) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
+        const double load = (slide ? .018 : (mappedReed ? 0.07 - 0.02 * support : 0.08)) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
         const double valve = mapped ? previousFlow - load * returning : previousFlow;
         return std::lerp (valve, jet, jetMix);
     }
 
 private:
+    bool lowLip {}, slide {};
     bool transverse {};
     double edge {};
     double reedMotion {};

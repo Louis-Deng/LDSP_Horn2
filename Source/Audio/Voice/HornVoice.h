@@ -51,6 +51,8 @@ public:
         focus = focusTarget = 0;
         mouth.reset();
         articulation = {};
+        slideBand = 0;
+        flex = 0;
         mapped = legato = false;
         sustain = {};
         drivers = {};
@@ -100,24 +102,36 @@ public:
         legato = mapped && active >= 0;
         active = note;
         mapped = map > 0 && map <= Instruments::count;
+        const int nextBand = Technique::slideMap (map) ? technique.harmonic : 0;
+        if (legato && nextBand && slideBand && slideBand != nextBand)
+            flex = int (.045 * sampleRate);
+        else if (!legato || !nextBand)
+            flex = 0;
+        slideBand = nextBand;
         if (mapped) sustain.start (technique, sampleRate, map);
         else sustain = {};
         // Broad embouchure bands in Hz, selected only by instrument and
         // register. No key, vent position or sounding length enters this table.
         static constexpr std::array<double, Instruments::count + 1> centres {
-            0, 460, 410, 370, 300, 370, 410, 51, 69, 370, 780, 235, 110, 96, 49, 26
+            0, 460, 410, 370, 300, 370, 410, 0, 0, 370, 780, 235, 110, 96, 49, 26
         };
         const auto sax = Soprano::response (technique.saxRegister);
         const bool paired = DoubleReed::uses (map);
         const auto pair = DoubleReed::response (map, technique.reedRegister);
         const auto jet = Flute::jet (map, technique.jetGroup);
-        const double centre = Flute::uses (map) ? jet.centre : paired ? pair.centre
+        // Shared lip response bands. A slide adjustment leaves both
+        // the pressure and the mechanical setting unchanged.
+        constexpr double tenor[] { 0, 0, 81, 139, 205, 268, 325, 395, 462 };
+        constexpr double alto[] { 0, 0, 108, 184, 270, 361, 444, 539, 630 };
+        const double centre = Technique::slideMap (map)
+                            ? (map == 7 ? tenor : alto)[std::clamp (technique.harmonic, 0, 8)]
+                            : Flute::uses (map) ? jet.centre : paired ? pair.centre
                             : map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
                             : map == 5 ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
         for (auto& driver : drivers)
             driver.setRegister (centre, sampleRate, map, paired ? pair.damping : sax.damping,
-                                paired ? pair.motion : sax.motion, jet.span);
+                                paired ? pair.motion : sax.motion, jet.span, technique.harmonic);
         const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
         lipTarget = brass ? centre : 382.0;
         // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.
@@ -193,6 +207,14 @@ public:
         const double pitch = modulation.pitch * (mapped ? tuning : 1.0);
         const double pressureTarget = breath * modulation.pressure;
         const auto air = mouth.next (pressureTarget);
+        // Relax the seal briefly while changing lip tension. A slide
+        // movement alone keeps the full coupling and traveling waves.
+        double release = 0;
+        if (flex > 0)
+        {
+            const double phase = flex-- / (.045 * sampleRate);
+            release = std::min (1., 5 * std::min (phase, 1 - phase));
+        }
         for (std::size_t i = 0; i < 2; ++i)
             positions[i] += std::clamp (targets[i] - positions[i], -1.0 / fadeSamples, 1.0 / fadeSamples);
         monoMix = std::clamp (monoMix + (mono ? 1.0 : -1.0) / fadeSamples, 0.0, 1.0);
@@ -208,7 +230,8 @@ public:
                                                     mapped ? articulation.opening() : 1.0, sustain.softSupport());
             // Equivalent vent loss referred to the inlet. Solve u = drive - Y*p
             // with p = u + returning for either solver, without rebuilding a bore.
-            const double flow = (drive - modulation.admittance * returning) / (1 + modulation.admittance);
+            const double load = modulation.admittance + .65 * release;
+            const double flow = (drive * (1 - .9 * release) - load * returning) / (1 + load);
             bore.process (static_cast<float> (flow), waveguide);
             // Favor the exterior field. Retain some local pressure in
             // stereo for close placement. Share the outlet calculation.
@@ -251,6 +274,7 @@ public:
     }
 
 private:
+    int slideBand {}, flex {};
     bool mapped {}, legato {};
     Sustain sustain;
     std::array<Bore*, 2> factory {};

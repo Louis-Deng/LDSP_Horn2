@@ -8,10 +8,10 @@ namespace PlayingBore
 {
 static_assert (Instruments::count + 1 == Technique::maps.size());
 
-// The slide is the first cylinder in both Carter reductions. The valve
-// block is the second cylinder in the orchestral brass reductions.
+// The factory slide starts after the mouthpiece and mouthpipe.
 inline std::size_t variableSection (int map, std::size_t count)
 {
+    if (Technique::slideMap (map) && count == 11) return 4;
     return Technique::valveMap (map) && count > 1 ? 1 : 0;
 }
 
@@ -69,14 +69,21 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
         const double diameter = std::sqrt (inlet.major * inlet.minor);
         sections.insert (sections.begin(), { mount.aperture, diameter * .0005 });
     }
+    if (factory && Technique::slideMap (map)) mount.slide = int (index);
     for (auto s : sections) mount.rest += s.length;
     mount.sounding = mount.rest;
     const double untuned = mount.rest;
     if (note.lengthRatio > 1)
     {
-        for (std::size_t i = 0; i <= index; ++i) mount.loopEnd += sections[i].length;
+        const auto last = mount.slide >= 0 ? index + 2 : index;
+        for (std::size_t i = 0; i <= last; ++i) mount.loopEnd += sections[i].length;
         mount.extra = mount.rest * (note.lengthRatio - 1);
-        sections[index].length += mount.extra;
+        if (mount.slide >= 0)
+        {
+            sections[index].length += mount.extra * .5;
+            sections[last].length += mount.extra * .5;
+        }
+        else sections[index].length += mount.extra;
     }
     if (std::abs (cents) > 1e-9)
     {
