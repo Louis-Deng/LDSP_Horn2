@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="822" viewBox="0 0 1112 822" font-family="sans-serif" font-weight="bold">
-  <rect width="720" height="822" fill="#171B1C"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="850" viewBox="0 0 1112 850" font-family="sans-serif" font-weight="bold">
+  <rect width="720" height="850" fill="#171B1C"/>
   <path d="M21 29h4l4-9 5 18 5-25 5 22 4-6h5" stroke="#63D4BC" stroke-width="2.5" fill="none"/>
   <text x="65" y="24" fill="#EAF0EE" font-size="21">TootYourOwnHorn</text>
   <text x="65" y="42" font-size="13" fill="#A6B6B2">v0.7.5</text>
@@ -259,8 +259,10 @@
   </g>
   <g id="midi-range" font-weight="bold">
     <desc>88-key display, A0 to C8. Lissieu flute, A4 held. Gray keys are outside the playable map.</desc>
-    <rect x="20" y="736" width="680" height="70" rx="9" fill="#222829" stroke="#FFFFFF" stroke-opacity=".8"/>
+    <rect x="20" y="736" width="680" height="98" rx="9" fill="#222829" stroke="#FFFFFF" stroke-opacity=".8"/>
     <rect x="34" y="726" width="230" height="20" fill="#171B1C"/>
+    <text x="36" y="820" fill="#77BFEB" font-size="15">Note velocity</text>
+    <text x="146" y="820" fill="#EAF0EE" font-size="15" font-weight="normal">Controls breath attack. Low velocity builds slowly. High velocity starts fast.</text>
     <text x="42" y="742" fill="#77BFEB" font-size="16">MIDI range   D4 to D6   (62-86)</text>
     <rect id="midi-21" x="35" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>
     <rect id="midi-23" x="47.5" y="752" width="12.5" height="44" rx="1.5" stroke="#111718" fill="#929292"/>

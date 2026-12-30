@@ -21,6 +21,13 @@ private:
         bool die;
     };
     LDSP_Horn2AudioProcessor& horn;
+    struct FlatSlider final : juce::Slider
+    {
+        FlatSlider() { setRepaintsOnMouseActivity (true); }
+        bool showMarker = true;
+        void paint (juce::Graphics&) override;
+    };
+
     struct RotaryDial final : juce::Slider
     {
         void paint (juce::Graphics&) override;
@@ -48,10 +55,12 @@ private:
     class SpatializerWindow;
     std::unique_ptr<SpatializerWindow> spatializerWindow;
     juce::TextButton spatializer { "Spatializer" };
+    class PhysicsPanel;
+    std::unique_ptr<PhysicsPanel> physics;
     class SegmentWindow;
     std::unique_ptr<SegmentWindow> segmentWindow;
     juce::TextButton advanced { "Advanced" }, details { "Segment details" };
-    juce::Slider segmentCount;
+    FlatSlider segmentCount;
     RotaryDial attenuation, mouthpiece, masterVolume;
     juce::TextButton masterMute { "Mute" };
     juce::Label lossLabel;

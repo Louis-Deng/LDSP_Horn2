@@ -23,6 +23,17 @@ std::array<float, 2> micPair (int choice, Instruments::Source body)
 
 const juce::Colour teal { 0xff63d4bc }, blue { 0xff77bfeb };
 
+void drawPickup (juce::Graphics& g, int x, int y, const juce::String& label, juce::Colour colour)
+{
+    juce::Graphics::ScopedSaveState state (g);
+    const juce::Rectangle<int> square (x - 7, y - 7, 14, 14);
+    g.setColour (colour);
+    g.fillRect (square);
+    g.setColour (recess);
+    g.setFont (juce::FontOptions (12.f, juce::Font::bold));
+    g.drawText (label, square, juce::Justification::centred);
+}
+
 void drawPanel (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& title)
 {
     const auto bounds = area.toFloat().reduced (0.5f);
@@ -153,30 +164,49 @@ private:
     Segment* choices[3] { &lip, &reed, &jet };
 };
 
+void LDSP_Horn2AudioProcessorEditor::FlatSlider::paint (juce::Graphics& g)
+{
+    // Match JUCE's drag geometry, including skew and the editable value box.
+    const float left = getPositionOfValue (getMinimum());
+    const float right = getPositionOfValue (getMaximum());
+    const float x = getPositionOfValue (getValue());
+    const float y = float (getHeight() / 2);
+    const bool focus = isMouseOverOrDragging() || hasKeyboardFocus (true);
+    g.setColour (juce::Colour (focus ? 0xff516163 : 0xff394547));
+    g.fillRoundedRectangle (left, y - 2, right - left, 4, 2);
+    g.setColour (findColour (trackColourId));
+    if (x > left)
+        g.fillRoundedRectangle (left, y - 2, x - left, 4, std::min (2.f, (x - left) * .5f));
+    if (showMarker)
+    {
+        g.setColour (primary);
+        g.fillRect (juce::roundToInt (x) - 3, getHeight() / 2 - 3, 6, 6);
+    }
+}
+
 void LDSP_Horn2AudioProcessorEditor::RotaryDial::paint (juce::Graphics& g)
 {
     const auto centre = getLocalBounds().toFloat().getCentre();
+    const float radius = .5f * float (std::min (getWidth(), getHeight())) - 3.f;
     const auto start = juce::MathConstants<float>::pi * 1.25f;
     const auto sweep = juce::MathConstants<float>::pi * 1.5f;
     const auto angle = start + sweep * float (valueToProportionOfLength (getValue()));
     const auto arc = [&] (float from, float end, int colour)
     {
         juce::Path path;
-        path.addCentredArc (centre.x, centre.y, 21, 21, 0, from, end, true);
+        path.addCentredArc (centre.x, centre.y, radius, radius, 0, from, end, true);
         g.setColour (findColour (colour));
-        g.strokePath (path, juce::PathStrokeType (3, juce::PathStrokeType::curved,
+        g.strokePath (path, juce::PathStrokeType (2, juce::PathStrokeType::curved,
                                                     juce::PathStrokeType::rounded));
     };
     arc (start, start + sweep, rotarySliderOutlineColourId);
     const float zero = start + sweep * float (valueToProportionOfLength (0));
     if (std::abs (angle - zero) > 1e-6f) arc (std::min (zero, angle), std::max (zero, angle), rotarySliderFillColourId);
-    g.setColour (recess);
-    g.fillEllipse (centre.x - 18, centre.y - 18, 36, 36);
+    const auto marker = centre.getPointOnCircumference (radius, angle).roundToInt();
     g.setColour (findColour (thumbColourId));
-    g.drawLine ({ centre.getPointOnCircumference (9, angle),
-                  centre.getPointOnCircumference (16, angle) }, 2.5f);
+    g.fillRect (marker.x - 3, marker.y - 3, 6, 6);
     if (hasKeyboardFocus (true))
-        g.drawEllipse (centre.x - 25, centre.y - 25, 50, 50, 1.5f);
+        g.drawEllipse (getLocalBounds().toFloat().reduced (8), 1.f);
 }
 
 // Paint the background in the overlay itself so the underlying selectors
@@ -339,12 +369,136 @@ public:
     }
 };
 
+class LDSP_Horn2AudioProcessorEditor::PhysicsPanel final : public juce::Component
+{
+    using State = juce::AudioProcessorValueTreeState;
+    LDSP_Horn2AudioProcessor& processor;
+    juce::ComboBox method { "Bore method" };
+    juce::TextButton reset { "Reset lips" }, close { "Done" };
+    std::array<FlatSlider, LipParameters::count> sliders;
+    std::unique_ptr<State::ComboBoxAttachment> methodAttachment;
+    std::array<std::unique_ptr<State::SliderAttachment>, LipParameters::count> attachments;
+    int map = -1, active = -1;
+
+public:
+    explicit PhysicsPanel (LDSP_Horn2AudioProcessor& p) : processor (p)
+    {
+        setName ("Advanced Physics");
+        setOpaque (true);
+        method.addItemList (p.parameters.getParameter ("boreMethod")->getAllValueStrings(), 1);
+        method.setColour (juce::ComboBox::backgroundColourId, recess);
+        method.setColour (juce::ComboBox::arrowColourId, blue);
+        method.setBounds (362, 13, 132, 28);
+        addAndMakeVisible (method);
+        methodAttachment = std::make_unique<State::ComboBoxAttachment> (p.parameters, "boreMethod", method);
+        reset.setBounds (506, 13, 90, 28);
+        close.setBounds (606, 13, 64, 28);
+        for (auto* button : { &reset, &close })
+        {
+            button->setColour (juce::TextButton::buttonColourId, juce::Colour (0xff343e3f));
+            button->setColour (juce::TextButton::textColourOffId, primary);
+            addAndMakeVisible (button);
+        }
+        reset.onClick = [this] { processor.resetLipSettings (processor.fingeringIndex()); };
+        close.onClick = [this] { setVisible (false); };
+        for (std::size_t i = 0; i < sliders.size(); ++i)
+        {
+            auto& slider = sliders[i];
+            const auto& control = LipParameters::controls[i];
+            const bool coupling = i < Brass::bands;
+            slider.showMarker = false;
+            slider.setName (control.id);
+            slider.setTitle (control.label);
+            slider.setSliderStyle (juce::Slider::LinearHorizontal);
+            slider.setTextBoxStyle (juce::Slider::TextBoxRight, false, 68, 22);
+            slider.setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
+            slider.setWantsKeyboardFocus (true);
+            slider.setColour (juce::Slider::trackColourId, coupling ? teal : blue);
+            slider.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+            slider.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
+            slider.setColour (juce::Slider::textBoxTextColourId, primary);
+            slider.setBounds (150, 82 + 27 * int (i) + (coupling ? 0 : 32), 510, 27);
+            addAndMakeVisible (slider);
+            attachments[i] = std::make_unique<State::SliderAttachment> (p.parameters, control.id, slider);
+        }
+        refresh();
+    }
+
+    void refresh()
+    {
+        const int current = processor.fingeringIndex();
+        if (current != map)
+        {
+            map = current;
+            const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
+            const auto values = LipParameters::defaults (map);
+            setBounds (16, 198, 688, brass ? 427 : 88);
+            reset.setVisible (brass);
+            for (std::size_t i = 0; i < sliders.size(); ++i)
+            {
+                sliders[i].setVisible (brass);
+                sliders[i].setDoubleClickReturnValue (true, values[i]);
+            }
+            repaint();
+        }
+        const auto note = Technique::lookup (map, processor.currentNote());
+        const int band = note.playable ? note.harmonic : -1;
+        if (band != active)
+        {
+            active = band;
+            for (std::size_t i = 0; i < Brass::bands; ++i)
+                sliders[i].setColour (juce::Slider::trackColourId,
+                    int (i) + 2 == active ? juce::Colour (0xffefb36e) : teal);
+            repaint();
+        }
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        const auto bounds = getLocalBounds().toFloat().reduced (1);
+        g.fillAll (background);
+
+        g.setColour (blue);
+        g.drawRoundedRectangle (bounds, 10, 1.5f);
+        g.setFont (juce::FontOptions (18.f, juce::Font::bold));
+        g.drawText ("Advanced Physics", 18, 12, 179, 30, juce::Justification::centredLeft);
+        g.setColour (secondary);
+        g.setFont (juce::FontOptions (14.f));
+        g.drawText ("Bore method", 256, 12, 98, 30, juce::Justification::centredRight);
+        if (!reset.isVisible())
+        {
+            g.drawText ("Select a brass key mapping to edit lip response.", 18, 47, 580, 26, juce::Justification::centredLeft);
+            return;
+        }
+        g.setColour (surface);
+        g.fillRoundedRectangle (16, 53, 656, 221, 8);
+        g.fillRoundedRectangle (16, 282, 656, 132, 8);
+        g.setColour (teal);
+        g.setFont (juce::FontOptions (15.f, juce::Font::bold));
+        g.drawText ("Lip coupling", 30, 57, 300, 24, juce::Justification::centredLeft);
+        g.drawText (Instruments::name (map), 398, 57, 258, 24, juce::Justification::centredRight);
+        g.setColour (blue);
+        g.drawText ("Lip valve", 30, 285, 160, 24, juce::Justification::centredLeft);
+        g.setFont (juce::FontOptions (14.f));
+        for (std::size_t i = 0; i < sliders.size(); ++i)
+        {
+            const bool band = i < Brass::bands;
+            const bool playing = band && int (i) + 2 == active;
+            const auto label = band ? "Register " + juce::String (int (i) + 2)
+                                    : juce::String (LipParameters::controls[i].label);
+            g.setColour (playing ? juce::Colour (0xffefb36e) : primary);
+            g.drawText (label, 30, sliders[i].getY(), 118, sliders[i].getHeight(),
+                        juce::Justification::centredLeft);
+        }
+    }
+};
+
 class LDSP_Horn2AudioProcessorEditor::SpatializerWindow final : public juce::DocumentWindow
 {
     struct Controls final : juce::Component
     {
         juce::ComboBox room { "Room" };
-        juce::Slider mix { "Dry/wet" };
+        FlatSlider mix;
         std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> roomAttachment;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mixAttachment;
 
@@ -357,13 +511,12 @@ class LDSP_Horn2AudioProcessorEditor::SpatializerWindow final : public juce::Doc
             addAndMakeVisible (room);
             room.setBounds (30, 40, 300, 32);
 
+            mix.setName ("Dry/wet");
             mix.setTitle ("Dry/wet");
             mix.setSliderStyle (juce::Slider::LinearHorizontal);
             mix.setTextBoxStyle (juce::Slider::TextBoxRight, false, 72, 28);
             mix.setTextValueSuffix (" %");
-            mix.setColour (juce::Slider::thumbColourId, juce::Colour (0xffb9a2f5));
             mix.setColour (juce::Slider::trackColourId, juce::Colour (0xffb9a2f5));
-            mix.setColour (juce::Slider::backgroundColourId, juce::Colour (0xff343e3f));
             addAndMakeVisible (mix);
             mix.setBounds (100, 84, 230, 34);
             roomAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>
@@ -430,9 +583,7 @@ class LDSP_Horn2AudioProcessorEditor::SegmentWindow final : public juce::Documen
                 slider->setSkewFactorFromMidPoint (isDiameter ? 18.0 : 50.0);
                 slider->setNumDecimalPlacesToDisplay (3);
                 slider->setScrollWheelEnabled (false);
-                slider->setColour (juce::Slider::thumbColourId, blue);
                 slider->setColour (juce::Slider::trackColourId, blue);
-                slider->setColour (juce::Slider::backgroundColourId, juce::Colour (0xff343e3f));
                 slider->setColour (juce::Slider::textBoxTextColourId, primary);
                 slider->setColour (juce::Slider::textBoxBackgroundColourId, surface);
                 slider->setColour (juce::Slider::textBoxOutlineColourId, juce::Colour (0xff343e3f));
@@ -465,7 +616,7 @@ class LDSP_Horn2AudioProcessorEditor::SegmentWindow final : public juce::Documen
         }
 
         const int row;
-        juce::Slider length, diameter;
+        FlatSlider length, diameter;
     };
 
     LDSP_Horn2AudioProcessor& processor;
@@ -536,18 +687,15 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     advanced.setColour (juce::TextButton::textColourOffId, primary);
     advanced.onClick = [this]
     {
-        const bool waveguide = horn.parameters.getRawParameterValue ("boreMethod")->load() >= 0.5f;
-        juce::PopupMenu choices;
-        choices.addSectionHeader ("Bore method");
-        choices.addItem (1, "Waveguide", true, waveguide);
-        choices.addItem (2, "Matrix", true, !waveguide);
-        choices.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&advanced)
-                                   .withDeletionCheck (*this).withMinimumWidth (advanced.getWidth()),
-                               [safe = juce::Component::SafePointer<LDSP_Horn2AudioProcessorEditor> (this)] (int result)
+        if (!physics)
         {
-            if (safe != nullptr && result != 0)
-                safe->horn.setValue ("boreMethod", result == 1 ? 1.0f : 0.0f);
-        });
+            physics = std::make_unique<PhysicsPanel> (horn);
+            addChildComponent (*physics);
+        }
+        checklist.setVisible (false);
+        physics->refresh();
+        physics->setVisible (!physics->isVisible());
+        if (physics->isVisible()) physics->toFront (false);
     };
     addAndMakeVisible (advanced);
     details.setColour (juce::TextButton::buttonColourId, blue);
@@ -650,9 +798,7 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     segmentCount.setTitle ("Bore segments");
     segmentCount.setSliderStyle (juce::Slider::LinearHorizontal);
     segmentCount.setTextBoxStyle (juce::Slider::TextBoxRight, false, 52, 30);
-    segmentCount.setColour (juce::Slider::thumbColourId, blue);
     segmentCount.setColour (juce::Slider::trackColourId, blue);
-    segmentCount.setColour (juce::Slider::backgroundColourId, juce::Colour (0xff343e3f));
     segmentCount.setColour (juce::Slider::textBoxTextColourId, primary);
     segmentCount.setColour (juce::Slider::textBoxBackgroundColourId, recess);
     segmentCount.setColour (juce::Slider::textBoxOutlineColourId, juce::Colour (0xff343e3f));
@@ -763,7 +909,7 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
         ccBoxes[i] = std::make_unique<CCBox> (parameter, parameter.getName (64));
         addAndMakeVisible (*ccBoxes[i]);
     }
-    setSize (720, 822);
+    setSize (720, 850);
     startTimerHz (30);
 }
 
@@ -898,6 +1044,11 @@ void LDSP_Horn2AudioProcessorEditor::showChecklist (bool show)
 
 bool LDSP_Horn2AudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 {
+    if (physics && physics->isVisible() && key == juce::KeyPress::escapeKey)
+    {
+        physics->setVisible (false);
+        return true;
+    }
     if (!checklist.isVisible()) return false;
     if (key == juce::KeyPress::escapeKey) { showChecklist (false); return true; }
     for (size_t i = 0; i < checks.size(); ++i)
@@ -923,6 +1074,7 @@ bool LDSP_Horn2AudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 
 void LDSP_Horn2AudioProcessorEditor::timerCallback()
 {
+    if (physics && physics->isVisible()) physics->refresh();
     if (shownRevision != horn.editRevision()) updateProfile();
     const auto current = horn.currentNote();
     const auto held = horn.heldNotes();
@@ -1006,7 +1158,15 @@ void LDSP_Horn2AudioProcessorEditor::drawKeyboard (juce::Graphics& g) const
     if (!preset) title += "    Unrestricted";
     else if (count < map.highest - map.lowest + 1)
         title += "    " + juce::String (count) + " playable keys";
-    drawPanel (g, { 20, 736, 680, 70 }, title);
+    drawPanel (g, { 20, 736, 680, 98 }, title);
+
+    g.setFont (juce::FontOptions (15.f, juce::Font::bold));
+    g.setColour (blue);
+    g.drawText ("Note velocity", 36, 801, 110, 28, juce::Justification::centredLeft);
+    g.setColour (primary);
+    g.setFont (juce::FontOptions (15.f));
+    g.drawText ("Controls breath attack. Low velocity builds slowly. High velocity starts fast.",
+                146, 801, 538, 28, juce::Justification::centredLeft);
 
     // Draw the 52 naturals first. Accidentals sit across the joins.
     constexpr float width = 650.0f / 52;
@@ -1126,10 +1286,7 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
             walls.lineTo (x, centre - r);
         walls.lineTo (end, centre - r);
 
-        juce::ColourGradient fill (blue.withAlpha (0.3f), x, centre - r,
-                                   blue.withAlpha (0.3f), x, centre + r, false);
-        fill.addColour (0.5, blue.withAlpha (0.08f));
-        g.setGradientFill (fill);
+        g.setColour (blue.withAlpha (0.18f));
         g.fillRect (x, centre - r, width, 2 * r);
         if (x > inlet)
         {
@@ -1257,11 +1414,8 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     else
     {
         const auto end = pickupRange.getEnd();
-        g.setColour (recess);
-        g.fillEllipse (float (end - 10), 383, 20, 20);
+        drawPickup (g, end, 393, "M", blue);
         g.setColour (blue);
-        g.drawEllipse (float (end - 10), 383, 20, 20, 1.5f);
-        g.drawText ("M", end - 10, 383, 20, 20, juce::Justification::centred);
         g.drawText (body == Source::lip ? "Mono at bell" : "Mono at outlet",
                     52, 427, 158, 24, juce::Justification::centredLeft);
     }
@@ -1396,13 +1550,8 @@ void LDSP_Horn2AudioProcessorEditor::positionMarkers()
 
 void LDSP_Horn2AudioProcessorEditor::MicMarker::paint (juce::Graphics& g)
 {
-    const auto x = getPositionOfValue (getValue());
-    g.setColour (recess);
-    g.fillEllipse (x - 10, 2, 20, 20);
-    g.setColour (hasKeyboardFocus (true) ? primary : right ? blue : teal);
-    g.drawEllipse (x - 10, 2, 20, 20, 1.5f);
-    g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-    g.drawText (right ? "R" : "L", juce::roundToInt (x) - 10, 2, 20, 20, juce::Justification::centred);
+    drawPickup (g, juce::roundToInt (getPositionOfValue (getValue())), 12, right ? "R" : "L",
+                hasKeyboardFocus (true) ? primary : right ? blue : teal);
 }
 
 bool LDSP_Horn2AudioProcessorEditor::MicMarker::keyPressed (const juce::KeyPress& key)
@@ -1482,19 +1631,6 @@ bool LDSP_Horn2AudioProcessorEditor::PortMarker::keyPressed (const juce::KeyPres
 void LDSP_Horn2AudioProcessorEditor::PortMarker::paint (juce::Graphics& g)
 {
     const float px = getPositionOfValue (getValue());
-    juce::Path handle;
-    handle.startNewSubPath (-9, -7);
-    handle.lineTo (9, -7);
-    handle.lineTo (9, 1);
-    handle.lineTo (0, 9);
-    handle.lineTo (-9, 1);
-    handle.closeSubPath();
-    handle.applyTransform (juce::AffineTransform::translation (px, 12));
-    g.setColour (output ? blue : teal);
-    g.fillPath (handle);
-    if (hasKeyboardFocus (true))
-    {
-        g.setColour (primary);
-        g.strokePath (handle, juce::PathStrokeType (1.5f));
-    }
+    g.setColour (hasKeyboardFocus (true) ? primary : output ? blue : teal);
+    g.fillRect (juce::roundToInt (px) - 4, 8, 8, 8);
 }

@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.6**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.1.0**.
 
 See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The [soprano saxophone study](todo/soprano.md) documents Phase 1. The [double-reed study](todo/double-reeds.md) covers the oboe, English horn and bassoon in Phase 2. The [modern flute study](todo/flutes.md) covers Phase 3. The [historical flute study](todo/early-flutes.md) covers Phase 4 and the [trombone study](todo/trombones.md) covers Phase 5. The [valved brass study](todo/valved-brass.md) covers Phase 6.
 
@@ -28,7 +28,7 @@ In **Microphones**, choose Stereo mic or Mono mic under **Pickup method**. The d
 
 Open **Spatializer** in **Microphones** to place the instrument in Office, Lecture or Aula Carolina. **Dry/wet** runs from 0% (direct sound) to 50% (equal dry and room gains). Start with Office at 15% for a short room or Aula Carolina for a long tail. The [LDSP HybridReverb2](https://github.com/Louis-Deng/HybridReverb2) room response feeds a late reverb after the mic pickups. The room stays selected when you change instruments. Older sessions open dry.
 
-On mapped instruments the stereo signal combines 95% external radiation with 5% local pressure. Mono uses the exterior field at the outlet. The model sums delayed contributions from the bell, open vents and flute embouchure. The editor displays the original cylinder reductions. Matching factory bodies use additional inlet and taper detail internally. Edited bodies use their supplied dimensions. See the [measurements and limitations](todo/timbre.md#verification-results). An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Velocity shapes the attack on mapped instruments. In Unrestricted mode it sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. The player favors a broad register. Bore feedback determines the sounding pitch, which can differ from the displayed note. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
+On mapped instruments the stereo signal combines 95% external radiation with 5% local pressure. Mono uses the exterior field at the outlet. The model sums delayed contributions from the bell, open vents and flute embouchure. The editor displays the original cylinder reductions. Matching factory bodies use additional inlet and taper detail internally. Edited bodies use their supplied dimensions. See the [measurements and limitations](todo/timbre.md#verification-results). An aperiodic breath envelope drives a pressure-responsive valve or air jet coupled to the bore. Note velocity controls how quickly pressure builds and the tongue opens. Soft strikes ease in and hard strikes admit air immediately. Overlapping notes of different pitches on a mapped instrument share one continuous breath. Expression controls sustained pressure on mapped instruments. In Unrestricted mode velocity also sets the pressure target. Key mapping supplies the playing technique, including tension, register, vent openings and variable tubing. The player favors a broad register. Bore feedback determines the sounding pitch, which can differ from the displayed note. In Unrestricted mode the keys gate the same instrument without imposing equal-tempered pitch. The bore and microphone positions still affect tone and level. Some outlet notes can be quiet.
 
 See the [acoustic theory](docs/physmod-imp/theory.md), [MATLAB comparison](matlab/README.md) and [implementation plan](todo/plan.md). See the [task index](todo/README.md) for separate DSP and UI work.
 
@@ -58,6 +58,21 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.1.0
+
+Note velocity controls breath attack in all 15 instruments and Unrestricted mode. Hard strikes open the tongue immediately. Mapped slurs keep a continuous breath. The editor explains velocity below the keyboard and uses thin tracks with square markers.
+
+Open **Physics → Advanced** with either trombone, B♭ trumpet, horn in F or BB♭ tuba selected. The first seven sliders set lip coupling for registers 2–8. The playing register is highlighted. Every valve combination or slide position in a register shares the same slider. Higher coupling can add buzz and speed up the attack. Extreme settings can cause a jump to another resonance.
+
+| Lip valve slider | What it changes |
+|---|---|
+| Rest gap | Opening before pressure or bore feedback moves the lips |
+| Lip travel | Contribution of pressure-driven displacement to the opening |
+| Opening limit | Maximum opening before the valve saturates |
+| Inlet load | Amount of returning pressure dissipated at the inlet |
+
+Values use the model's normalized units. Click or drag anywhere along a bar, or type the value at its right. Double-click a bar to restore one slider or use **Reset lips** for all eleven. Presets and brass key mappings load their own defaults. Edits retain the preset name, support host automation and are saved with the session. Earlier sessions load the [1.0.6 settings](todo/brass-flutter.md#106-settings-and-validation). The bore method selector remains available for every instrument.
 
 ### 1.0.6
 

@@ -97,10 +97,17 @@ public:
 
     void cancelQueued() noexcept { queued = nullptr; }
 
+    void setLipSettings (int map, const Brass::Settings& settings) noexcept
+    {
+        settingsMap = map;
+        lipSettings = settings;
+        for (auto& driver : drivers) driver.setLipSettings (settings);
+    }
+
     void noteOn (int note, float velocity, int map = 0, Technique::Note technique = {}) noexcept
     {
         if (sampleRate <= 0.0) return;
-        legato = mapped && active >= 0;
+        legato = mapped && active >= 0 && active != note && map > 0 && map <= Instruments::count;
         active = note;
         mapped = map > 0 && map <= Instruments::count;
         const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
@@ -147,12 +154,15 @@ public:
                             : map == 5 ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
         for (auto& driver : drivers)
+        {
             driver.setRegister (centre, sampleRate, map, paired ? pair.damping : sax.damping,
                                 paired ? pair.motion : sax.motion, jet.span, technique.harmonic);
+            if (brass && settingsMap == map) driver.setLipSettings (lipSettings, true);
+        }
         lipTarget = brass ? centre : 382.0;
-        // Mapped velocity shapes tonguing. Sustained pressure comes from CC11.
+        // Slurs share one breath. Repeated strikes articulate again.
         target = mapped ? 1.0 : velocity * technique.air;
-        if (mapped && !legato) articulation.start (sampleRate, velocity, sustain.flute(), brass);
+        if (!legato) articulation.start (sampleRate, velocity, sustain.flute(), brass);
         focusTarget = 0.7 * technique.tension + 0.04 * (technique.harmonic - 1);
     }
 
@@ -212,8 +222,8 @@ public:
                 fadeRemaining = fadeSamples;
         }
 
-        breath = mapped ? articulation.step (breath, target > 0)
-                        : breath + smoothing * (target - breath);
+        breath = mapped || target > 0 ? articulation.step (breath, target)
+                                      : breath * (1 - smoothing);
         blend += smoothing * (double (reed) - blend);
         jetBlend += smoothing * (double (jet) - jetBlend);
         focus += smoothing * (focusTarget - focus);
@@ -244,7 +254,7 @@ public:
             const auto drive = drivers[index].flow (air, returning, sampleRate,
                                                     focus, blend, jetBlend, lipRest * pitch, pitch,
                                                     sustain.flute(), modulation.octave,
-                                                    mapped ? articulation.opening() : 1.0, sustain.softSupport());
+                                                    articulation.opening(), sustain.softSupport());
             // Equivalent vent loss referred to the inlet. Solve u = drive - Y*p
             // with p = u + returning for either solver, without rebuilding a bore.
             const double load = modulation.admittance + .65 * release;
@@ -291,6 +301,8 @@ public:
     }
 
 private:
+    Brass::Settings lipSettings;
+    int settingsMap {};
     int lipBand {}, flex {};
     unsigned lastValves {};
     double pressureDip {};

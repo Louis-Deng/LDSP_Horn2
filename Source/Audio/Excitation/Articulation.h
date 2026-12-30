@@ -12,24 +12,23 @@ public:
     {
         velocity = std::clamp (velocity, 0.0, 1.0);
         const auto pole = [rate] (double seconds) { return -std::expm1 (-1 / (rate * seconds)); };
-        rise = pole (std::lerp (brass ? 0.029 : 0.020, jet ? 0.006 : 0.004, velocity));
+        rise = pole (std::lerp (brass ? 0.029 : 0.020, 0.001, velocity));
         fall = pole (brass ? 0.011 : 0.007);
-        open = pole (std::lerp (jet ? 0.007 : 0.004, 0.0008, velocity));
-        hold = int (rate * std::lerp (0.001, brass ? 0.010 : 0.006, velocity));
+        open = pole (std::lerp (jet ? 0.007 : 0.004, 0.00045, velocity));
+        // Let air enter on the first sample. Harder attacks open the
+        // tongue faster without adding a silent pressure preload.
         aperture = 0;
     }
 
-    double step (double pressure, bool blowing) noexcept
+    double step (double pressure, double target) noexcept
     {
-        if (!blowing) return pressure * (1 - fall);
-        if (hold > 0) --hold;
-        else aperture += open * (1 - aperture);
-        return pressure + rise * (1 - pressure);
+        if (target <= 0) return pressure * (1 - fall);
+        aperture += open * (1 - aperture);
+        return pressure + rise * (target - pressure);
     }
 
     double opening() const noexcept { return aperture; }
 
 private:
-    int hold {};
     double rise {}, fall {}, open {}, aperture {};
 };

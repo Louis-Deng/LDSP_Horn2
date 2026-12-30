@@ -144,12 +144,102 @@ static void checkMasterEditor()
     check (!button->getToggleState() && std::abs (dial->getValue() + 3) < 0.01, "parameter to editor");
 }
 
+static void checkLipControls()
+{
+    auto synth = std::make_unique<LDSP_Horn2AudioProcessor>();
+    const auto expect = [&] (int id)
+    {
+        auto expected = LipParameters::defaults (id);
+        for (std::size_t i = 0; i < expected.size(); ++i)
+        {
+            const auto* value = synth->parameters.getRawParameterValue (LipParameters::controls[i].id);
+            check (value && std::abs (value->load() - expected[i]) < 1e-6, "lip defaults");
+        }
+    };
+    for (int id : { 13, 14, 15, 7, 8 })
+    {
+        synth->selectInstrument (id);
+        expect (id);
+        synth->setValue ("lipCoupling3", .578f);
+        synth->setValue ("lipTravel", .0012f);
+        check (synth->displayInstrument() == id, "lip edit detached preset");
+        juce::MemoryBlock saved;
+        synth->getStateInformation (saved);
+        synth->selectInstrument (4);
+        synth->setStateInformation (saved.getData(), int (saved.getSize()));
+        auto& state = synth->parameters;
+        check (std::abs (state.getRawParameterValue ("lipCoupling3")->load() - .578f) < 1e-6f
+               && std::abs (state.getRawParameterValue ("lipTravel")->load() - .0012f) < 1e-6f,
+               "lip edit recall");
+        auto old = state.copyState();
+        for (const auto& c : LipParameters::controls)
+            old.removeChild (old.getChildWithProperty ("id", c.id), nullptr);
+        juce::AudioProcessor::copyXmlToBinary (*old.createXml(), saved);
+        synth->setStateInformation (saved.getData(), int (saved.getSize()));
+        expect (id);
+    }
+    synth->setValue ("fingering", 13);
+    expect (13);
+}
+
+static void checkPhysicsEditor()
+{
+    auto synth = std::make_unique<LDSP_Horn2AudioProcessor>();
+    synth->selectInstrument (13);
+    std::unique_ptr<juce::AudioProcessorEditor> editor (synth->createEditor());
+    for (auto* child : editor->getChildren())
+        if (auto* button = dynamic_cast<juce::TextButton*> (child))
+            if (button->getButtonText() == "Advanced") { button->onClick(); break; }
+    juce::Component* panel = nullptr;
+    for (auto* child : editor->getChildren())
+        if (child->getName() == "Advanced Physics") panel = child;
+    check (panel && panel->isVisible(), "physics panel visibility");
+    juce::TextButton* reset = nullptr;
+    std::size_t count = 0;
+    for (auto* child : panel->getChildren())
+    {
+        if (auto* slider = dynamic_cast<juce::Slider*> (child))
+        {
+            check (slider->isVisible() && slider->isDoubleClickReturnEnabled(), "missing lip slider");
+            check (slider->getSliderStyle() == juce::Slider::LinearHorizontal
+                   && slider->getTextBoxPosition() == juce::Slider::TextBoxRight
+                   && slider->isTextBoxEditable(), "lip slider layout");
+            if (slider->getName() == "lipCoupling2")
+            {
+                check (std::abs (slider->getDoubleClickReturnValue() - .88) < 1e-6, "preset slider reset");
+                const auto now = juce::Time::getCurrentTime();
+                const juce::Point<float> start { slider->getPositionOfValue (.5), 5.f };
+                const juce::MouseEvent down (juce::Desktop::getInstance().getMainMouseSource(), start,
+                    juce::ModifierKeys::leftButtonModifier, 0, 0, 0, 0, 0, slider, slider, now, start, now, 1, false);
+                slider->mouseDown (down);
+                check (std::abs (slider->getValue() - .5) < .005, "lip bar click");
+                const auto drag = down.withNewPosition (juce::Point<float> { slider->getPositionOfValue (1.3), 20.f });
+                slider->mouseDrag (drag);
+                slider->mouseUp (drag);
+                check (std::abs (slider->getValue() - 1.3) < .005, "lip bar drag");
+                slider->mouseDoubleClick (down);
+                check (std::abs (slider->getValue() - .88) < 1e-6, "lip bar double click");
+                slider->setValue (.731, juce::sendNotificationSync);
+            }
+            ++count;
+        }
+        if (auto* button = dynamic_cast<juce::TextButton*> (child))
+            if (button->getButtonText() == "Reset lips") reset = button;
+    }
+    const auto* value = synth->parameters.getRawParameterValue ("lipCoupling2");
+    check (count == LipParameters::count && reset && std::abs (value->load() - .731f) < 1e-6f,
+           "lip slider attachment");
+    reset->onClick();
+    check (std::abs (value->load() - .88f) < 1e-6f, "lip reset");
+}
+
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
     if (argc == 2 && juce::String (argv[1]) == "--editor")
     {
         checkMasterEditor();
+        checkPhysicsEditor();
         return 0;
     }
     const auto a = impulse (2, 0, 48000);
@@ -158,6 +248,7 @@ int main (int argc, char** argv)
     check (a != b && b != c && a != c, "duplicate room responses");
     impulse (1, 1, 44100);
     checkMasterOutput();
+    checkLipControls();
     auto synth = std::make_unique<LDSP_Horn2AudioProcessor>();
     auto& state = synth->parameters;
     auto* mix = state.getParameter ("roomMix");

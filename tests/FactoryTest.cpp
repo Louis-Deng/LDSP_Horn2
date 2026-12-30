@@ -3,6 +3,38 @@
 #include "../Source/Audio/Voice/HornVoice.h"
 #include <cassert>
 
+// Check the acoustic output after propagation through each factory bore.
+// Use the same fingering and expression for all three strikes.
+static void checkAttack (FactoryBores& bank, Profile state)
+{
+    const int id = state.fingering;
+    const auto map = Technique::mapFor (id);
+    state.midi = (map.lowest + map.highest) / 2;
+    while (state.midi < map.highest && !bank.find (state)) ++state.midi;
+    auto* bore = bank.find (state);
+    assert (bore);
+    HornVoice voice;
+    voice.prepare (48000);
+    voice.setPickups (false, Instruments::pickupFraction (state.type, 0), 1);
+    int previous = 12000;
+    for (int velocity : { 16, 72, 127 })
+    {
+        voice.reset();
+        voice.selectFactory (*bore);
+        voice.noteOn (state.midi, float (velocity) / 127, id, Technique::lookup (id, state.midi));
+        voice.setSustainControls (80, 0, 64, 8192);
+        int onset = 0;
+        for (; onset < previous; ++onset)
+        {
+            const auto out = voice.processStereo (state.type == Instruments::Source::reed,
+                                                  true, state.type == Instruments::Source::jet);
+            if (std::abs ((out[0] + out[1]) * .5f) > .001f) break;
+        }
+        assert (onset < previous);
+        previous = onset;
+    }
+}
+
 int main()
 {
     HeldKeys keys;
@@ -36,7 +68,7 @@ int main()
     assert (keys.down() == HeldKeys::Mask {});
     FactoryBores bank;
     HornVoice voice;
-    for (int rate : { 44100, 96000 })
+    for (int rate : { 44100, 48000, 96000 })
     {
         voice.prepare (rate);
         bank.prepare (rate);
@@ -48,6 +80,7 @@ int main()
             state.instrument = state.fingering = id;
             state.type = preset.source;
             state.setPlayingOffsets (preset.inputMm, preset.outputMm);
+            if (rate == 48000) checkAttack (bank, state);
             for (int midi = 0; midi < 128; ++midi)
             {
                 state.midi = midi;

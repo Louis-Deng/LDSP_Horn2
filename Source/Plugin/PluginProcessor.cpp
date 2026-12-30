@@ -101,11 +101,19 @@ void LDSP_Horn2AudioProcessor::changeProgramName (int, const juce::String&)
 }
 
 //==============================================================================
+void LDSP_Horn2AudioProcessor::resetLipSettings (int map)
+{
+    const auto values = LipParameters::defaults (map);
+    for (std::size_t i = 0; i < values.size(); ++i)
+        setValue (LipParameters::controls[i].id, float (values[i]));
+}
+
 void LDSP_Horn2AudioProcessor::applyInstrument (int id)
 {
     revision = 0;
     geometryBase = id;
     setValue ("fingering", float (id));
+    resetLipSettings (id);
     setValue ("bodyType", float (Instruments::bank[id].source));
     if (!id) return;
     const auto& preset = Instruments::bank[id];
@@ -125,20 +133,23 @@ void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
     // VST3 suppresses nested value notifications during incoming automation.
     // Republish the current dependent values after that callback returns.
     if (loading.exchange (true)) return;
-    for (auto* id : { "fingering", "bodyType", "excitation", "inputMm", "outputMm", "attenuationDb", "boreMethod", "pickup", "micLeft", "micRight" })
+    const auto notify = [this] (const char* id)
     {
         auto* parameter = parameters.getParameter (id);
         parameter->beginChangeGesture();
         parameter->sendValueChangedMessageToListeners (parameter->getValue());
         parameter->endChangeGesture();
-    }
+    };
+    for (auto* id : { "fingering", "bodyType", "excitation", "inputMm", "outputMm", "attenuationDb", "boreMethod", "pickup", "micLeft", "micRight" })
+        notify (id);
+    for (const auto& control : LipParameters::controls) notify (control.id);
     loading = false;
 }
 
 void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float value)
 {
     // Performance and mix adjustments leave the selected factory bore intact.
-    if (loading || editing || key == "roomModel" || key == "roomMix" || key == "mouthpieceCents"
+    if (loading || editing || key.startsWith ("lip") || key == "roomModel" || key == "roomMix" || key == "mouthpieceCents"
         || key == "pickup" || key == "micLeft" || key == "micRight" || key == "attenuationDb"
         || key == "masterDb" || key == "masterMute") return;
     if (key == "instrument")
@@ -148,6 +159,11 @@ void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float 
         loading = false;
         triggerAsyncUpdate();
         return;
+    }
+    if (key == "fingering")
+    {
+        resetLipSettings (int (value));
+        triggerAsyncUpdate();
     }
     // Detach the menu selection but retain the measured cylinders until a
     // generator control explicitly replaces them.
@@ -306,6 +322,7 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
         // Draw a different named scheme on every successful roll.
         const int map = 1 + (old.fingering + rng.nextInt (Instruments::count - 1)) % Instruments::count;
         setValue ("fingering", float (map));
+        resetLipSettings (map);
     }
     editing = false;
     return true;
@@ -415,6 +432,8 @@ void LDSP_Horn2AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                       Instruments::pickupFraction (body, micLeft->load()),
                       Instruments::pickupFraction (body, micRight->load()));
     const int preset = fingeringIndex();
+    if (Technique::slideMap (preset) || Technique::valveMap (preset))
+        voice.setLipSettings (preset, lips.read());
     const bool mapped = preset != 0;
     const int expressionNumber = int (expressionCC->load());
     const int depthNumber = int (depthCC->load());
@@ -622,6 +641,15 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
                 const int oldMap = state.getProperty ("geometryBase", oldPreset);
                 state.appendChild (juce::ValueTree ("PARAM", { { "id", "fingering" },
                     { "value", juce::jlimit (0, Instruments::count, oldMap) } }), nullptr);
+            }
+            // Older sessions have no lip controls. Derive missing parameters
+            // from the saved playing map, even when the body was edited.
+            const auto lipDefaults = LipParameters::defaults (int (state.getChildWithProperty ("id", "fingering")["value"]));
+            for (std::size_t i = 0; i < lipDefaults.size(); ++i)
+            {
+                const auto id = LipParameters::controls[i].id;
+                if (!state.getChildWithProperty ("id", id).isValid())
+                    state.appendChild (juce::ValueTree ("PARAM", { { "id", id }, { "value", lipDefaults[i] } }), nullptr);
             }
             loading = true;
             revision = 0;

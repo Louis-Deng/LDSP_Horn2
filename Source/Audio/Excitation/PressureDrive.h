@@ -89,7 +89,12 @@ public:
         reedResponse = instrument == 5 || instrument == 6 || instrument == 11 || instrument == 12;
         reedMotion = reedGain;
         mappedReed = instrument == 4 || reedResponse;
-        lipCoupling = Brass::coupling (instrument, lipRegister);
+        if (brass)
+        {
+            lipBand = std::size_t (std::clamp (lipRegister, 2, 8) - 2);
+            slew = -std::expm1 (-1 / (.005 * rate));
+            setLipSettings (Brass::defaults (instrument), true);
+        }
         lowLip = brass && lipRegister == 2;
         const double lipDamping = lowLip ? (instrument >= 13 ? .375 : .50)
                                 : lipRegister == 3 ? (instrument == 15 ? .21 : .38)
@@ -113,6 +118,13 @@ public:
             default: blade = {};
         }
         jetLength = transverse ? span * .001 : instrument == 10 ? 0.0028 : 0.004;
+    }
+
+    void setLipSettings (const Brass::Settings& settings, bool immediate = false) noexcept
+    {
+        if (!brass) return;
+        targetLip = { settings.response[lipBand], settings.gap, settings.travel, settings.limit, settings.load };
+        if (immediate) lip = targetLip;
     }
 
     double flow (MouthPressure::Sample air, double returning, double rate, double focus,
@@ -145,8 +157,17 @@ public:
         // returning-wave motion. In the low register the dynamic part
         // leads the pressure through a leaky velocity estimate.
         const double lipMotion = lowLip ? 2.4 * (motion - relaxed) : motion;
+        if (brass)
+        {
+            const auto approach = [this] (double& value, double target) { value += slew * (target - value); };
+            approach (lip.response, targetLip.response);
+            approach (lip.gap, targetLip.gap);
+            approach (lip.travel, targetLip.travel);
+            approach (lip.limit, targetLip.limit);
+            approach (lip.load, targetLip.load);
+        }
         const double lipGap = brass
-            ? std::clamp (.018 + .0004 * lipTravel + (lipCoupling + .04 * softSupport) * lipMotion, 0., .24)
+            ? std::clamp (lip.gap + lip.travel * lipTravel + (lip.response + .04 * softSupport) * lipMotion, 0., lip.limit)
             : 0.077 * std::clamp (1.0 + lipTravel + 22 * motion, 0.0, 7.0);
         const double reedGap = blade.width * std::clamp (1.0 - 0.12 * focus - reedTravel
                                                       + apertureMotion, 0.0, 2.0);
@@ -196,13 +217,16 @@ public:
         }
         cursor = (cursor + 1) % history.size();
         // Relaxed embouchure dissipates residual bore energy at rest.
-        const double load = (brass ? .018 : (mappedReed ? 0.07 - 0.02 * support : 0.08)) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
+        const double load = (brass ? lip.load : (mappedReed ? 0.07 - 0.02 * support : 0.08)) + 0.16 * std::clamp (1 - 10 * p, 0.0, 1.0);
         const double valve = mapped ? previousFlow - load * returning : previousFlow;
         return std::lerp (valve, jet, jetMix);
     }
 
 private:
-    double lipCoupling = .34;
+    struct Lip { double response, gap, travel, limit, load; };
+    Lip lip {}, targetLip {};
+    std::size_t lipBand {};
+    double slew {};
     bool lowLip {}, brass {};
     bool transverse {};
     double edge {};

@@ -6,26 +6,30 @@ int main()
 {
     for (double rate : { 44100., 48000., 96000. })
     {
-        Articulation hard, soft;
-        hard.start (rate, 1, false, false);
-        soft.start (rate, 0, false, false);
-        double ph = 0, ps = 0;
-        for (int i = 0; i < 0.003 * rate; ++i)
+        for (int family : { 0, 1, 2 })
         {
-            ph = hard.step (ph, true);
-            ps = soft.step (ps, true);
+            double previous = 0;
+            for (int velocity = 1; velocity <= 127; ++velocity)
+            {
+                Articulation attack;
+                attack.start (rate, velocity / 127., family == 1, family == 2);
+                double pressure = 0;
+                for (int i = 0; i < .003 * rate; ++i)
+                {
+                    pressure = attack.step (pressure, 1);
+                    assert (attack.opening() > 0);
+                }
+                const double drive = pressure * attack.opening();
+                assert (drive > previous);
+                if (velocity == 1) assert (drive < .1);
+                if (velocity == 127) assert (drive > .94);
+                previous = drive;
+                for (int i = 0; i < .4 * rate; ++i) pressure = attack.step (pressure, 1);
+                assert (pressure > .99999 && attack.opening() > .99999);
+                for (int i = 0; i < .4 * rate; ++i) pressure = attack.step (pressure, 0);
+                assert (pressure < 1e-12);
+            }
         }
-        // Pressure develops while the tongue still seals the aperture.
-        assert (ph > ps && ps > 0);
-        assert (hard.opening() == 0 && soft.opening() > 0);
-        for (int i = 0; i < 0.3 * rate; ++i)
-        {
-            ph = hard.step (ph, true);
-            ps = soft.step (ps, true);
-        }
-        assert (std::abs (ph - ps) < 1e-5 && hard.opening() > 0.999);
-        for (int i = 0; i < 0.3 * rate; ++i) ph = hard.step (ph, false);
-        assert (ph < 1e-12);
 
         double clarinet = 0;
         for (int map : { 4, 5, 6, 11, 12, 13, 9, 10 })

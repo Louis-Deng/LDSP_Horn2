@@ -9,6 +9,7 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include "LipParameters.h"
 #include "../Audio/Voice/HornVoice.h"
 #include "../Audio/Bore/Profile.h"
 #include <array>
@@ -84,7 +85,7 @@ public:
     }
 
     juce::AudioProcessorValueTreeState parameters {
-        *this, nullptr, "Horn2",
+        *this, nullptr, "Horn2", LipParameters::appendTo (
         { std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "excitation", 1 },
               "Excitation", juce::StringArray { "Lip", "Reed", "Air Jet" }, 0),
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "boreMethod", 1 },
@@ -134,7 +135,7 @@ public:
               "Master volume", juce::NormalisableRange<float> (-60, 6, 0.1f), 0.0f,
               juce::AudioParameterFloatAttributes().withLabel ("dB")),
           std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "masterMute", 4 },
-              "Master mute", false) }
+              "Master mute", false) })
     };
 
     Instruments::Source bodyType() const { return static_cast<Instruments::Source> (int (typeParameter->load())); }
@@ -149,11 +150,13 @@ public:
     unsigned editRevision() const { return revision.load(); }
     Profile profile() const;
     void setValue (const char* id, float value);
+    void resetLipSettings (int map);
     void setCount (int count);
     bool randomize (bool resetGeometry);
 
 private:
     void parameterChanged (const juce::String&, float) override;
+    LipParameters::Reader lips { parameters };
     void applyInstrument (int);
     void handleAsyncUpdate() override;
     std::atomic<int> geometryBase { 0 };

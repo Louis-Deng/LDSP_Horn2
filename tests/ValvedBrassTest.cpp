@@ -2,8 +2,53 @@
 #include "../Source/Audio/Voice/HornVoice.h"
 #include <cassert>
 
+// Change a control under sustained breath. Only the active response
+// band should affect the note, while valve controls affect every band.
+static void checkLiveSettings()
+{
+    auto render = [] (int control)
+    {
+        HornVoice voice;
+        voice.prepare (48000);
+        Bore bore;
+        auto body = Instruments::geometry (13);
+        auto mount = PlayingBore::configure (body, 13, 58, Instruments::Source::lip);
+        bore.prepare (48000, body, 0, mount);
+        const bool installed = voice.install (bore, true);
+        assert (installed);
+        voice.noteOn (58, .8f, 13, Technique::lookup (13, 58));
+        auto values = Brass::defaults (13);
+        std::vector<float> samples;
+        for (int i = 0; i < 24000; ++i)
+        {
+            if (i == 12000)
+            {
+                if (control == 1) values.response[0] = .5;
+                if (control == 2) values.response[1] = .5;
+                if (control == 3) values.gap = .024;
+                if (control == 4) values.travel = .001;
+                if (control == 5) values.limit = .08;
+                if (control == 6) values.load = .025;
+                if (control) voice.setLipSettings (13, values);
+            }
+            const float x = voice.process (false, true);
+            assert (std::isfinite (x));
+            samples.push_back (x);
+        }
+        return samples;
+    };
+    const auto baseline = render (0);
+    for (int i = 1; i <= 6; ++i)
+    {
+        const auto changed = render (i);
+        assert (std::equal (baseline.begin(), baseline.begin() + 12000, changed.begin()));
+        assert ((baseline == changed) == (i == 2));
+    }
+}
+
 int main()
 {
+    checkLiveSettings();
     constexpr double loops[][3] { { 175, 85, 280 }, { 450, 220, 740 }, { 673, 327, 1065 } };
     constexpr unsigned masks[] { 7, 5, 6, 3, 1, 2, 0 };
     FactoryBores bank;

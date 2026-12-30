@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <array>
 
 namespace Brass
 {
@@ -15,5 +16,20 @@ inline double coupling (int instrument, int band) noexcept
     };
     return instrument >= 13 && instrument <= 15
         ? response[instrument - 13][std::clamp (band, 2, 8) - 2] : .34;
+}
+
+inline constexpr std::size_t bands = 7;
+struct Settings
+{
+    std::array<double, bands> response {};
+    double gap = .018, travel = .0004, limit = .24, load = .018;
+};
+
+inline Settings defaults (int instrument)
+{
+    Settings settings;
+    for (std::size_t i = 0; i < bands; ++i)
+        settings.response[i] = coupling (instrument, int (i) + 2);
+    return settings;
 }
 }
