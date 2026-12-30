@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Instruments/Flute.h"
 #include "PlayerMode.h"
 #include <algorithm>
 #include <array>
@@ -81,11 +82,11 @@ public:
     void setRegister (double centre, double rate, int instrument = 0,
                       double reedDamping = 0.9, double reedGain = 1.85, double span = 0) noexcept
     {
-        transverse = (instrument == 9 || instrument == 10) && span > 0;
+        transverse = Flute::uses (instrument) && span > 0;
         reedResponse = instrument == 5 || instrument == 6 || instrument == 11 || instrument == 12;
         reedMotion = reedGain;
         mappedReed = instrument == 4 || reedResponse;
-        const double damping = transverse ? (span <= 2.1 ? 0.32 : 0.43)
+        const double damping = Flute::historical (instrument) ? .72 : transverse ? (span <= 2.1 ? 0.32 : 0.43)
                              : reedResponse ? reedDamping : mappedReed ? 1.3 : 0.8;
         player.setRegister (centre, rate, damping);
         if (!player.enabled()) relaxed = 0;

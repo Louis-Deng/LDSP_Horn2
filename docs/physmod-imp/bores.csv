@@ -1,9 +1,9 @@
 Preset,Section,Length mm,Diameter mm,Characteristic impedance MPa s/m3,Input offset mm,Output offset mm,Provenance
-Lissieu flute,1,519.4,16,2.03248,17,0,Literature reduction
-Assisi flute,1,307,19.2,1.41145,17,0,Literature reduction
-Assisi flute,2,290,15.7,2.1109,17,0,Literature reduction
-Haka flute,1,339.5,18.5,1.52028,17,0,Literature reduction
-Haka flute,2,322.5,16.7,1.86567,17,0,Literature reduction
+Lissieu flute,1,519.4,16,2.03248,17,0,Roudabush Table 2.4 endpoints
+Assisi flute,1,307,19.2,1.41145,17,0,Roudabush Table 2.4 endpoints
+Assisi flute,2,290,15.7,2.1109,17,0,Roudabush Table 2.4 endpoints
+Haka flute,1,339.5,18.5,1.52028,17,0,Roudabush Table 2.4 endpoints
+Haka flute,2,322.5,16.7,1.86567,17,0,Roudabush Table 2.4 endpoints
 Clarinet body,1,77,14.8,2.37544,0,0,Literature reduction
 Clarinet body,2,28.5,14.7,2.40787,0,0,Literature reduction
 Clarinet body,3,35,15.05,2.29717,0,0,Literature reduction

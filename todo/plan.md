@@ -44,9 +44,9 @@ Each entry below is **length (mm) × inside diameter (mm) → characteristic imp
 
 | ID and editor label | Total mm | Sections in order |
 |---|---:|---|
-| 1 Lissieu flute | 502.4 | 502.4 × 16 → 2.0325 |
-| 2 Assisi flute | 580 | 290 × 19.2 → 1.4114 · 290 × 15.7 → 2.1109 |
-| 3 Haka flute | 645 | 322.5 × 18.5 → 1.5203 · 322.5 × 16.7 → 1.8657 |
+| 1 Lissieu flute | 519.4 | 519.4 × 16 → 2.0325 |
+| 2 Assisi flute | 597 | 307 × 19.2 → 1.4114 · 290 × 15.7 → 2.1109 |
+| 3 Haka flute | 662 | 339.5 × 18.5 → 1.5203 · 322.5 × 16.7 → 1.8657 |
 | 4 Clarinet body (historical reduction) | 509 | 28.5 × 14.7 → 2.4079 · 35 × 15.05 → 2.2972 · 340 × 14.5 → 2.4747 · 33.5 × 14.8 → 2.3754 · 39 × 16 → 2.0325 · 13.2 × 17.65 → 1.6702 · 19.8 × 20.3 → 1.2626 |
 | 5 Soprano sax F4 | 396 | 99 × 12.21 → 3.4901 · 99 × 18.22 → 1.5674 · 99 × 24.24 → 0.8855 · 99 × 30.25 → 0.5686 |
 | 6 Oboe cone | 487 | 115.5 × 5.5 → 17.2005 · 115.5 × 8.5 → 7.2016 · 128 × 11.66 → 3.8271 · 128 × 14.99 → 2.3156 |
@@ -131,12 +131,12 @@ The four standalone tests passed. Both methods reproduced the expected active le
 
 Each row in **Segment details** accepts direct millimetre entry and slider changes. The processor stores the complete edited cylinder list in host state. The existing builder thread prepares its audio representation. Editing retains the source instrument's fingering map when the label changes to Custom. Loading a preset again restores its dimensions. Changing the generator or using Reset discards the manual list. A generated Custom bore plays MIDI 0–127.
 
-The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates all 241 supported instrument and pitch pairs from [Technique.h](../Source/Audio/Instruments/Technique.h). Read holes from the inlet to the outlet. X means closed, O open and H half open. The diagram shows filled, hollow and barred circles respectively. The playing chart represents effective vents. It does not prescribe the exact finger or key on a particular historical instrument.
+The [playing chart](../docs/physmod-imp/fingerings.csv) enumerates the supported instrument and pitch pairs from [Technique.h](../Source/Audio/Instruments/Technique.h). Read holes from the inlet to the outlet. X means closed, O open and H half open. The diagram shows filled, hollow and barred circles respectively. The playing chart represents effective vents. It does not prescribe the exact finger or key on a particular historical instrument.
 
 | Instrument | Sounding MIDI | Model |
 |---|---|---|
-| Lissieu | 62–86 | Six holes, half-hole D♯, forked accidentals |
-| Assisi and Haka | 62–86 | Six holes plus D♯ key |
+| [Lissieu](early-flutes.md) | 62–86 | Six holes, half-hole D♯, forked accidentals |
+| [Assisi and Haka](early-flutes.md) | 62–86 | Six holes plus foot key. MIDI selects the historical fingering. Haka sounds near C at A408 with all holes closed. |
 | Clarinet | 50–82 | 24 measured drillings, speaker added for paired twelfths from 69 |
 | Soprano saxophone | 56–87 | 19 estimated main and palm holes plus two octave vents, break at 72 and vent handover at 79 |
 | Oboe | 58–89 | 19 main openings and three register openings, half-hole from 73 |

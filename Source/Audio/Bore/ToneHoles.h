@@ -4,8 +4,7 @@
 #include "../Instruments/InstrumentPresets.h"
 #include "../Instruments/Technique.h"
 
-// Equivalent pressure-release vents, ordered from the input. These positions
-// are synthesized from intervals, not measurements of the historic specimens.
+// Physical drilling stations ordered from the inlet.
 namespace ToneHoles
 {
 // An open chimney adds a positive series inertance. Represent it as a
@@ -21,10 +20,9 @@ inline double fraction (int preset, int hole)
         return (Clarinet::holes[std::size_t (hole)].x - Clarinet::origin) / Clarinet::length;
     if (preset == 5) return Soprano::holes[std::size_t (hole)].x / Soprano::length;
     if (DoubleReed::uses (preset)) return DoubleReed::holes (preset)[std::size_t (hole)].x / Instruments::totalMm (preset);
-    if (Flute::uses (preset)) return Flute::hole (preset, hole).x / (preset == 9 ? 638 : 262);
-    constexpr int fluteSteps[] { 11, 9, 7, 5, 4, 2, 1 };
-    const int steps = preset <= 3 ? fluteSteps[hole] : count - hole;
-    return std::exp2 (-double (steps) / 12.0) - ventCorrection;
+    if (Flute::uses (preset))
+        return Flute::hole (preset, hole).x / (Instruments::totalMm (preset) - Instruments::bank[preset].inputMm);
+    return 1.0;
 }
 
 // Returns the hole count for a closed fingering.
@@ -43,15 +41,18 @@ inline double soundingFraction (int preset, unsigned openMask, unsigned halfMask
     const auto first = firstOpen (preset, openMask);
     if (first == Technique::holeCount (preset)) return 1.0;
 
-    double ratio = fraction (preset, first) + ventCorrection;
-    // The seventh vent is a normally closed D-sharp key.
-    const bool fork = first + 1 < 6 && !(openMask & (1u << (first + 1)));
-    // Use the map's one-semitone flattening for partial and forked vents
-    // in lieu of solving the full downstream network.
-    if (preset <= 3 && (fork || (halfMask & (1u << first))))
-        ratio *= std::exp2 (1.0 / 12.0);
-
-    return ratio;
+    // The bend control estimates a span from the active opening.
+    // The waveguide itself retains every chimney and the full foot.
+    if (Flute::historical (preset))
+    {
+        const auto h = Flute::hole (preset, first);
+        const double radius = h.diameter * .5;
+        const double area = (halfMask & (1u << first)) ? .5 : 1.;
+        const double boreRadius = Instruments::bank[preset].sections.begin()->diameterMm * .5;
+        const double extension = (h.height + 1.4 * radius) * boreRadius * boreRadius / (radius * radius * area);
+        return std::min (1., (h.x + extension) / (Instruments::totalMm (preset) - Instruments::bank[preset].inputMm));
+    }
+    return fraction (preset, first) + ventCorrection;
 }
 
 // Keep the complete downstream column and place a junction at every

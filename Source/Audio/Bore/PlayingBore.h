@@ -64,8 +64,9 @@ inline Bore::Mount configure (std::vector<Bore::Segment>& sections, int map,
     if (factory && mount.embouchure && Flute::uses (map))
     {
         // Equal-area ellipse and effective riser including radiation.
-        mount.aperture = map == 9 ? .015 : .0078;
-        const double diameter = std::sqrt (map == 9 ? 11.6 * 10.3 : 7.6 * 6.5);
+        const auto inlet = Flute::inlet (map);
+        mount.aperture = inlet.depth * .001;
+        const double diameter = std::sqrt (inlet.major * inlet.minor);
         sections.insert (sections.begin(), { mount.aperture, diameter * .0005 });
     }
     for (auto s : sections) mount.rest += s.length;

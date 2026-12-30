@@ -39,8 +39,17 @@ inline std::size_t refine (Tube& body, int id)
     Tube result;
     switch (id)
     {
-        case 2: cone (result, 580, 19.2, 15.7, 12); break;
-        case 3: cone (result, 645, 18.5, 16.7, 12); break;
+        case 2: case 3:
+        {
+            // Estimated parallel head and foot around the reverse taper.
+            const double head = id == 2 ? .195 : .215;
+            const double foot = id == 2 ? .085 : .095;
+            result.push_back ({ head, body.front().radius });
+            cone (result, (body.front().length + body.back().length - head - foot) * 1000,
+                  body.front().radius * 2000, body.back().radius * 2000, 8);
+            result.push_back ({ foot, body.back().radius });
+            break;
+        }
         case 4:
             // Table 3 endpoints, including the abrupt joint at 117.5 mm.
             result.push_back (body.front());

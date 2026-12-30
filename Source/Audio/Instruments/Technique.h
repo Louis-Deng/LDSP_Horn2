@@ -69,26 +69,22 @@ inline Note lookup (int preset, int midi)
     const int offset = midi - map.lowest;
 
 
-    if (preset <= 3)
+    if (Flute::historical (preset))
     {
-        // Six-hole D scale, simplified forked accidentals. In these literals
-        // the rightmost bit is the hole nearest the embouchure.
+        // Six open-hole bits from head to foot. The seventh is the
+        // normally closed foot key on Assisi and Haka.
         constexpr unsigned scale[] {
-            0b000000, 0b100000, 0b100000, 0b010000, 0b110000, 0b111000,
-            0b000100, 0b111100, 0b010010, 0b111110, 0b111101, 0b111111
+             0, 64, 32, 16, 48, 56,  4, 60, 34, 62, 57, 63,
+             0, 64, 32, 16, 48, 56, 52, 60, 58, 62,  5, 63, 57
         };
-        note.openMask = scale[offset % 12];
-        if (offset % 12 == 1)
-        {
-            if (preset == 1) note.halfMask = 0b100000;
-            else note.openMask = 1u << 6; // Assisi and Haka D sharp key
-        }
+        note.openMask = scale[offset];
+        if (preset == 1 && offset % 12 == 1)
+            note.openMask = note.halfMask = 32;
+        if (preset != 1 && offset != 0 && offset != 12 && offset % 12 != 3)
+            note.openMask |= 64;
         note.harmonic = 1 << (offset / 12);
-        const float height = float (offset / 12) / 3.0f;
-        // Dimensionless synthesis controls. Higher registers use a faster
-        // jet and a more focused aperture, independent of note velocity.
-        note.air = 0.86f + 0.16f * float (offset / 12) + 0.1f * height;
-        note.tension = 0.18f + 0.60f * height;
+        note.jetGroup = offset < 6 ? 0 : offset < 12 ? 1 : offset < 18 ? 2 : offset < 22 ? 3 : 4;
+        note.tension = 0.2f * float (note.harmonic);
     }
     else if (preset == 9 || preset == 10)
     {

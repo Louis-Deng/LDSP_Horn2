@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.3**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.0.4**.
 
 See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The [soprano saxophone study](todo/soprano.md) documents Phase 1. The [double-reed study](todo/double-reeds.md) covers the oboe, English horn and bassoon in Phase 2. The [modern flute study](todo/flutes.md) covers Phase 3.
 
@@ -58,6 +58,10 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.0.4
+
+- Rebuilt the Lissieu, Assisi and Haka flutes with individual bores, apertures, fixed drillings and cross-fingerings. MIDI 62–86 keeps the original keyboard layout. The instruments retain different tuning standards. See the [Phase 4 study](todo/early-flutes.md) for measured results and estimated dimensions.
 
 ### 1.0.3
 

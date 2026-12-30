@@ -2,7 +2,22 @@
 
 namespace Flute
 {
-constexpr bool uses (int map) { return map == 9 || map == 10; }
+constexpr bool historical (int map) { return map >= 1 && map <= 3; }
+constexpr bool uses (int map) { return historical (map) || map == 9 || map == 10; }
+
+// Measured axes, estimated effective depth (including radiation), in mm.
+struct Aperture { double major, minor, depth; };
+constexpr Aperture inlet (int map)
+{
+    switch (map)
+    {
+        case 1: return { 8, 7.8, 13 };
+        case 2: return { 9.1, 8.2, 14 };
+        case 3: return { 9.04, 8.53, 15 };
+        case 9: return { 11.6, 10.3, 15 };
+        default: return { 7.6, 6.5, 7.8 };
+    }
+}
 
 // From the embouchure centre in mm. Rindel Table 1, Jupiter B foot.
 // Piccolo stations and both sets of chimney heights are estimates.
@@ -18,13 +33,49 @@ inline constexpr Hole piccolo[] {
     {143,7.5,2}, {154.5,7.5,2}, {165.5,7.5,2}, {177,7.5,2},
     {189,8.6,2}, {202,8.6,2}, {215,8.6,2}, {230,8.6,2}, {245,9.5,2}
 };
-constexpr Hole hole (int map, int index) { return map == 9 ? concert[index] : piccolo[index]; }
+// Fixed estimates from early flute proportions. See todo/early-flutes.md.
+inline constexpr Hole lissieu[] {
+    {210,6.5,4}, {244,6,4}, {277,5.8,4}, {331,6.5,4}, {365,6,4}, {398,5.5,4}
+};
+inline constexpr Hole assisi[] {
+    {242,7,4.5}, {282,6.5,4.5}, {320,5.6,4.5}, {383,7,4.5},
+    {422,6.4,4.5}, {459,5.6,4.5}, {515,6,4.5}
+};
+inline constexpr Hole haka[] {
+    {270,7,4.5}, {313,6.5,4.5}, {356,5.6,4.5}, {426,7,4.5},
+    {469,6.4,4.5}, {511,5.6,4.5}, {573,6,4.5}
+};
+constexpr Hole hole (int map, int index)
+{
+    switch (map)
+    {
+        case 1: return lissieu[index];
+        case 2: return assisi[index];
+        case 3: return haka[index];
+        case 9: return concert[index];
+        default: return piccolo[index];
+    }
+}
 
 // Broad lip settings shared across each group of fingerings.
 // Motion centre in Hz, pressure in kPa and lip-to-edge span in mm.
 struct Jet { double centre, pressure, span; };
 constexpr Jet jet (int map, int group)
 {
+    // Shared low, upper first, low second, upper second and high settings.
+    constexpr Jet renaissance[] {
+        {365,.34,4.5}, {545,.44,4}, {735,.6,3.6}, {980,.75,3}, {1240,.93,2.5}
+    };
+    constexpr Jet transitional[] {
+        {310,.32,4.6}, {445,.4,4.4}, {610,.55,4}, {810,.68,3.6}, {1010,.85,3}
+    };
+
+    constexpr Jet longBore[] {
+        {285,.3,4.8}, {410,.38,4.6}, {570,.52,4.2}, {755,.66,3.8}, {910,.83,3.2}
+    };
+    if (map == 1) return renaissance[group];
+    if (map == 2) return transitional[group];
+    if (map == 3) return longBore[group];
     constexpr Jet flute[] { {330,.32,4.5}, {475,.4,4.5}, {710,.6,4}, {980,.76,3.6}, {1520,1,2.5}, {2080,1.25,1.55} };
     constexpr Jet small[] { {715,.62,3}, {995,.72,2.7}, {1420,.9,2.9}, {2080,1.1,2.1}, {2960,1.35,1.7}, {3200,1.5,1.6} };
     return map == 9 ? flute[group] : small[group];

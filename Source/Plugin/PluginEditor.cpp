@@ -1068,7 +1068,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     const auto pressed = juce::Colour (0xffff9138);
     const bool variable = note.playable && (Technique::slideMap (preset) || Technique::valveMap (preset));
     juce::Rectangle<float> activeSection;
-    const double sounding = rest * ToneHoles::soundingFraction (preset, note.openMask, note.halfMask);
+    const double sounding = Flute::historical (preset)
+        ? rest + (horn.profile().type == Instruments::Source::jet && AcousticGeometry::matchesBody (horn.profile().activeGeometry(), preset)
+                  ? Flute::inlet (preset).depth * .001 : 0.)
+        : rest * ToneHoles::soundingFraction (preset, note.openMask, note.halfMask);
     const double delta = PlayingBore::mouthpieceDelta (sounding + extension, mouthpiece.getValue());
     double remaining = delta;
     double skip = inputMarker.getValue() * 0.001;
@@ -1264,6 +1267,12 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                 info += "   |   Partial " + juce::String (note.harmonic);
                 if (note.position) info += "   Slide " + juce::String (note.position);
             }
+        }
+        if (Flute::historical (preset) && showKey)
+        {
+            const auto action = preset == 1 ? (note.halfMask ? "Half-hole" : "Six holes")
+                                           : (note.openMask & 64u ? "Foot key open" : "Foot key closed");
+            info = juce::String (action) + "   |   Register " + juce::String (note.jetGroup + 1);
         }
         if (DoubleReed::uses (preset) && showKey)
         {

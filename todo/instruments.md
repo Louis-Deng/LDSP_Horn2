@@ -22,22 +22,22 @@ For each addition, create a linked study like [clarinet.md](clarinet.md). Includ
 
 ## Six-phase progress
 
-**3/6 phases complete.** The clarinet is the reference model outside these six phases.
+**4/6 phases complete.** The clarinet is the reference model outside these six phases.
 
 | Phase | Instruments | Status |
 | --- | --- | --- |
 | 1 | Soprano saxophone | Complete · [study](soprano.md) |
 | 2 | Oboe, English horn, bassoon | Complete · [study](double-reeds.md) |
 | 3 | Concert flute, piccolo | Complete · [study](flutes.md) |
-| 4 | Lissieu, Assisi, Haka flutes | Next |
-| 5 | Franck tenor and Fiebig alto trombones | Pending |
+| 4 | Lissieu, Assisi, Haka flutes | Complete · [study](early-flutes.md) |
+| 5 | Franck tenor and Fiebig alto trombones | Next |
 | 6 | B♭ trumpet, horn in F, BB♭ tuba | Pending |
 
 Work on one phase at a time. Complete the seven steps above for every instrument in that phase, including the recorded Debug VST3 comparison and documented results, before starting the next phase. Update the status and count together. Show **x/6 phases complete** in every update and final response, counting only finished phases.
 
 ## Factory instruments in phase order
 
-The soprano saxophone, three double reeds, concert flute and piccolo are implemented. The remaining eight entries are planned. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
+The soprano saxophone, three double reeds and all five flutes are implemented. The remaining five brass entries are planned. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
 
 | Order | Preset | Construction to establish first | Decisive comparison |
 | --- | --- | --- | --- |
@@ -47,9 +47,9 @@ The soprano saxophone, three double reeds, concert flute and piccolo are impleme
 | 4 | Bassoon | Trace bocal, wing, boot return, long joint, bell and oblique chimneys along the air path. Map whisper and flick keys. | Compare low starts and vented attacks through the tenor break. |
 | 5 | Concert flute | Measure cork position, upstream cavity, embouchure chimney, edge, headjoint taper, key cups and footjoint. | Compare passive headjoint response and jet-driven octaves at unchanged fingering. |
 | 6 | Piccolo | Source its own headjoint, bore profile, embouchure and short vent spacings. | Check high-register stability against increased internal rate and finer junction spacing. |
-| 7 | Lissieu flute | Recover the six drillings, cork and embouchure from the historical specimen. Establish its tuning reference. | Record half-hole and forked notes against historical fingerings. |
-| 8 | Assisi flute | Recover the taper, joint steps, six holes and D♯ key geometry. | Compare D♯ key open and closed and check cross-fingerings against the specimen. |
-| 9 | Haka flute | Trace its individual taper, head, foot, holes and keyed vent. | Check octave spacing and forked notes under a common jet setting. |
+| 7 | [Lissieu flute](early-flutes.md) | Recover the six drillings, cork and embouchure from the historical specimen. Establish its tuning reference. | Record half-hole and forked notes against historical fingerings. |
+| 8 | [Assisi flute](early-flutes.md) | Recover the taper, joint steps, six holes and D♯ key geometry. | Compare D♯ key open and closed and check cross-fingerings against the specimen. |
+| 9 | [Haka flute](early-flutes.md) | Trace its individual taper, head, foot, holes and keyed vent. | Check octave spacing and forked notes under a common jet setting. |
 | 10 | Franck tenor | Reconstruct mouthpiece, receiver, both slide legs, crook and bell from the historical dimensions. | Compare impedance at fixed slide positions, then lip-driven slurs at one position. |
 | 11 | Fiebig alto | Establish the alto mouthpiece, slide travel, bore and flare independently. | Verify position-dependent path length and natural partial spacing before glissandi. |
 | 12 | Bb trumpet | Measure cup, throat, backbore, leadpipe, valve ports, individual loops and bell. | Compare open, single and combined valve paths, preserving natural combination offsets. |
