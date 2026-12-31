@@ -108,13 +108,24 @@ void LDSP_Horn2AudioProcessor::resetLipSettings (int map)
         setValue (LipParameters::controls[i].id, float (values[i]));
 }
 
+void LDSP_Horn2AudioProcessor::selectInstrument (int id)
+{
+    // Reselecting a customized source does not change the host choice value.
+    if (id == displayInstrument())
+        parameterChanged ("instrument", float (id));
+    else
+        setValue ("instrument", float (id));
+}
+
 void LDSP_Horn2AudioProcessor::applyInstrument (int id)
 {
     revision = 0;
     geometryBase = id;
-    setValue ("fingering", float (id));
+    customized = false;
     resetLipSettings (id);
     setValue ("bodyType", float (Instruments::bank[id].source));
+    const auto cents = Instruments::concertCents[id];
+    setValue ("mouthpieceCents", cents);
     if (!id) return;
     const auto& preset = Instruments::bank[id];
     setValue ("excitation", preset.source == Instruments::Source::jet ? 2.0f
@@ -124,8 +135,8 @@ void LDSP_Horn2AudioProcessor::applyInstrument (int id)
     setValue ("attenuationDb", 0);
     setValue ("boreMethod", 1);
     setValue ("pickup", 0);
-    setValue ("micLeft", 0);
-    setValue ("micRight", 100);
+    setValue ("micLeft", cents != 0 ? 36 : 0);
+    setValue ("micRight", cents != 0 ? 64 : 100);
 }
 
 void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
@@ -140,7 +151,7 @@ void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
         parameter->sendValueChangedMessageToListeners (parameter->getValue());
         parameter->endChangeGesture();
     };
-    for (auto* id : { "fingering", "bodyType", "excitation", "inputMm", "outputMm", "attenuationDb", "boreMethod", "pickup", "micLeft", "micRight" })
+    for (auto* id : { "bodyType", "excitation", "mouthpieceCents", "inputMm", "outputMm", "attenuationDb", "boreMethod", "pickup", "micLeft", "micRight" })
         notify (id);
     for (const auto& control : LipParameters::controls) notify (control.id);
     loading = false;
@@ -148,10 +159,8 @@ void LDSP_Horn2AudioProcessor::handleAsyncUpdate()
 
 void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float value)
 {
-    // Performance and mix adjustments leave the selected factory bore intact.
-    if (loading || editing || key.startsWith ("lip") || key == "roomModel" || key == "roomMix" || key == "mouthpieceCents"
-        || key == "pickup" || key == "micLeft" || key == "micRight" || key == "attenuationDb"
-        || key == "masterDb" || key == "masterMute") return;
+    // A tuning gesture changes the playing length without replacing the fingering chart.
+    if (loading || editing || key == "locks" || key == "mouthpieceCents") return;
     if (key == "instrument")
     {
         loading = true;
@@ -160,24 +169,13 @@ void LDSP_Horn2AudioProcessor::parameterChanged (const juce::String& key, float 
         triggerAsyncUpdate();
         return;
     }
-    if (key == "fingering")
-    {
-        resetLipSettings (int (value));
-        triggerAsyncUpdate();
-    }
-    // Detach the menu selection but retain the measured cylinders until a
-    // generator control explicitly replaces them.
+    // The preset parameter identifies the source even after replacing its bore.
+    customized = true;
     if (key == "segmentCount" || key == "extendedCount" || key == "totalLength"
         || key == "geometrySeed" || key == "lengthSeed" || key == "diameterSeed")
     {
         geometryBase = 0;
         revision = 0;
-    }
-    if (displayInstrument())
-    {
-        loading = true;
-        setValue ("instrument", 0);
-        loading = false;
     }
 }
 
@@ -246,12 +244,7 @@ double LDSP_Horn2AudioProcessor::editSegment (int index, bool diameter, double m
         editedCount = int (edited.size());
         revision = ++nextRevision;
     }
-    if (displayInstrument())
-    {
-        loading = true;
-        selectInstrument (0);
-        loading = false;
-    }
+    customized = true;
     updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
     return mm;
 }
@@ -269,8 +262,8 @@ void LDSP_Horn2AudioProcessor::setValue (const char* id, float value)
 void LDSP_Horn2AudioProcessor::setCount (int n)
 {
     revision = 0;
-    if (!editing && geometryBase.exchange (0) != 0)
-        selectInstrument (0);
+    geometryBase = 0;
+    customized = true;
     const bool legacy = n >= 3 && n <= 128;
     if (legacy) setValue ("segmentCount", float (n));
     setValue ("extendedCount", legacy ? 0.0f : float (n));
@@ -311,19 +304,8 @@ bool LDSP_Horn2AudioProcessor::randomize (bool resetGeometry)
     if (resetGeometry || !(locks & Profile::damping)) setValue ("attenuationDb", next.loss);
     if (!resetGeometry && !(locks & Profile::method)) setValue ("boreMethod", float (rng.nextBool()));
     if (!resetGeometry && !(locks & Profile::exciter)) setValue ("excitation", float (rng.nextInt (3)));
-    setValue ("instrument", 0);
-    if (resetGeometry)
-    {
-        setValue ("fingering", 0);
-        setValue ("bodyType", 0);
-    }
-    else
-    {
-        // Draw a different named scheme on every successful roll.
-        const int map = 1 + (old.fingering + rng.nextInt (Instruments::count - 1)) % Instruments::count;
-        setValue ("fingering", float (map));
-        resetLipSettings (map);
-    }
+    customized = true;
+    if (resetGeometry) setValue ("bodyType", 0);
     editing = false;
     return true;
 }
@@ -575,7 +557,8 @@ juce::AudioProcessorEditor* LDSP_Horn2AudioProcessor::createEditor()
 void LDSP_Horn2AudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();
-    state.setProperty ("bankRevision", 3, nullptr);
+    state.setProperty ("bankRevision", 4, nullptr);
+    state.setProperty ("customized", customized.load(), nullptr);
     state.setProperty ("geometryBase", geometryBase.load(), nullptr);
     state.removeChild (state.getChildWithName ("Cylinders"), nullptr);
     const auto current = profile();
@@ -599,16 +582,14 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
             auto state = juce::ValueTree::fromXml (*xml);
             if (int (state.getProperty ("bankRevision", 1)) < 2)
             {
-                // The removed slot falls back to Bb trumpet. Geometry and
-                // fingering can be selected independently in older sessions.
+                // The removed slot falls back to Bb trumpet.
                 const auto migrate = [] (int id)
                 {
                     if (id == 7) return 13;
                     return juce::jlimit (0, Instruments::count, id > 7 ? id - 1 : id);
                 };
-                for (const auto* id : { "instrument", "fingering" })
-                    if (auto param = state.getChildWithProperty ("id", id); param.isValid())
-                        param.setProperty ("value", migrate (param["value"]), nullptr);
+                if (auto param = state.getChildWithProperty ("id", "instrument"); param.isValid())
+                    param.setProperty ("value", migrate (param["value"]), nullptr);
                 if (state.hasProperty ("geometryBase"))
                     state.setProperty ("geometryBase", migrate (state["geometryBase"]), nullptr);
                 state.setProperty ("bankRevision", 2, nullptr);
@@ -634,17 +615,10 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
                 const auto type = Instruments::bank[juce::jlimit (0, Instruments::count, base)].source;
                 state.appendChild (juce::ValueTree ("PARAM", { { "id", "bodyType" }, { "value", int (type) } }), nullptr);
             }
-            // Before 0.4.4 the map always followed the retained geometry.
-            if (!state.getChildWithProperty ("id", "fingering").isValid())
-            {
-                const auto oldPreset = state.getChildWithProperty ("id", "instrument")["value"];
-                const int oldMap = state.getProperty ("geometryBase", oldPreset);
-                state.appendChild (juce::ValueTree ("PARAM", { { "id", "fingering" },
-                    { "value", juce::jlimit (0, Instruments::count, oldMap) } }), nullptr);
-            }
-            // Older sessions have no lip controls. Derive missing parameters
-            // from the saved playing map, even when the body was edited.
-            const auto lipDefaults = LipParameters::defaults (int (state.getChildWithProperty ("id", "fingering")["value"]));
+            // A session may store customization, never a separate playing map.
+            state.removeChild (state.getChildWithProperty ("id", "fingering"), nullptr);
+            const int presetId = juce::jlimit (0, Instruments::count, int (state.getChildWithProperty ("id", "instrument")["value"]));
+            const auto lipDefaults = LipParameters::defaults (presetId);
             for (std::size_t i = 0; i < lipDefaults.size(); ++i)
             {
                 const auto id = LipParameters::controls[i].id;
@@ -696,6 +670,8 @@ void LDSP_Horn2AudioProcessor::setStateInformation (const void* data, int sizeIn
                 }
                 state.removeChild (rows, nullptr);
             }
+            customized = bool (state.getProperty ("customized", false)) || revision.load() != 0
+                         || int (state.getProperty ("geometryBase", presetId)) != presetId;
             parameters.replaceState (state);
             if (state.hasProperty ("geometryBase"))
                 geometryBase = juce::jlimit (0, Instruments::count, int (state["geometryBase"]));

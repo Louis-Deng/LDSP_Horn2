@@ -89,6 +89,15 @@ int main()
                 assert (bool (bore) == note.playable);
                 if (!bore) continue;
                 ++count;
+                if (const auto cents = Instruments::concertCents[id]; cents != 0)
+                {
+                    auto tuned = state;
+                    tuned.mouthpieceCents = cents;
+                    auto* concert = bank.find (tuned);
+                    assert (concert && concert != bore && concert->healthy());
+                    tuned.mouthpieceCents += .1f;
+                    assert (!bank.find (tuned));
+                }
                 assert (bore->healthy());
                 auto edited = state;
                 edited.mouthpieceCents = -50;

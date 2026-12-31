@@ -1,17 +1,18 @@
-"""Build the local Horn2 trio score, automation, chapters and matching MIDI.
+"""Build the local Horn2 ensemble score, automation, chapters and matching MIDI.
 
     python3 scripts/arabesque.py Builds/tests/EnsembleInputs
 
 Debussy, Première Arabesque, Durand et Fils (1904), public domain.
 https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777
-The two passes use bars 1–12 and 17–18 in C with a short closing cadence.
-Pitch numbers are concert MIDI. Each bar has 24 units (six per quarter).
+The two passes use bars 1–12 and 17–18 in D major with a short closing cadence.
+The source motifs use C major before transposition. Each bar has 24 units (six per quarter).
 """
 import csv
 import math
 import random
 import struct
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 RATE = 48_000
@@ -64,24 +65,19 @@ CLOSE = (
     [(41, 12), (40, 12), (38, 12), (36, 12), (43, 6), (36, 18)],
 )
 
-# Keep each player at one tiny offset across voices and repeated phrases.
-# Values in tenths of a cent, keyed by the factory chart name.
-TUNING = {
-    "Lissieu flute": 7, "Assisi flute": -9, "Haka flute": 4,
-    "Clarinet body": -6, "Soprano sax": 11, "Oboe cone": -4,
-    "Franck tenor": -8, "Fiebig alto": 6, "Concert flute": -5,
-    "Piccolo": 8, "English horn": 3, "Bassoon": -7,
-    "Bb trumpet": -3, "Horn in F": 5, "BBb tuba": -2,
+# Written minus sounding semitones. Orchestral bass clef for the BB-flat tuba.
+PLAYERS = {
+    10: ("Piccolo", -12), 9: ("Concert flute", 0), 6: ("Oboe", 0),
+    11: ("English horn in F", 7), 4: ("Clarinet in B♭", 2), 5: ("Soprano saxophone in B♭", 2),
+    12: ("Bassoon", 0), 14: ("Horn in F", 7), 13: ("Trumpet in B♭", 2), 15: ("BB♭ tuba", 0),
 }
+WRITTEN_SHIFT = {i: shift for i, (_, shift) in PLAYERS.items()}
+TUNING = {4: -16, 5: 19, 6: -8, 9: -10, 10: -36.5, 11: -8, 12: -29, 13: 25, 14: -37, 15: 18}
+CONCERT_SHIFT = 2
 DAMPING_DB = 0.30
+CONTROLS = (80, 0, 64, 8192)
 
-# Frames, lead, inner, bass. Repeat the opening with different colours.
-SECTIONS = [
-    (120, 4, 0, 12), (190, 3, 8, 14), (118, 1, 11, 7),
-    (116, 2, 4, 15), (175, 6, 8, 12), (195, 9, 4, 14),
-    (120, 11, 0, 12), (190, 13, 8, 7), (118, 9, 4, 14),
-    (116, 5, 11, 15), (175, 3, 8, 15), (205, 10, 4, 12),
-]
+FRAMES = (120, 190, 118, 116, 175, 195, 120, 190, 118, 116, 175, 205)
 PARTS = [OPENING, ANSWER, FLOW, ECHO, RISE, CLOSE]
 TITLES = ["Opening", "Answer", "Triplets", "Echo", "Ascent", "Cadence"]
 
@@ -102,12 +98,60 @@ def body(preset):
     return 2 if preset in (4, 5, 6, 11, 12) else 3
 
 
-def play(part, lane, preset, start, stop, rng):
+# Preset IDs in note order for melody, inner voice and bass. Rests take no seat.
+SEATING = (
+    (
+        (5, 6, 6, 5, 10, 9, 6, 11, 5, 5, 5, 4, 4, 5, 13, 6, 5, 11, 10, 5, 5, 6, 4, 4),
+        (),
+        (14, 14, 15, 12),
+    ),
+    (
+        (9, 9, 9, 9, 9, 10, 10, 6, 9),
+        (4, 4, 5, 5, 4, 5, 4, 4, 5, 5, 4, 5, 4, 4, 5, 5, 4, 5, 4, 5, 11, 4, 11, 5, 4, 4, 5, 5, 5, 4, 5, 11, 5, 5, 4, 5),
+        (13, 14, 15, 12, 15),
+    ),
+    (
+        (10, 10, 9, 10, 9, 9, 13, 9, 9, 13, 10, 13, 11, 9),
+        (4, 6, 5, 5, 5, 6, 4, 4, 5, 6, 5, 5, 5, 6, 4, 4),
+        (14, 15, 14, 12, 15),
+    ),
+    (
+        (9, 10, 10, 9, 10, 9, 9, 13, 9, 9, 13, 10, 13, 11, 9),
+        (4, 4, 6, 5, 5, 5, 6, 4, 4, 5, 6, 5, 5, 5, 6, 4),
+        (12, 15, 12, 12, 14),
+    ),
+    (
+        (9, 9, 9, 9, 10, 11, 10, 9, 13, 10, 11, 9, 11, 10, 13, 9, 13),
+        (5, 6, 4, 6, 5, 5, 6, 4, 5, 5, 4, 6),
+        (15, 12, 14, 15, 14, 12),
+    ),
+    (
+        (10, 13, 9, 10, 9, 10),
+        (5, 11, 6, 5, 11, 4, 11, 11, 5, 5, 5, 4, 4, 5, 5, 6, 5, 11, 5, 5, 11, 4, 4, 4, 5, 5),
+        (14, 14, 15, 12, 15, 12),
+    ),
+) * 2
+
+
+def written_part(section, lane):
+    part = PARTS[section % 6][lane]
+    seats = SEATING[section][lane]
+    assert len(seats) == sum(bool(k) for k, _ in part)
+    players = iter(seats)
+    notes = []
+    for key, duration in part:
+        preset = next(players) if key else 0
+        written = key + CONCERT_SHIFT + WRITTEN_SHIFT[preset] if key else 0
+        notes.append((written, duration, preset))
+    return notes
+
+
+def play(part, lane, start, stop, rng):
     # Shared rubato, independent attacks. Leave a larger breath at phrase ends.
-    units = sum(d for _, d in part)
+    units = sum(d for _, d, _ in part)
     times = []
     pos = 0
-    for _, duration in part:
+    for _, duration, _ in part:
         x = pos / units
         x -= 0.013 * math.sin(math.pi * x) + 0.004 * math.sin(4 * math.pi * x)
         offset = rng.randint(-410, 410) if pos else rng.randint(0, 320)
@@ -115,11 +159,10 @@ def play(part, lane, preset, start, stop, rng):
         pos += duration
     times.append(stop)
     notes = []
-    for j, (key, duration) in enumerate(part):
+    for j, (key, duration, preset) in enumerate(part):
         if not key:
             continue
-        if lane == 0 and preset == 10:
-            key += 12
+        key -= WRITTEN_SHIFT[preset]
         t, limit = times[j:j+2]
         arc = math.sin(math.pi * (t - start) / (stop - start))
         gap = rng.randint(220, 640) if duration <= 3 else rng.randint(500, 1250)
@@ -128,31 +171,6 @@ def play(part, lane, preset, start, stop, rng):
         velocity = round((88, 57, 65)[lane] + 12 * arc + rng.uniform(-5, 5))
         notes.append((t, limit - gap, key, velocity, preset, body(preset)))
     return notes
-
-
-def automate(notes, start, stop, lane, index):
-    # Fingered notes stay in their written register. Slow notes get a delayed
-    # vibrato and a small pitch scoop which resolves before the release.
-    cursor = 0
-    for t in range(start, stop, STEP):
-        if not notes or t >= RELEASE:
-            yield (25, 0, 65, 8192)
-            continue
-        while cursor + 1 < len(notes) and t >= notes[cursor+1][0]:
-            cursor += 1
-        a, b = notes[cursor][:2]
-        u = (t - start) / (stop - start)
-        x = min(1, max(0, (t - a) / (b - a)))
-        swell = math.sin(math.pi * x)
-        phase = index * 1.1 + lane * 0.83
-        wave = math.sin(phase + 13 * u)
-        pressure = (64, 43, 49)[lane] + 22 * math.sin(math.pi * u) + 10 * swell + 5 * wave
-        if b == RELEASE:
-            pressure -= 30 * x ** 2
-        depth = (30, 14, 10)[lane] * min(1, (b - a) / 27000) * swell * x * 1.8
-        rate = 64 + 14 * math.sin(phase + 5 * u) + 6 * x
-        bend = 8192 + (600, 350, 240)[lane] * (0.4 * wave - math.cos(math.pi * x)) * swell
-        yield tuple(round(v) for v in (pressure, depth, rate, bend))
 
 
 def vlq(n):
@@ -179,44 +197,120 @@ def track(events):
     return b"MTrk" + struct.pack(">I", len(data)) + data
 
 
+def write_score(path):
+    """Export written parts in 4/4 before applying performance timing."""
+    score = ET.Element("score-partwise", version="4.0")
+    ET.SubElement(score, "movement-title").text = "Première Arabesque — Concert winds"
+    listing = ET.SubElement(score, "part-list")
+    for preset, (name, shift) in PLAYERS.items():
+        part_id = f"P{preset}"
+        player = ET.SubElement(listing, "score-part", id=part_id)
+        ET.SubElement(player, "part-name").text = name
+        part = ET.SubElement(score, "part", id=part_id)
+        bar = 0
+        for section in range(len(FRAMES)):
+            parts = [written_part(section, lane) for lane in range(3)]
+            active = [p for p in parts if any(i == preset for _, _, i in p)]
+            assert len(active) <= 1, (section, preset)
+            if active:
+                phrase = [(key if player == preset else 0, d) for key, d, player in active[0]]
+            else:
+                phrase = [(0, 24)] * (sum(d for _, d, _ in parts[0]) // 24)
+            position = 0
+            for key, duration in phrase:
+                remaining = duration
+                while remaining:
+                    if position == 0:
+                        bar += 1
+                        measure = ET.SubElement(part, "measure", number=str(bar))
+                        if bar == 1:
+                            attributes = ET.SubElement(measure, "attributes")
+                            ET.SubElement(attributes, "divisions").text = "6"
+                            signature = ET.SubElement(attributes, "key")
+                            ET.SubElement(signature, "fifths").text = {2: "4", 7: "3"}.get(shift, "2")
+                            time = ET.SubElement(attributes, "time")
+                            ET.SubElement(time, "beats").text = "4"
+                            ET.SubElement(time, "beat-type").text = "4"
+                            clef = ET.SubElement(attributes, "clef")
+                            ET.SubElement(clef, "sign").text = "F" if preset in (12, 15) else "G"
+                            ET.SubElement(clef, "line").text = "4" if preset in (12, 15) else "2"
+                            if shift:
+                                trans = ET.SubElement(attributes, "transpose")
+                                ET.SubElement(trans, "diatonic").text = {2: "-1", 7: "-4", -12: "0"}[shift]
+                                ET.SubElement(trans, "chromatic").text = str(-shift) if shift > 0 else "0"
+                                if shift == -12:
+                                    ET.SubElement(trans, "octave-change").text = "1"
+                    length = min(remaining, 24 - position)
+                    if length == 14:
+                        length = 12
+                    note = ET.SubElement(measure, "note")
+                    if key:
+                        pitch = ET.SubElement(note, "pitch")
+                        spelling = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")[key % 12]
+                        ET.SubElement(pitch, "step").text = spelling[0]
+                        if len(spelling) == 2:
+                            ET.SubElement(pitch, "alter").text = "1"
+                        ET.SubElement(pitch, "octave").text = str(key // 12 - 1)
+                    else:
+                        ET.SubElement(note, "rest")
+                    ET.SubElement(note, "duration").text = str(length)
+                    ties = []
+                    if key and remaining < duration:
+                        ties.append("stop")
+                    if key and remaining > length:
+                        ties.append("start")
+                    for tie in ties:
+                        ET.SubElement(note, "tie", type=tie)
+                    types = {2: "eighth", 3: "eighth", 6: "quarter", 9: "quarter",
+                             12: "half", 18: "half", 24: "whole"}
+                    ET.SubElement(note, "type").text = types[length]
+                    if length in (9, 18):
+                        ET.SubElement(note, "dot")
+                    if length == 2:
+                        ratio = ET.SubElement(note, "time-modification")
+                        ET.SubElement(ratio, "actual-notes").text = "3"
+                        ET.SubElement(ratio, "normal-notes").text = "2"
+                    if ties or (length == 2 and position % 6 != 2):
+                        notation = ET.SubElement(note, "notations")
+                        for tie in ties:
+                            ET.SubElement(notation, "tied", type=tie)
+                        if length == 2 and position % 6 != 2:
+                            ET.SubElement(notation, "tuplet", type="start" if position % 6 == 0 else "stop")
+                    position = (position + length) % 24
+                    remaining -= length
+            assert position == 0
+    ET.ElementTree(score).write(path, encoding="utf-8", xml_declaration=True)
+
+
 def generate(out):
     out.mkdir(parents=True, exist_ok=True)
+    write_score(out / "Arabesque-Written.musicxml")
     names, keys = bank()
     rng = random.Random(1777)
     lanes = [[], [], []]
-    curves = [[], [], []]
     sections = []
-    chapters = [";FFMETADATA1", "title=Debussy - Arabesque No. 1 | 15 wind instruments"]
+    chapters = [";FFMETADATA1", "title=Debussy - Arabesque No. 1 | Concert winds"]
     tracks = [[(0, bytes.fromhex("ff510307a120"))]] + [[(0, meta(3, name))] for name in names]
     left = 0
-    for i, (frames, *presets) in enumerate(SECTIONS):
+    for preset in PLAYERS:
+        channel = preset - 1
+        for number, value in zip((11, 1, 14), CONTROLS):
+            tracks[preset].append((0, bytes([176 + channel, number, value])))
+        tracks[preset].append((0, bytes([224 + channel, CONTROLS[3] % 128, CONTROLS[3] // 128])))
+    for i, frames in enumerate(FRAMES):
         right = left + frames * FRAME
         stop = min(RELEASE, right)
-        if i == len(SECTIONS) - 1:
+        if i == len(FRAMES) - 1:
             right = TOTAL
-        sections.append((left, *presets))
-        title = f"{i+1:02d} {TITLES[i % 6]} - {names[presets[0]-1]}"
+        sections.append((left, *(ids[0] if ids else 0 for ids in SEATING[i])))
+        title = f"{i+1:02d} {TITLES[i % 6]}"
         chapters.extend(["[CHAPTER]", "TIMEBASE=1/48000", f"START={left}", f"END={right}", f"title={title}"])
         tracks[0].append((left, meta(6, title)))
-        for lane, preset in enumerate(presets):
-            part = PARTS[i % 6][lane]
-            notes = play(part, lane, preset, left, stop, rng)
-            controls = list(automate(notes, left, right, lane, i))
-            curves[lane].extend(controls)
-            if not preset:
-                assert not notes
-                continue
-            channel = preset - 1
-            events = tracks[preset]
-            previous = {}
-            for t, (pressure, depth, rate, wheel) in zip(range(left, right, STEP), controls):
-                for cc, value in [(11, pressure), (1, depth), (14, rate), (128, wheel)]:
-                    if previous.get(cc) == value:
-                        continue
-                    previous[cc] = value
-                    msg = (224 + channel, wheel % 128, wheel // 128) if cc == 128 else (176 + channel, cc, value)
-                    events.append((t, bytes(msg)))
-            for a, b, key, velocity, _, _ in notes:
+        for lane in range(3):
+            notes = play(written_part(i, lane), lane, left, stop, rng)
+            for a, b, key, velocity, preset, _ in notes:
+                channel = preset - 1
+                events = tracks[preset]
                 assert key in keys[channel], (i, names[channel], key)
                 assert left <= a < b <= right and (not lanes[lane] or lanes[lane][-1][1] <= a)
                 lanes[lane].append((a, b, key, velocity, preset, body(preset)))
@@ -226,18 +320,19 @@ def generate(out):
     def write(file, rows):
         (out / file).write_bytes("".join(" ".join(map(str, r)) + "\n" for r in rows).encode())
 
-    assert {n[4] for lane in lanes for n in lane} == set(range(1, 16))
+    assert {n[4] for lane in lanes for n in lane} == set(WRITTEN_SHIFT)
     for i, notes in enumerate(lanes):
-        assert notes[-1][1] == RELEASE and len(curves[i]) == TOTAL // STEP
+        assert notes[-1][1] == RELEASE
         write(f"lane{i}.txt", notes)
-        write(f"cc{i}.txt", curves[i])
+        write(f"cc{i}.txt", [CONTROLS] * (TOTAL // STEP))
     write("sections.txt", sections)
-    write("players.txt", [(i, TUNING[name] / 10, DAMPING_DB)
-                          for i, name in enumerate(names, 1)])
+    write("players.txt", [(i, TUNING.get(i, 0), DAMPING_DB)
+                          for i in range(1, len(names) + 1)])
     (out / "chapters.txt").write_bytes(("\n".join(chapters) + "\n").encode())
     # One tick per sample at 120 bpm.
+    tracks = [tracks[0], *(tracks[i] for i in sorted(WRITTEN_SHIFT))]
     header = b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks), 24000)
-    (out / "Arabesque-15-Instruments-CC14.mid").write_bytes(header + b"".join(map(track, tracks)))
+    (out / "Arabesque-Concert.mid").write_bytes(header + b"".join(map(track, tracks)))
     print(f"{len(sections)} sections, {[len(l) for l in lanes]} notes, {TOTAL} samples")
 
 

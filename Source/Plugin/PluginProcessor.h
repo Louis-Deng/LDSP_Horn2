@@ -77,13 +77,6 @@ public:
         return { "Open / open", "Cork + jet / open", "Reed valve / open", "Lip valve / open", "Open / stopped" };
     }
 
-    static juce::StringArray fingeringNames()
-    {
-        auto names = instrumentNames();
-        names.set (0, "Unrestricted");
-        return names;
-    }
-
     juce::AudioProcessorValueTreeState parameters {
         *this, nullptr, "Horn2", LipParameters::appendTo (
         { std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "excitation", 1 },
@@ -108,8 +101,6 @@ public:
               juce::NormalisableRange<float> (0, 6000, 0.01f), 0),
           std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "outputMm", 1 }, "Pressure out from right (mm)",
               juce::NormalisableRange<float> (0, 6000, 0.01f), 0),
-          std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "fingering", 1 },
-              "Fingering", fingeringNames(), 0),
           std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { "pickup", 1 },
               "Pickup", juce::StringArray { "Stereo mic", "Mono mic" }, 0),
           std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "micLeft", 1 }, "Left mic (%)",
@@ -139,10 +130,10 @@ public:
     };
 
     Instruments::Source bodyType() const { return static_cast<Instruments::Source> (int (typeParameter->load())); }
-    int fingeringIndex() const { return int (mapParameter->load()); }
+    int fingeringIndex() const { return customized.load() ? 0 : displayInstrument(); }
     int displayInstrument() const { return int (instrument->load()); }
     int excitationIndex() const { return int (excitation->load()); }
-    void selectInstrument (int id) { setValue ("instrument", float (id)); }
+    void selectInstrument (int id);
     double editSegment (int index, bool diameter, double mm);
     std::vector<Bore::Segment> fullGeometry (const Profile&) const;
     int currentNote() const { return held.load(); }
@@ -216,7 +207,7 @@ private:
     const std::atomic<float>* geometrySeed = parameters.getRawParameterValue ("geometrySeed");
     const std::atomic<float>* segmentCount = parameters.getRawParameterValue ("segmentCount");
     const std::atomic<float>* method = parameters.getRawParameterValue ("boreMethod");
-    const std::atomic<float>* mapParameter = parameters.getRawParameterValue ("fingering");
+    std::atomic<bool> customized { false };
     const std::atomic<float>* instrument = parameters.getRawParameterValue ("instrument");
 
     //==============================================================================

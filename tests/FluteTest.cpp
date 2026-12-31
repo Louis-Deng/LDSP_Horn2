@@ -15,6 +15,8 @@ int main()
         const int transpose = id == 9 ? 0 : 12;
         auto note = [=] (int written) { return Technique::lookup (id, written + transpose); };
         assert ((note (62).openMask ^ note (74).openMask) == 4);
+        assert ((note (63).openMask ^ note (75).openMask) == 4);
+        assert ((note (86).openMask & 4) != 0);
         assert (note (64).openMask == note (76).openMask);
         assert (note (64).jetGroup != note (76).jetGroup);
         for (int key = map.lowest; key <= map.highest; ++key)

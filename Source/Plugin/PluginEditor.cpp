@@ -399,7 +399,7 @@ public:
             button->setColour (juce::TextButton::textColourOffId, primary);
             addAndMakeVisible (button);
         }
-        reset.onClick = [this] { processor.resetLipSettings (processor.fingeringIndex()); };
+        reset.onClick = [this] { processor.resetLipSettings (processor.displayInstrument()); };
         close.onClick = [this] { setVisible (false); };
         for (std::size_t i = 0; i < sliders.size(); ++i)
         {
@@ -426,7 +426,7 @@ public:
 
     void refresh()
     {
-        const int current = processor.fingeringIndex();
+        const int current = processor.displayInstrument();
         if (current != map)
         {
             map = current;
@@ -778,16 +778,20 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     addAndMakeVisible (bodyType);
     typeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>
         (p.parameters, "bodyType", bodyType);
-    fingering.setTitle ("Key mapping scheme");
-    instrument.copyAllExplicitColoursTo (fingering);
-    fingering.addItemList (LDSP_Horn2AudioProcessor::fingeringNames(), 1);
-    addAndMakeVisible (fingering);
-    mapAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>
-        (p.parameters, "fingering", fingering);
-    instrument.addItemList (LDSP_Horn2AudioProcessor::instrumentNames(), 1);
+    // Menu order is independent of saved bank IDs. JUCE reserves zero.
+    const auto addGroup = [this] (const char* title, std::initializer_list<int> ids)
+    {
+        instrument.addSectionHeading (title);
+        for (int id : ids)
+            instrument.addItem (Instruments::name (id), id + 1);
+    };
+    instrument.addItem (Instruments::name (0), 1);
+    addGroup ("Concert Woodwind", { 10, 9, 6, 11, 4, 12, 5 });
+    addGroup ("Concert Brass", { 13, 14, 15 });
+    addGroup ("Historical Instruments", { 1, 2, 3, 7, 8 });
     instrument.onChange = [this]
     {
-        if (const int id = instrument.getSelectedItemIndex(); id >= 0)
+        if (const int id = instrument.getSelectedId() - 1; id >= 0)
             horn.selectInstrument (id);
         triggerAsyncUpdate();
     };
@@ -835,7 +839,16 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     mouthpiece.setColour (juce::Slider::rotarySliderFillColourId, teal);
     mouthpiece.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff343e3f));
     mouthpiece.setColour (juce::Slider::thumbColourId, primary);
-    mouthpiece.onValueChange = [this] { repaint(); };
+    tuningMode.setName ("Tuning mode");
+    tuningMode.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff343e3f));
+    tuningMode.onClick = [this]
+    {
+        const auto cents = Instruments::concertCents[horn.fingeringIndex()];
+        if (cents != 0)
+            horn.setValue ("mouthpieceCents", std::abs (mouthpiece.getValue() - cents) < .05 ? 0 : cents);
+    };
+    addChildComponent (tuningMode);
+    mouthpiece.onValueChange = [this] { updateTuningMode(); repaint(); };
     tuningAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>
         (p.parameters, "mouthpieceCents", mouthpiece);
     mouthpiece.setDoubleClickReturnValue (true, 0);
@@ -889,7 +902,7 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
     // Refresh once after the complete parameter gesture.
     for (const auto* id : { "geometrySeed", "lengthSeed", "diameterSeed", "segmentCount",
                             "extendedCount", "totalLength", "locks", "instrument", "excitation",
-                            "attenuationDb", "boreMethod", "bodyType", "fingering", "inputMm", "outputMm" })
+                            "attenuationDb", "boreMethod", "bodyType", "inputMm", "outputMm" })
         listeners.push_back (std::make_unique<juce::ParameterAttachment> (*p.parameters.getParameter (id),
                              [this] (float) { triggerAsyncUpdate(); }));
     updateProfile();
@@ -958,7 +971,6 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (blue);
     g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
     g.drawText ("Preset", 20, 54, 220, 20, juce::Justification::centredLeft);
-    g.drawText ("Key mapping", 250, 54, 220, 20, juce::Justification::centredLeft);
     g.drawText ("Instrument type", 480, 54, 220, 20, juce::Justification::centredLeft);
     const auto note = Technique::lookup (horn.fingeringIndex(), shownNote);
     if (note.playable && horn.fingeringIndex())
@@ -1004,13 +1016,13 @@ void LDSP_Horn2AudioProcessorEditor::resized()
     placement.setBounds (492, 571, 188, 36);
     micValues[0].setBounds (64, 427, 64, 24);
     micValues[1].setBounds (146, 427, 68, 24);
-    fingering.setBounds (250, 75, 220, 32);
     bodyType.setBounds (480, 75, 220, 32);
     for (size_t i = 0; i < ccBoxes.size(); ++i)
         ccBoxes[i]->setBounds (154 + 220 * int (i), 663, 86, 36);
     advanced.setBounds (577, 147, 108, 34);
     details.setBounds (356, 475, 132, 32);
-    instrument.setBounds (20, 75, 220, 32);
+    instrument.setBounds (20, 75, 450, 32);
+    tuningMode.setBounds (323, 52, 147, 21);
     segmentCount.setBounds (134, 470, 212, 42);
     mouthpiece.setBounds (483, 1, 52, 52);
     masterVolume.setBounds (599, 1, 52, 52);
@@ -1075,7 +1087,7 @@ bool LDSP_Horn2AudioProcessorEditor::keyPressed (const juce::KeyPress& key)
 void LDSP_Horn2AudioProcessorEditor::timerCallback()
 {
     if (physics && physics->isVisible()) physics->refresh();
-    if (shownRevision != horn.editRevision()) updateProfile();
+    if (shownRevision != horn.editRevision() || shownMap != horn.fingeringIndex()) updateProfile();
     const auto current = horn.currentNote();
     const auto held = horn.heldNotes();
     if (shownNote != current || shownKeys != held)
@@ -1111,13 +1123,40 @@ void LDSP_Horn2AudioProcessorEditor::updatePickup()
     placement.setText ("Custom", juce::dontSendNotification);
 }
 
+void LDSP_Horn2AudioProcessorEditor::updateTuningMode()
+{
+    const auto cents = Instruments::concertCents[horn.fingeringIndex()];
+    tuningMode.setVisible (cents != 0);
+    if (cents == 0) return;
+    const auto value = mouthpiece.getValue();
+    const bool concert = std::abs (value - cents) < .05;
+    tuningMode.setButtonText (concert ? "Concert tuning" : std::abs (value) < .05 ? "Original tuning" : "Manual tuning");
+    tuningMode.setColour (juce::TextButton::textColourOffId, concert ? teal : primary);
+    tuningMode.setTitle (concert ? "Switch to original tuning" : "Restore concert tuning");
+    tuningMode.setTooltip (tuningMode.getTitle());
+}
+
 void LDSP_Horn2AudioProcessorEditor::updateProfile()
 {
     const auto state = horn.profile();
     rejected = false;
     updatePickup();
     excitation->refresh();
-    instrument.setSelectedItemIndex (horn.displayInstrument(), juce::dontSendNotification);
+    if (customizedSource)
+        instrument.changeItemText (customizedSource + 1, Instruments::name (customizedSource));
+    const int source = horn.displayInstrument();
+    shownMap = state.fingering;
+    updateTuningMode();
+    customizedSource = source != shownMap ? source : 0;
+    if (customizedSource)
+    {
+        const auto label = juce::String (Instruments::name (source)) + " (customized)";
+        // Leave the choice unselected so clicking its own row reloads the preset.
+        instrument.setText (label, juce::dontSendNotification);
+        instrument.changeItemText (source + 1, label);
+    }
+    else
+        instrument.setSelectedId (source + 1, juce::dontSendNotification);
     segmentCount.setValue (state.count, juce::dontSendNotification);
     shownRevision = state.revision;
     segments = horn.fullGeometry (state);
@@ -1155,8 +1194,7 @@ void LDSP_Horn2AudioProcessorEditor::drawKeyboard (juce::Graphics& g) const
         playable[std::size_t (n - first)] = valid;
         if (valid) ++count;
     }
-    if (!preset) title += "    Unrestricted";
-    else if (count < map.highest - map.lowest + 1)
+    if (preset && count < map.highest - map.lowest + 1)
         title += "    " + juce::String (count) + " playable keys";
     drawPanel (g, { 20, 736, 680, 98 }, title);
 
@@ -1234,10 +1272,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                     && inputMarker.getValue() < 1e-6 && outputMarker.getValue() < 1e-6
                     && AcousticGeometry::matchesBody (segments, preset);
     std::array<juce::Rectangle<float>, 3> activeSections;
-    const double sounding = Flute::historical (preset)
+    const double sounding = Flute::uses (preset)
         ? rest + (horn.profile().type == Instruments::Source::jet && AcousticGeometry::matchesBody (horn.profile().activeGeometry(), preset)
                   ? Flute::inlet (preset).depth * .001 : 0.)
-        : rest * ToneHoles::soundingFraction (preset, note.openMask, note.halfMask);
+        : rest;
     const double delta = PlayingBore::mouthpieceDelta (sounding + extension, mouthpiece.getValue());
     double remaining = delta;
     double skip = inputMarker.getValue() * 0.001;
@@ -1442,6 +1480,16 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                 info += "   |   Partial " + juce::String (note.harmonic);
                 if (note.position) info += "   Slide " + juce::String (note.position);
             }
+        }
+        if ((preset == 9 || preset == 10) && showKey)
+        {
+            const auto written = shownNote - (preset == 10 ? 12 : 0);
+            if (written == 74 || written == 75 || written == 86)
+                info = "C# pad vent   |   " + info;
+            else if (written >= 86)
+                info = "Upper register   |   " + info;
+            else if (written >= 76)
+                info = "Overblown   |   " + info;
         }
         if (Flute::historical (preset) && showKey)
         {

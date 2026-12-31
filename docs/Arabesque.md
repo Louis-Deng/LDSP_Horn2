@@ -1,65 +1,71 @@
 # Arabesque chamber test
 
-Render the opening of Claude Debussy’s *Première Arabesque* twice in C. This arrangement draws on bars 1–12 and 17–18 of [Mutopia’s public-domain score](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777) and adds a short cadence. Each pass begins with two voices. The third joins for the answer. The second pass starts at 36.56 seconds and ends with the piccolo above the clarinet and bassoon.
+Render the opening of Claude Debussy’s *Première Arabesque* twice in D major. This wind ensemble arrangement draws on bars 1–12 and 17–18 of [Mutopia’s public-domain score](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777) and adds a short cadence. Use all ten modern presets. Leave the Lissieu, Assisi and Haka flutes and the Franck and Fiebig trombones for the [factory sweep](../todo/plan.md#hosted-capture).
 
-The test uses all 15 instruments in 12 chapters. The lead has 170 notes, the inner voice 212 and the bass 62. The 444 gates end by 73.50 seconds. Allow the room to decay through 75.00 seconds. The separate [factory sweep](../todo/plan.md#hosted-capture) exercises every playable key.
+## Score and instruments
 
-## Listening guide
+| Instruments | Written key | Playback from written pitch |
+|---|---|---|
+| Concert flute, oboe, bassoon and BB♭ tuba | D major | Concert pitch, with orchestral bass clef for bassoon and tuba |
+| Piccolo | D major | Up one octave |
+| B♭ clarinet, B♭ soprano saxophone and B♭ trumpet | E major | Down a whole step |
+| English horn and horn in F | A major | Down a perfect fifth |
 
-| Start (s) | Section | Lead | Inner | Bass |
-|---:|---|---|---|---|
-| 0.00 | Opening | Clarinet | — | Bassoon |
-| 4.80 | Answer | Haka flute | Fiebig alto | Horn in F |
-| 12.40 | Triplets | Lissieu flute | English horn | Franck tenor |
-| 17.12 | Echo | Assisi flute | Clarinet | BB♭ tuba |
-| 21.76 | Ascent | Oboe | Fiebig alto | Bassoon |
-| 28.76 | Cadence | Concert flute | Clarinet | Horn in F |
-| 36.56 | Opening | English horn | — | Bassoon |
-| 41.36 | Answer | B♭ trumpet | Fiebig alto | Franck tenor |
-| 48.96 | Triplets | Concert flute | Clarinet | Horn in F |
-| 53.68 | Echo | Soprano sax | English horn | BB♭ tuba |
-| 58.32 | Ascent | Haka flute | Fiebig alto | BB♭ tuba |
-| 65.32 | Cadence | Piccolo | Clarinet | Bassoon |
+The 30 bars are in 4/4. The opening starts at 0.00 and 36.56 seconds. Each pass begins with two lines. The inner part enters for the answer. The 444 notes end at 73.50 seconds, followed by 1.50 seconds of room decay. The highest sounding line carries the melody. Instruments trade notes within each phrase. The score generator lists the player for every note of each line in `SEATING`.
+
+Use the same mouthpiece setting for each player throughout. Read the offsets in cents from `players.txt`. They apply to the v1.1.0 Debug VST3 with independent fingering selection. The [concert presets](../todo/concert-tuning.md) now load these offsets directly. Tuning preserves the map. The presets retain zero additional damping because the recording’s 0.30 dB setting caused low register jumps in dry tests. Editing damping still switches to unrestricted fingering.
 
 ## Rebuild the reference inputs
 
 From the project root, run the [score generator](../scripts/arabesque.py) with Python 3. It uses only the standard library and the [factory chart](physmod-imp/fingerings.csv).
 
 ```sh
-python3 scripts/arabesque.py "Output/Testing Output/EnsembleInputs"
+python3 scripts/arabesque.py "Output/Arabesque Ensemble/EnsembleInputs"
 ```
 
-Each phrase shares a tempo curve. Seed 1777 fixes small differences in note starts, releases and velocity between players. Longer notes have delayed vibrato. The expression taper, vibrato and pitch wheel curves repeat between builds. Keep the generator and checksums together when revising the score.
+Seed 1777 fixes small differences in note starts, releases and velocities. The written score precedes the rubato and articulation in the performance MIDI.
 
-- Each row in `players.txt` gives factory ID, mouthpiece offset in cents and one-way damping in dB. Offsets follow the player across repeated phrases.
-- Each row in `sections.txt` contains the first sample and the three preset IDs. Zero means that voice rests.
-- Each row in `lane0.txt`, `lane1.txt` or `lane2.txt` gives onset, exclusive end, concert MIDI key, velocity, preset ID and instrument type. Times are integer samples at 48 kHz.
-- The corresponding `cc0.txt`, `cc1.txt` and `cc2.txt` have one row every 480 samples. Send CC11 pressure, CC1 depth, CC14 rate and the 14-bit pitch wheel before simultaneous notes. Preserve note offsets.
-- `Arabesque-15-Instruments-CC14.mid` is a format 1 MIDI file with a conductor and one named track per instrument. At 120 BPM and 24,000 ticks per quarter, each tick is one sample. Assign each track to its named preset on its own MIDI channel. Set the mouthpiece offset and damping from `players.txt` in each plugin. Microphones, reverb, tuning and mix settings are separate from the MIDI automation.
+- `Arabesque-Written.musicxml` contains ten parts with key signatures and transposition metadata.
+- `Arabesque-Concert.mid` already contains the sounding notes. Use each track’s preset and MIDI channel without further transposition. The format 1 file has one conductor track and ten instrument tracks. At 120 BPM and 24,000 ticks per quarter, each tick is one sample.
+- `players.txt` contains the preset ID, tuning in cents and specific damping in dB. The host reads all 15 rows. Only IDs 4–6 and 9–15 play.
+- `sections.txt` gives each chapter’s start sample and the first player in each voice. Zero means a rest. Use the lane files for subsequent handoffs.
+- `lane0.txt`, `lane1.txt` and `lane2.txt` give the start, exclusive end, concert MIDI note, velocity, preset and body type for the melody, inner part and bass. Times are samples at 48 kHz.
+- The three controller files hold expression at 80, vibrato depth at 0, rate at 64 and pitch wheel at center. Initialize each MIDI channel once. The host repeats these settings every 480 samples.
 
 ## Capture and verify
 
-Load the actual Debug VST3 in three monophonic instances. Each plays a separate voice on its own local channel 1. At each chapter boundary apply the new presets and verify key mapping and instrument type. Use Waveguide. After loading each named preset, set **Specific damping** to 0.30 dB and apply the instrument’s offset from −0.9 to +1.1 cents. Leave Master at 0 dB and Mute off. Reselect **Chamber** microphone placement (36% and 64%) after each preset change. Use **Lecture** in Spatializer at 17% wet. Confirm that the displayed preset and key mapping still match the part after setting microphones, tuning and damping.
+Load the actual Debug VST3 in three monophonic instances. Each plays a separate voice on its own local channel 1. At each handoff apply the new preset and verify key mapping and instrument type. Use Waveguide. After loading each named preset, set **Specific damping** to 0.30 dB and apply the instrument’s offset from `players.txt`. Leave Master at 0 dB and Mute off. Reselect **Chamber** microphone placement (36% and 64%) after each preset change. Use **Lecture** in Spatializer at 17% wet. Confirm that the displayed preset and key mapping still match the part after setting microphones, tuning and damping.
 
-Process stereo blocks up to 256 samples, splitting at each 10 ms controller tick. Keep reverb tails running through rests. Measure both channels of each isolated voice before summing. Balance each microphone independently per section using RMS targets of 0.078, 0.036 and 0.046 for lead, inner and bass. Limit gains to 0.2–20 and interpolate for 40 ms at section changes. Mix 78% of each microphone with 22% of its partner to center the image. Give the inner and bass opposite 8% stereo offsets. Apply one overall trim of min(1.6, 0.82 / peak).
+Process stereo blocks up to 256 samples, splitting at each 10 ms controller tick. Keep reverb tails running through rests. Measure both channels of each isolated voice before summing. Mix 78% of each microphone with 22% of its partner. Give the inner part and bass opposite 6% stereo offsets. Match sustained stereo RMS for each note to 0.078 for the melody, 0.024 for the inner voice and 0.020 for bass. Smooth gain changes over 30 ms and taper releases over 75 ms. When the outgoing gain exceeds 1.8 times the incoming gain, ease it down to that ratio in the last 10 ms of the gap to protect the next attack. Apply one overall trim of min(1.6, 0.82 / peak).
 
-Show the live 720 × 850 lead editor above a 176-pixel strip with the three instruments and current keys, chapter, elapsed time, lead controls, pressure trace and stereo mix meters. Inspect the six woodwind contacts, teal acoustic vents, amber outlet, held keys and brass tubing. Capture every 1,920 samples for 1,875 frames at 25 fps. Encode H.264 yuv420p at CRF 16 with stereo AAC at 256 kb/s, the 12 chapters in `chapters.txt` and fast start.
+Show the live 720 × 850 lead editor above a 176-pixel strip with the three instruments and current keys, chapter, elapsed time, lead controls, pressure trace and stereo mix meters. Inspect the six woodwind contacts, teal acoustic vents, amber outlet and held keys. Capture every 1,920 samples for 1,875 frames at 25 fps. Encode H.264 yuv420p at CRF 16 with stereo AAC at 256 kb/s, the 12 chapters in `chapters.txt` and fast start.
 
-Decode the MP4 and check timestamps, chapter names, 3,600,000 stereo samples, finite output below full scale and sustained energy in both channels at each gate. Check all MIDI notes and automation against the input data. Return `Debussy-Arabesque.mp4` and its matching MIDI. Keep only the latest verified take under `Output/Testing Output`. The capture host and machine-specific setup stay outside Git.
+Decode the MP4 and check timestamps, chapter names, 3,600,000 stereo samples, finite output below full scale and sustained energy in both channels at each gate. Check all MIDI notes and automation against the input data. Return `Debussy-Arabesque.mp4` and its matching MIDI. Keep only the latest verified take under `Output/Arabesque Ensemble`. The capture host and machine-specific setup stay outside Git.
 
 Run `python3 tests/test_arabesque.py` to check the generated files and section assignments without rendering video.
+
+## Interval check
+
+Measure each note from the isolated stereo voice, using the last three quarters of the gate up to 16,000 samples and excluding the final 100 samples. Estimate its pitch offline from harmonic energy. For each pair of overlapping gates compare the difference between their offsets from the written interval. Report every pair in `intervals.csv`. The 40-cent limit applies to the arrangement. This check estimates one sustained pitch per note and does not measure instantaneous pitch during attacks.
+
+## Ten-player reference take
+
+The v1.1.0 Debug VST3 performed 444 notes in 75 seconds. The lead was always above the accompaniment by at least two semitones. Sustained stereo RMS on the inner voice and bass measured 10.24 and 11.82 dB below the lead respectively. The clarinet G4 at 48.535 seconds was replaced from a second render of the same passage with unchanged controls, velocity and timing. The video meters were refreshed after mixing.
+
+The median absolute interval error was 12.1 cents and the largest was 38.4 cents. All 658 overlapping pairs were within 40 cents. These results apply to the recorded take. Recheck the stems when rendering again because preset changes can settle differently.
 
 ## SHA-256 reference
 
 ```text
-3532673cbc033c391d26437b885d5cec9ee8babf5fc6a5ae91d0050b534289e2  Arabesque-15-Instruments-CC14.mid
-2b77e8bac3525cf1477d122cf324cfb301b10b940036223fc61b4429e03997bb  cc0.txt
-54b8985e4ba423bdf9b1ccf2a21357a09edcbd406cb4dbc74dbc0b29ced65fe4  cc1.txt
-2f54fe4ea0d0acb75fdebc53fcfd3ba9461eea6c5f1acdeff35cd99a43803c34  cc2.txt
-f4e1ff34da091e82186c4fdb15d1825616a7e508b33a9febde6475455f8bfe2c  chapters.txt
-a901f8888f2abc4655a9738a92c561c8d0a1fe1df2bc69a88841e13fbe14aede  lane0.txt
-bc6c775f46eec734bc885ce4e80d51d65af57d68b1c3b44cf25557a616804f48  lane1.txt
-23dda49326e152d3439d091049e681452b1b52e32a8f143fa289ea6d30b635f3  lane2.txt
-610c244b6df96ec8e3ec5cc932b4ee6dadcf92ada9f3bc94f0309e6ca7e92874  players.txt
-bac427c84f6a4ea6e7a1b706521214a714e66df150a33360cc2a1d83e3a00341  sections.txt
+3c2e55faa1a2e1d531569cb87aaf4373bc9044a5baa6737d4dff56dc623d4a68  Arabesque-Concert.mid
+e5cc28b3227afc284c22e06b467a50f9301052a841431c28ec3c357f6786ef32  Arabesque-Written.musicxml
+e16fd761616003e5c2d512fdfce4ab3e85dd614f4d36792b6030aea5a3cf72b5  cc0.txt
+e16fd761616003e5c2d512fdfce4ab3e85dd614f4d36792b6030aea5a3cf72b5  cc1.txt
+e16fd761616003e5c2d512fdfce4ab3e85dd614f4d36792b6030aea5a3cf72b5  cc2.txt
+a6605c3e30d85a96aa535795d4175017a9f89d16684bdb6d41ef00c6108f3608  chapters.txt
+525940e1ac759b6a9a930d91d45aa74eff6d4e0204d18ff44091e439d5a08713  lane0.txt
+c7b694f19c2111d092c55ed25b79f690acebb7c00ad7ef0bd610e1c13990fceb  lane1.txt
+b3bd9b76c8d4f5e82cb7d905b3ce079f8e4eebc37216bc19929901e5e34c0d9e  lane2.txt
+d0e02f465bfa4967879e6f73765ea878b2ea2ad91bb3fa2ee825fdf5b5dbaa16  players.txt
+b588e7325424efa4803b1473e54c5e84e816c563c85d5ee578fecf11f7f25d7a  sections.txt
 ```

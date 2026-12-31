@@ -55,6 +55,8 @@ static void checkMasterOutput()
     for (auto* player : { reference.get(), adjusted.get() })
     {
         player->selectInstrument (1);
+        // Compare gain with both voices already in customized playback.
+        player->setValue ("micLeft", 1);
         player->prepareToPlay (rate, block);
     }
     juce::AudioBuffer<float> dry (2, block), output (2, block);
@@ -130,6 +132,15 @@ static void checkMasterEditor()
         if (child->getTitle() == "Mic placement") placement = dynamic_cast<juce::ComboBox*> (child);
     }
     check (dial && button && placement, "missing mix controls");
+    juce::TextButton* tuning = nullptr;
+    for (auto* child : editor->getChildren())
+        if (child->getName() == "Tuning mode") tuning = dynamic_cast<juce::TextButton*> (child);
+    check (tuning && tuning->isVisible() && tuning->getButtonText() == "Concert tuning", "concert switch");
+    tuning->onClick();
+    check (synth->fingeringIndex() == 4 && std::abs (synth->profile().mouthpieceCents) < .001f
+           && tuning->getButtonText() == "Original tuning", "original tuning switch");
+    tuning->onClick();
+    check (std::abs (synth->profile().mouthpieceCents + 16) < .001f, "concert tuning switch");
     check (dial->isDoubleClickReturnEnabled() && dial->getDoubleClickReturnValue() == 0, "master reset");
     placement->setSelectedId (2, juce::sendNotificationSync);
     dial->setValue (-8.5, juce::sendNotificationSync);
@@ -142,6 +153,37 @@ static void checkMasterEditor()
     synth->setValue ("masterDb", -3);
     synth->setValue ("masterMute", 0);
     check (!button->getToggleState() && std::abs (dial->getValue() + 3) < 0.01, "parameter to editor");
+}
+
+static void checkPresetMenu()
+{
+    auto synth = std::make_unique<LDSP_Horn2AudioProcessor>();
+    synth->selectInstrument (13);
+    synth->setValue ("masterDb", -2);
+    std::unique_ptr<juce::AudioProcessorEditor> editor (synth->createEditor());
+    juce::ComboBox* box = nullptr;
+    for (auto* child : editor->getChildren())
+    {
+        check (child->getName() != "Key mapping", "obsolete mapping selector");
+        if (child->getName() == "Instrument") box = dynamic_cast<juce::ComboBox*> (child);
+    }
+    check (box && box->getText() == "Bb trumpet (customized)", "customized selector");
+    const juce::StringArray headings { "Concert Woodwind", "Concert Brass", "Historical Instruments" };
+    int heading = 0, row = 0;
+    const int ids[] { 0, 10, 9, 6, 11, 4, 12, 5, 13, 14, 15, 1, 2, 3, 7, 8 };
+    for (juce::PopupMenu::MenuItemIterator it (*box->getRootMenu()); it.next();)
+    {
+        const auto& item = it.getItem();
+        if (item.isSectionHeader)
+            check (item.text == headings[heading++], "section order");
+        else
+            check (row <= Instruments::count && item.itemID == ids[row++] + 1, "preset order");
+    }
+    check (row == Instruments::count + 1 && heading == 3, "missing preset or header");
+    box->setSelectedId (14, juce::sendNotificationSync);
+    check (synth->fingeringIndex() == 13, "same row did not reload");
+    box->setSelectedItemIndex (1, juce::sendNotificationSync);
+    check (synth->fingeringIndex() == 10, "menu order changed preset ID");
 }
 
 static void checkLipControls()
@@ -178,7 +220,7 @@ static void checkLipControls()
         synth->setStateInformation (saved.getData(), int (saved.getSize()));
         expect (id);
     }
-    synth->setValue ("fingering", 13);
+    synth->selectInstrument (13);
     expect (13);
 }
 
@@ -238,6 +280,7 @@ int main (int argc, char** argv)
     juce::ScopedJuceInitialiser_GUI init;
     if (argc == 2 && juce::String (argv[1]) == "--editor")
     {
+        checkPresetMenu();
         checkMasterEditor();
         checkPhysicsEditor();
         return 0;
@@ -251,6 +294,36 @@ int main (int argc, char** argv)
     checkLipControls();
     auto synth = std::make_unique<LDSP_Horn2AudioProcessor>();
     auto& state = synth->parameters;
+    check (!state.getParameter ("fingering"), "mapping still exposed");
+    for (int id = 1; id <= Instruments::count; ++id)
+    {
+        synth->selectInstrument (id);
+        check (synth->fingeringIndex() == id, "preset map");
+        constexpr float take[] { 0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18 };
+        check (std::abs (synth->profile().mouthpieceCents - take[id]) < .001f, "Arabesque tuning");
+        check (std::abs (synth->profile().loss) < .001f, "preset damping");
+        synth->setValue ("mouthpieceCents", 0);
+        check (synth->fingeringIndex() == id, "original tuning detached map");
+        synth->setValue ("mouthpieceCents", 4.3f);
+        check (synth->fingeringIndex() == id, "manual tuning detached map");
+        juce::MemoryBlock tuned;
+        synth->getStateInformation (tuned);
+        synth->selectInstrument (0);
+        synth->setStateInformation (tuned.getData(), int (tuned.getSize()));
+        check (synth->fingeringIndex() == id && std::abs (synth->profile().mouthpieceCents - 4.3f) < .001f,
+               "manual tuning recall");
+        synth->selectInstrument (id);
+        check (std::abs (synth->profile().mouthpieceCents - take[id]) < .001f, "tuning reselect");
+        synth->setValue ("locks", 1);
+        check (synth->fingeringIndex() == id, "lock changed map");
+        synth->setValue ("locks", 0);
+        synth->editSegment (0, true, 12);
+        check (!synth->fingeringIndex() && synth->displayInstrument() == id, "segment edit");
+        synth->selectInstrument (id);
+        check (synth->fingeringIndex() == id && !synth->editRevision(), "reselect");
+    }
+    check (synth->randomize (false) && !synth->fingeringIndex() && synth->displayInstrument() == 15,
+           "roll lost source or assigned map");
     auto* mix = state.getParameter ("roomMix");
     auto* room = state.getParameter ("roomModel");
     auto* level = state.getParameter ("masterDb");
@@ -275,7 +348,7 @@ int main (int argc, char** argv)
     synth->setValue ("mouthpieceCents", -1.2f);
     synth->setValue ("masterDb", -4.5f);
     synth->setValue ("masterMute", 1);
-    check (synth->displayInstrument() == 1 && synth->profile().instrument == 1 && synth->fingeringIndex() == 1,
+    check (synth->displayInstrument() == 1 && synth->profile().instrument == 1 && synth->fingeringIndex() == 0,
            "mix or tuning edit detached instrument");
     juce::MemoryBlock saved;
     synth->getStateInformation (saved);
@@ -284,9 +357,9 @@ int main (int argc, char** argv)
     synth->setValue ("masterDb", 0);
     synth->setValue ("masterMute", 0);
     synth->setValue ("totalLength", 250);
-    check (synth->displayInstrument() == 0 && synth->profile().instrument == 0, "geometry retained preset");
+    check (synth->displayInstrument() == 1 && synth->profile().instrument == 0, "geometry lost source");
     synth->setStateInformation (saved.getData(), int (saved.getSize()));
-    check (synth->displayInstrument() == 1 && std::abs (level->convertFrom0to1 (level->getValue()) + 4.5f) < 0.001f
+    check (synth->displayInstrument() == 1 && synth->fingeringIndex() == 0 && std::abs (level->convertFrom0to1 (level->getValue()) + 4.5f) < 0.001f
            && mute->getValue() == 1, "preset or master recall");
     check (mix->getValue() == 0.5f && room->getValue() == 1, "state recall");
     check (synth->getTailLengthSeconds() >= 7.08, "tail too short");
@@ -299,15 +372,15 @@ int main (int argc, char** argv)
     check (mix->getValue() == 0 && room->getValue() == 0, "legacy session inherited room");
     check (masterAtUnity(), "legacy session inherited master settings");
 
-    // Old projects stored independent menu, fingering and geometry indexes.
-    // Verify each index migrates exactly once, including a detached preset.
+    // A saved mapping must never override the instrument, including on a second recall.
     const auto checkBank = [&] (int preset, int map, int base, int newPreset, int newMap, int newBase)
     {
         auto session = state.copyState();
         session.removeProperty ("bankRevision", nullptr);
+        session.removeProperty ("customized", nullptr);
         session.setProperty ("geometryBase", base, nullptr);
         session.getChildWithProperty ("id", "instrument").setProperty ("value", preset, nullptr);
-        session.getChildWithProperty ("id", "fingering").setProperty ("value", map, nullptr);
+        session.appendChild (juce::ValueTree ("PARAM", { { "id", "fingering" }, { "value", map } }), nullptr);
         juce::MemoryBlock data;
         juce::AudioProcessor::copyXmlToBinary (*session.createXml(), data);
         for (int pass = 0; pass < 2; ++pass)
@@ -323,5 +396,7 @@ int main (int argc, char** argv)
     checkBank (7, 7, 7, 13, 13, 13);
     checkBank (8, 8, 8, 7, 7, 7);
     checkBank (16, 16, 16, 15, 15, 15);
-    checkBank (0, 11, 14, 0, 10, 13);
+    checkBank (0, 11, 14, 0, 0, 13);
+    checkBank (4, 13, 4, 4, 4, 4);
+    checkBank (4, 13, 6, 4, 0, 6);
 }

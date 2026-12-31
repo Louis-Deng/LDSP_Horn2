@@ -20,33 +20,20 @@ Report cents relative to equal temperament offline for orientation. There is no 
 
 For each addition, create a linked study like [clarinet.md](clarinet.md). Include source pages, assumptions, coordinate conversions, chart, passive and played results, listening notes, test settings, limitations and next experiments. Update [bores.csv](../docs/physmod-imp/bores.csv), [fingerings.csv](../docs/physmod-imp/fingerings.csv), the editor and regression coverage together.
 
-## Six-phase progress
+## Factory instruments
 
-**6/6 phases complete.** The clarinet is the reference model outside these six phases.
-
-| Phase | Instruments | Status |
-| --- | --- | --- |
-| 1 | Soprano saxophone | Complete · [study](soprano.md) |
-| 2 | Oboe, English horn, bassoon | Complete · [study](double-reeds.md) |
-| 3 | Concert flute, piccolo | Complete · [study](flutes.md) |
-| 4 | Lissieu, Assisi, Haka flutes | Complete · [study](early-flutes.md) |
-| 5 | Franck tenor and Fiebig alto trombones | Complete · [study](trombones.md) |
-| 6 | B♭ trumpet, horn in F, BB♭ tuba | Complete · [study](valved-brass.md) |
-
-Work on one phase at a time. Complete the seven steps above for every instrument in that phase, including the recorded Debug VST3 comparison and documented results, before starting the next phase. Update the status and count together. Show **x/6 phases complete** in every update and final response, counting only finished phases.
-
-## Factory instruments in phase order
+See the [factory tuning and vent audit](concert-tuning.md) for the concert defaults and dry measurements across all 15 instruments.
 
 The soprano saxophone, three double reeds, all five flutes, both trombones and all three valved brass presets are implemented. For future additions, follow the same workflow. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
 
 | Order | Preset | Construction to establish first | Decisive comparison |
 | --- | --- | --- | --- |
 | 1 | [Soprano sax](soprano.md) | Obtain a full soprano profile beyond the F4 reduction. Include mouthpiece volume, neck, cone, bell, keywork and both octave vents. | Hold the main fingering fixed and compare the two vents around their handover. |
-| 2 | Oboe cone | Measure reed cavity, staple, narrow upper bore, bell, half-hole and octave keys. Couple a double reed. | Compare half-hole and octave-key response, soft starts and forked F. |
-| 3 | English horn | Source its own reed, bocal, bore, bulb bell and vent chart. | Isolate bocal and bell effects on low response before testing octave crossings. |
-| 4 | Bassoon | Trace bocal, wing, boot return, long joint, bell and oblique chimneys along the air path. Map whisper and flick keys. | Compare low starts and vented attacks through the tenor break. |
-| 5 | Concert flute | Measure cork position, upstream cavity, embouchure chimney, edge, headjoint taper, key cups and footjoint. | Compare passive headjoint response and jet-driven octaves at unchanged fingering. |
-| 6 | Piccolo | Source its own headjoint, bore profile, embouchure and short vent spacings. | Check high-register stability against increased internal rate and finer junction spacing. |
+| 2 | [Oboe cone](double-reeds.md) | Measure reed cavity, staple, narrow upper bore, bell, half-hole and octave keys. Couple a double reed. | Compare half-hole and octave-key response, soft starts and forked F. |
+| 3 | [English horn](double-reeds.md) | Source its own reed, bocal, bore, bulb bell and vent chart. | Isolate bocal and bell effects on low response before testing octave crossings. |
+| 4 | [Bassoon](double-reeds.md) | Trace bocal, wing, boot return, long joint, bell and oblique chimneys along the air path. Map whisper and flick keys. | Compare low starts and vented attacks through the tenor break. |
+| 5 | [Concert flute](flutes.md) | Measure cork position, upstream cavity, embouchure chimney, edge, headjoint taper, key cups and footjoint. | Compare passive headjoint response and jet-driven octaves at unchanged fingering. |
+| 6 | [Piccolo](flutes.md) | Source its own headjoint, bore profile, embouchure and short vent spacings. | Check high-register stability against increased internal rate and finer junction spacing. |
 | 7 | [Lissieu flute](early-flutes.md) | Recover the six drillings, cork and embouchure from the historical specimen. Establish its tuning reference. | Record half-hole and forked notes against historical fingerings. |
 | 8 | [Assisi flute](early-flutes.md) | Recover the taper, joint steps, six holes and D♯ key geometry. | Compare D♯ key open and closed and check cross-fingerings against the specimen. |
 | 9 | [Haka flute](early-flutes.md) | Trace its individual taper, head, foot, holes and keyed vent. | Check octave spacing and forked notes under a common jet setting. |
@@ -57,3 +44,99 @@ The soprano saxophone, three double reeds, all five flutes, both trombones and a
 | 14 | [BBb tuba](valved-brass.md) | Trace the large expanding branches, bows, three valve circuits and bell. | Use longer gates to check low onset, pedal response and combined valve states. |
 
 For future proposals, append a row before implementation. Name the specimen, first missing measurements and a comparison capable of exposing an incorrect model.
+
+## Concert library expansion
+
+Use the [single three-section Preset menu](ui.md#instrument-preset-menu). Load each instrument’s matching map automatically and hide mapping selection.
+
+The expansion adds 43 instruments to the 15 in the 1.2.0 bank. Each checkbox represents one new instrument. The convertible B♭/A piccolo trumpet counts once. D and E♭ trumpets count separately.
+
+| Priority | Source register | Implemented |
+| --- | --- | ---: |
+| [Phase 1](#phase-1) | [Enough evidence to start reconstruction](concert-sources.md#phase-1) | 0/23 |
+| [Phase 2](#phase-2) | [Partial data requiring further research](concert-sources.md#phase-2) | 0/10 |
+| [Phase 3](#phase-3) | [Previously archived specialist instruments](concert-source-archive.md) | 0/10 |
+| **Total** | **All additions** | **0/43** |
+
+### Implementation requests
+
+- **Continue implementation** means complete one instrument, starting with the first unfinished entry in the earliest incomplete phase. Resume any work in progress first. Stop after that instrument.
+- **Do Phase N** means work through that phase using sub-agents on several instruments at a time. Assign one instrument per agent in each batch. Keep the batch within the requested phase. Coordinate shared bank IDs, editor, charts and regression tests centrally. Integrate and verify each instrument separately before marking it complete.
+- Follow the [workflow](#procedure-for-each-instrument) for every instrument. Link its study before editing DSP. Record missing evidence and blockers beside the entry. Check it off only after implementation and verification, then update the phase and overall counts. Research alone earns no implementation credit.
+
+### Starting inventory
+
+The [factory bank](../Source/Audio/Instruments/InstrumentPresets.h) has 15 instruments excluding Custom.
+
+| Family | Already available | Coverage decision |
+| --- | --- | --- |
+| Flutes | Concert flute, piccolo, Lissieu, Assisi, Haka | Keep the three historical flutes separate from modern low flutes. |
+| Single reeds | Clarinet body (B♭ role), soprano sax | Retain soprano for SATB. Tenor in the current menu refers to a trombone. |
+| Double reeds | Oboe cone, English horn, bassoon | Extend the low end first. |
+| Slides | Franck tenor, Fiebig alto | Retain both historical models alongside modern orchestral instruments. |
+| Valved brass | B♭ trumpet, horn in F, BB♭ tuba | Keep these voices. Add distinct tubing and valve systems where required. |
+
+### Phase 1
+
+Start with alto and tenor sax. Compare both with the existing soprano. Use the matched low-brass impedance study for the six models it covers.
+
+- [ ] 1.01 **E♭ alto sax** — Mouthpiece chamber, neck taper, both octave vents and main stack. Switch vents at the handover and compare second-register starts.
+- [ ] 1.02 **B♭ tenor sax** — Crooked neck, octave pips, bow and bell keys. Compare octave pairs across the neck vent change and low B–B♭ closure.
+- [ ] 1.03 **B♭/F tenor trombone** — Both slide legs, stockings, F wrap, rotor and flare. Compare extended B♭-side and short F-side paths for the same part, then glide.
+- [ ] 1.04 **B♭/F/G♭ bass trombone** — Independent rotors, both loops, tuning slides and bell. Probe all four routes at fixed slide positions before low slurs.
+- [ ] 1.05 **F/B♭ double horn** — Change rotor, both valve banks, common bell and hand load. Compare both sides in their overlap and slur across the thumb change.
+- [ ] 1.06 **C trumpet** — Leadpipe, valve loops, third slide and bell. Compare open and combined paths with the existing B♭ trumpet at matched dynamics.
+- [ ] 1.07 **B♭ compensating euphonium** — Conical branches, fourth loop and return ports. Compare fourth alone and combined low notes with compensation traced explicitly.
+- [ ] 1.08 **B♭ cornet** — Cup, receiver, expanding leadpipe and valve block. Compare attacks and radiated spectra with B♭ trumpet on open tubing.
+- [ ] 1.09 **B♭ flugelhorn** — Deep cup, taper through valves and bell. Compare low and middle slurs with cornet at matched pressure.
+- [ ] 1.10 **B♭ baritone horn** — Bore expansion, valve loops and bell. Compare open resonances and attacks with euphonium.
+- [ ] 1.11 **CC contrabass tuba** — Bows, leadpipe and fifth-valve routing. Compare alternate low paths and long starts against BB♭ baseline.
+- [ ] 1.12 **F bass tuba** — Branch profile, low-register loops and bell. Compare low C alternatives and adjacent open modes.
+- [ ] 1.13 **E♭ bass tuba** — Fourth valve, compensation returns and branch taper. Compare combined low paths with fourth valve engaged.
+- [ ] 1.14 **A oboe d’amore** — Reed, staple, upper bore and bulb bell. Compare low venting and octave transitions with oboe.
+- [ ] 1.15 **Modern E♭ alto trombone** — Slide travel, receiver and bell. Compare position spacing and radiation with Fiebig.
+- [ ] 1.16 **F contrabass trombone** — Slide layout and attachment circuits. Check maximum travel and combined low routes.
+- [ ] 1.17 **B♭/A piccolo trumpet** — Interchangeable pipes, fourth valve and compact ports. Check both pipe configurations and fourth-valve low extension.
+- [ ] 1.18 **D trumpet** — Main, first and third slides on the shared bell design. Compare open ladders and combined paths in each setup.
+- [ ] 1.19 **E♭ trumpet** — Main, first and third slides on the shared bell design. Compare open ladders and combined paths in each setup.
+- [ ] 1.20 **B♭ bass trumpet** — Mouthpiece, valve block and bell taper. Compare open modes and attacks with tenor trombone.
+- [ ] 1.21 **E♭ soprano cornet** — Cup, leadpipe, taper and loops. Compare each with its nearest cornet or baritone relative.
+- [ ] 1.22 **E♭ tenor horn** — Cup, leadpipe, taper and loops. Compare each with its nearest cornet or baritone relative.
+- [ ] 1.23 **Compensating BB♭ tuba** — Fourth branch and compensating circuits. Compare low combinations with the existing three-valve model.
+
+### Phase 2
+
+Resolve missing geometry and control data before each build. Compare the full SATB sax section once the low-A baritone is verified.
+
+- [ ] 2.01 **Low-A E♭ baritone sax** — Upper loop, vent locations, bow and low-A extension. Compare low B♭ and A load and attack with the extension key moving.
+- [ ] 2.02 **A clarinet** — Barrel, bore steps, speaker and hole lattice. Compare throat notes and paired twelfths with the B♭ body.
+- [ ] 2.03 **E♭ soprano clarinet** — Mouthpiece volume, short chimneys and vent. Check close hole resolution and upper-register attacks across sample rates.
+- [ ] 2.04 **B♭ bass clarinet to low C** — Neck, dual vents, lower joint, extension and bell. Compare vent handover and successive extension closures down to C.
+- [ ] 2.05 **Contrabassoon** — Bocal, folded bore, bends, vents and low keys. Compare lowest resonances and long-gate starts with adjacent fingerings.
+- [ ] 2.06 **G alto flute** — Headjoint cavity, embouchure, taper and foot. Compare first two modes and jet-driven octave changes.
+- [ ] 2.07 **C bass flute** — Curved head, cork, jet distance and foot. Compare low starts and overblowing on unchanged keywork.
+- [ ] 2.08 **F basset horn** — Neck, bore, extension and vent chart. Check each break and lowest keyed notes.
+- [ ] 2.09 **E♭ alto clarinet** — Neck, bore, extension and vent chart. Check each break and lowest keyed notes.
+- [ ] 2.10 **B♭ contrabass clarinet** — Upright return path, register vents and bell bend. Check low attacks and speaker transitions.
+
+### Phase 3
+
+These ten specialist instruments are back in scope. Establish a defensible physical profile and playing scheme for each before reconstruction.
+
+- [ ] 3.01 **Bass oboe** — Staple alone cannot define the crook, bore, bell or hole lattice.
+- [ ] 3.02 **Heckelphone** — Establish vintage and obtain modern drillings and matched reed seat.
+- [ ] 3.03 **C clarinet** — Separate historical joint lengths and gaps from modern mechanism.
+- [ ] 3.04 **D clarinet** — Confirm actual instrument pitch and obtain a modern keyed profile. The C demo explicitly excludes D.
+- [ ] 3.05 **A basset clarinet** — Choose thumb versus little-finger layout. Measure extended joint, bell and all four low holes.
+- [ ] 3.06 **E♭ contra-alto clarinet** — Verify measurement plane, folds and extension for that model.
+- [ ] 3.07 **B♭ bass sax** — Reconcile sounding and axial lengths. Trace neck and vent handover.
+- [ ] 3.08 **E♭ sopranino sax** — Need chamber, actual cone, short vents and keyed dimensions.
+- [ ] 3.09 **B♭ tenor Wagner tuba** — Need full fourth-valve chart and measured rotary routing.
+- [ ] 3.10 **F bass Wagner tuba** — Check score transposition, valve combinations and F branch lengths.
+
+### Before implementation
+
+1. Open a linked study for the selected row before DSP edits. Record specimen identity, source pages, written and concert ranges, transposition, tuning conditions, control chart, expected audible change and baseline evidence. Mark estimates and gaps. Never derive a variant solely by transposing or scaling another preset.
+2. Check long paths against the current 6000 mm editor limit, including extended slides and active valve combinations. Check compact vents for shared junctions. Keep preset IDs stable and derive the map only from the selected factory instrument.
+3. Follow all seven workflow steps above. MIDI selects physical states and broad register only. Keep excitation independent of target frequency and pickups broadband. Preserve natural intonation and report cents offline. Compare passive responses, dry sweeps and transitions before accepting each row.
+4. Link results here and update the geometry and fingering tables, editor coverage and recall tests with each future implementation. Recheck existing relatives after shared changes.

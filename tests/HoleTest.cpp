@@ -60,6 +60,20 @@ int main()
                 }
                 assert (std::abs (x - vent.position) < 1e-9);
             }
+            if (const auto cents = Instruments::concertCents[id]; cents != 0)
+            {
+                auto shifted = full;
+                const auto tuned = PlayingBore::configure (shifted, id, midi, preset.source, cents);
+                assert (tuned.ventCount == mount.ventCount && tuned.registerMask == mount.registerMask);
+                assert (tuned.valveMask == mount.valveMask && tuned.slide == mount.slide);
+                for (int i = stub; i < tuned.ventCount; ++i)
+                {
+                    const auto& a = mount.vents[std::size_t (i)];
+                    const auto& b = tuned.vents[std::size_t (i)];
+                    assert (a.opening == b.opening && a.radius == b.radius && a.chimney == b.chimney);
+                    assert (std::abs ((b.position - a.position) - (tuned.rest - mount.rest)) < 1e-9);
+                }
+            }
             if (id == 4)
             {
                 assert (std::abs (span - 0.652) < 1e-9);

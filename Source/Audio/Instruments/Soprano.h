@@ -16,7 +16,7 @@ inline constexpr Response response (Register band)
     {
         case Register::low:    return { 220, 0.9, 1.85 };
         case Register::middle: return { 365, 1.1, 1.85 };
-        case Register::octave: return { 860, 0.9, 1.85 };
+        case Register::octave: return { 860, 1.1, 1.85 };
         case Register::palm:   return { 1300, 0.42, 2.8 };
     }
     return {};

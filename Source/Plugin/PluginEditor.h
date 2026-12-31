@@ -47,8 +47,9 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> pickupAttachment;
     std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, 2> micAttachments;
     void updatePickup();
-    juce::ComboBox fingering { "Key mapping" }, bodyType { "Instrument type" };
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> mapAttachment, typeAttachment;
+    juce::ComboBox bodyType { "Instrument type" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> typeAttachment;
+    int shownMap = -1, customizedSource = 0;
     juce::ComboBox instrument { "Instrument" };
     class CCBox;
     std::array<std::unique_ptr<CCBox>, 3> ccBoxes;
@@ -62,6 +63,8 @@ private:
     juce::TextButton advanced { "Advanced" }, details { "Segment details" };
     FlatSlider segmentCount;
     RotaryDial attenuation, mouthpiece, masterVolume;
+    juce::TextButton tuningMode { "Concert tuning" };
+    void updateTuningMode();
     juce::TextButton masterMute { "Mute" };
     juce::Label lossLabel;
     IconButton randomize { true }, menu { false };

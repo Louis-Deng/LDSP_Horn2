@@ -48,6 +48,13 @@ inline constexpr Preset bank[] {
 inline constexpr double maxLengthMm = 6000.0;
 inline constexpr int count = int (std::size (bank)) - 1;
 
+// Fixed Mouthpiece settings from the ten-player Arabesque recording.
+// Indexed by persistent preset ID. The five historical models keep their own scale.
+inline constexpr float concertCents[] {
+    0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18
+};
+static_assert (std::size (concertCents) == std::size (bank));
+
 // Use the retained instrument body even when editing changes its menu to
 // Custom. The percentages span the accessible region, never the cork stub.
 inline constexpr double pickupFraction (Source body, double percent)

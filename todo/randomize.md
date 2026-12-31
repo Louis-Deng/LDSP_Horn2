@@ -1,5 +1,7 @@
 # Horn2 0.4.2 selective randomization
 
+The [1.2.0 preset menu](ui.md#instrument-preset-menu) keeps the die and checklist. A roll marks the source instrument customized and switches to unrestricted mapping internally. Changing locks alone leaves the preset intact.
+
 Click the die to roll every unlocked setting. Click the checklist beside it to change locks without rolling. **Checked means locked.** Locks affect the die only. Manual edits, automation, Reset and preset recall remain available.
 
 A new instance starts with Lip, Waveguide, 64 sections, a 180 mm bore, seed zero, 0.00 dB added attenuation and all locks clear. **Reset** restores the seed-zero profile at the current count, 180 mm and 0.00 dB. It keeps both selectors and the checklist.

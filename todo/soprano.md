@@ -36,3 +36,5 @@ The dry Debug VST3 capture used the [standard settings](instruments.md#procedure
 Median sustained spectral centroid fell from 1340 to 824 Hz with median level near −32 dBFS in both runs. The longest time to reach 10% of sustained power increased from 30 to 110 ms in 10 ms windows. Listen particularly for darker tone and slower attacks. These measurements cannot establish a perceptual match to a recorded instrument.
 
 Independent full-length voice renders at CC11 48, 80 and 104 had median offsets of 29.2, 22.7 and 20.7 cents in absolute value. No sustained octave slips appeared in these sweeps. [SopranoTest](../tests/SopranoTest.cpp) covers both solvers, three rates, octave linkages, edited input geometry, pressure continuity and ascending and descending slurs. Slur checks establish finite output and continuity, not a listening verdict. The register regression checks display-label independence. The Arabesque score regenerates with the updated preset name.
+
+See the [factory audit](concert-tuning.md) for the octave damping revision and three-rate register checks.
