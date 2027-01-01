@@ -70,6 +70,12 @@ public:
         {
             if (hole < 0 || hole > Technique::holeCount (map))
                 return std::exp2 ((hole - vent) / 12.0) - 1;
+            // A second speaker can follow the last main pad in the mask.
+            // Skip it from either direction when bending between the bell
+            // and the last extension pad on a dual-vent clarinet.
+            if (hole == Technique::holeCount (map) - 1
+                && (ToneHoles::registerMask (map) & (1u << hole)))
+                hole += hole < vent ? -1 : 1;
             const double adjacent = hole == Technique::holeCount (map) ? 1
                 : ToneHoles::fraction (map, hole) + ToneHoles::ventCorrection;
             // Half holes and forked fingerings can coincide with the

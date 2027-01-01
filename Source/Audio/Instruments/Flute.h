@@ -1,11 +1,22 @@
 #pragma once
+#include <initializer_list>
 
 namespace Flute
 {
 constexpr bool historical (int map) { return map >= 1 && map <= 3; }
-constexpr bool uses (int map) { return historical (map) || map == 9 || map == 10; }
+constexpr bool low (int map) { return map == 44 || map == 45; }
+constexpr bool uses (int map) { return historical (map) || map == 9 || map == 10 || low (map); }
 
-// Measured axes, estimated effective depth (including radiation), in mm.
+// C-foot reductions, cork included in section one. See todo/low-flutes.md.
+template <typename Cylinder> inline constexpr std::initializer_list<Cylinder> altoTube {
+    { 285, 23 }, { 540, 26 }
+};
+template <typename Cylinder> inline constexpr std::initializer_list<Cylinder> bassTube {
+    { 406, 29 }, { 849, 32 }
+};
+
+// Aperture axes and effective depth including radiation, in mm.
+// All three values for the two low flutes are estimates.
 struct Aperture { double major, minor, depth; };
 constexpr Aperture inlet (int map)
 {
@@ -15,6 +26,8 @@ constexpr Aperture inlet (int map)
         case 2: return { 9.1, 8.2, 14 };
         case 3: return { 9.04, 8.53, 15 };
         case 9: return { 11.6, 10.3, 15 };
+        case 44: return { 14.6, 12.2, 18.2 };
+        case 45: return { 16, 13, 21 };
         default: return { 7.6, 6.5, 7.8 };
     }
 }
@@ -27,6 +40,23 @@ inline constexpr Hole concert[] {
     {286,13,3}, {309,13,3}, {331,13,3}, {354,13,3},
     {378,13,3}, {404,13,3}, {430,13,3}, {460,13,3},
     {490,15,3.5}, {524,15,3.5}, {558,15,3.5}, {594,15,3.5}
+};
+// Estimated G alto stations from the embouchure centre, in mm.
+// The first three are vents; the larger foot keys include low C.
+inline constexpr Hole alto[] {
+    { 260, 8.5, 3.6 }, { 282, 8.5, 3.6 }, { 306, 9, 3.6 },
+    { 349, 17, 4 }, { 374, 17, 4 }, { 404, 17, 4 },
+    { 433, 17, 4 }, { 464, 17, 4 }, { 496, 17.5, 4 },
+    { 530, 17.5, 4 }, { 565, 17.5, 4 }, { 605, 18, 4 },
+    { 645, 19.3, 4.5 }, { 690, 19.3, 4.5 }, { 735, 19.3, 4.5 }
+};
+// The curved bass head is unfolded along its centreline.
+inline constexpr Hole bass[] {
+    { 398, 10, 4.5 }, { 430, 10, 4.5 }, { 467, 11, 4.5 },
+    { 529, 19, 5 }, { 567, 19, 5 }, { 611, 19, 5 },
+    { 656, 19.5, 5 }, { 703, 19.5, 5 }, { 750, 20, 5 },
+    { 802, 20, 5 }, { 856, 20, 5 }, { 918, 21, 5 },
+    { 978, 22, 5.5 }, { 1048, 22, 5.5 }, { 1117, 22, 5.5 }
 };
 inline constexpr Hole piccolo[] {
     {101,3.6,2}, {109,3.6,2}, {118,3.6,2}, {133.5,7.5,2},
@@ -53,6 +83,8 @@ constexpr Hole hole (int map, int index)
         case 2: return assisi[index];
         case 3: return haka[index];
         case 9: return concert[index];
+        case 44: return alto[index];
+        case 45: return bass[index];
         default: return piccolo[index];
     }
 }
@@ -76,6 +108,16 @@ constexpr Jet jet (int map, int group)
     if (map == 1) return renaissance[group];
     if (map == 2) return transitional[group];
     if (map == 3) return longBore[group];
+    constexpr Jet altoJet[] {
+        { 245, .29, 5.8 }, { 355, .38, 5.7 }, { 530, .55, 5.1 },
+        { 735, .70, 4.6 }, { 1140, .91, 3.2 }, { 1530, 1.08, 2.0 }
+    };
+    if (map == 44) return altoJet[group];
+    constexpr Jet bassJet[] {
+        { 164, .27, 8.1 }, { 240, .33, 8 }, { 355, .48, 7.1 },
+        { 485, .60, 6.3 }, { 755, .80, 4.4 }, { 1040, .96, 2.8 }
+    };
+    if (map == 45) return bassJet[group];
     constexpr Jet flute[] { {330,.32,4.5}, {475,.4,4.5}, {710,.6,4}, {980,.76,3.6}, {1520,1,2.5}, {2080,1.25,1.55} };
     constexpr Jet small[] { {715,.62,3}, {995,.72,2.7}, {1420,.9,2.9}, {2080,1.1,2.1}, {2960,1.35,1.7}, {3200,1.5,1.6} };
     return map == 9 ? flute[group] : small[group];

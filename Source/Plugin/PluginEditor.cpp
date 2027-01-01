@@ -786,7 +786,7 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
             instrument.addItem (Instruments::name (id), id + 1);
     };
     instrument.addItem (Instruments::name (0), 1);
-    addGroup ("Concert Woodwind", { 10, 9, 6, 29, 11, 4, 12, 5, 16, 17 });
+    addGroup ("Concert Woodwind", { 10, 9, 44, 45, 6, 29, 11, 41, 4, 40, 46, 47, 42, 48, 12, 43, 5, 16, 17, 39 });
     addGroup ("Concert Brass", { 32, 34, 33, 21, 13, 35, 36, 23, 24, 14, 20, 30, 18, 19, 31, 37, 25, 22, 27, 28, 26, 15, 38 });
     addGroup ("Historical Instruments", { 1, 2, 3, 7, 8 });
     instrument.onChange = [this]
@@ -1496,9 +1496,9 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                 if (note.position) info += "   Slide " + juce::String (note.position);
             }
         }
-        if ((preset == 9 || preset == 10) && showKey)
+        if ((preset == 9 || preset == 10 || Flute::low (preset)) && showKey)
         {
-            const auto written = shownNote - (preset == 10 ? 12 : 0);
+            const auto written = shownNote - Technique::mapFor (preset).lowest + (preset == 10 ? 62 : 60);
             if (written == 74 || written == 75 || written == 86)
                 info = "C# pad vent   |   " + info;
             else if (written >= 86)
@@ -1516,7 +1516,7 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         {
             const auto vents = note.openMask & DoubleReed::registers (preset);
             const juce::String action = note.halfMask ? "Half-hole"
-                : preset == 12 ? (vents & 2u ? "Flick" : vents ? "Whisper open" : "Whisper closed")
+                : (preset == 12 || preset == 43) ? (vents & 2u ? "Flick" : vents ? "Whisper open" : "Whisper closed")
                 : vents == 1 ? "Second octave vent" : vents == 2 ? "First octave vent" : "Vents closed";
             info = action + "   |   " + info;
         }

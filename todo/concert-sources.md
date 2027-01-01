@@ -2,7 +2,7 @@
 
 [Roadmap](instruments.md#concert-library-expansion) · [Phase 3 sources](concert-source-archive.md) · Preliminary source audit for the 1.2.0 bank
 
-See the [Phase 1 recordings and measurements](phase1-results.md) for implementation results. The evidence ratings below describe the starting sources.
+See the [Phase 1](phase1-results.md) and [Phase 2](phase2-results.md) recordings and measurements for implementation results. The evidence ratings below describe the starting sources.
 
 Count each distinct body or key in the roadmap once. The convertible B♭/A piccolo trumpet is one proposal. D and E♭ trumpets are two requested configurations. The existing 15 models are excluded. A research entry does not count as an implementation.
 

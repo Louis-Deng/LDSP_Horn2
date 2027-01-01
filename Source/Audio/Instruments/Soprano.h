@@ -8,7 +8,7 @@ namespace Soprano
 // Main and palm drillings are estimates, see todo/soprano.md.
 // Broad embouchure settings, shared within each playing range.
 // The palm keys still use the second bore mode.
-enum class Register { low, middle, octave, palm };
+enum class Register { low, middle, octave, palm, neckOctave };
 struct Response { double centre, damping, motion; };
 inline constexpr Response response (Register band)
 {
@@ -16,6 +16,7 @@ inline constexpr Response response (Register band)
     {
         case Register::low:    return { 220, 0.9, 1.85 };
         case Register::middle: return { 365, 1.1, 1.85 };
+        case Register::neckOctave:
         case Register::octave: return { 860, 1.1, 1.85 };
         case Register::palm:   return { 1300, 0.42, 2.8 };
     }

@@ -346,3 +346,72 @@ Compensating BBb tuba,8,85,18.54,1.51373,0,0,todo/concert-valves.md
 Compensating BBb tuba,9,2103,56,0.165917,0,0,todo/concert-valves.md
 Compensating BBb tuba,10,1625,174,0.0171857,0,0,todo/concert-valves.md
 Compensating BBb tuba,11,461,483,0.00223035,0,0,todo/concert-valves.md
+Eb baritone sax,1,62,22,1.07503,0,0,todo/baritone-sax.md
+Eb baritone sax,2,32,19,1.44132,0,0,todo/baritone-sax.md
+Eb baritone sax,3,140,16.25,1.97043,0,0,todo/baritone-sax.md
+Eb baritone sax,4,200,23.5,0.942174,0,0,todo/baritone-sax.md
+Eb baritone sax,5,180,32,0.508121,0,0,todo/baritone-sax.md
+Eb baritone sax,6,350,44,0.268758,0,0,todo/baritone-sax.md
+Eb baritone sax,7,400,61,0.139832,0,0,todo/baritone-sax.md
+Eb baritone sax,8,410,81,0.0793043,0,0,todo/baritone-sax.md
+Eb baritone sax,9,265,92,0.061474,0,0,todo/baritone-sax.md
+Eb baritone sax,10,120,103,0.0490447,0,0,todo/baritone-sax.md
+Eb baritone sax,11,101,151,0.0228199,0,0,todo/baritone-sax.md
+A clarinet,1,79,14.7,2.40787,0,0,todo/clarinet-family.md
+A clarinet,2,31,14.55,2.45777,0,0,todo/clarinet-family.md
+A clarinet,3,39,14.85,2.35947,0,0,todo/clarinet-family.md
+A clarinet,4,363,14.35,2.52675,0,0,todo/clarinet-family.md
+A clarinet,5,41,14.65,2.42433,0,0,todo/clarinet-family.md
+A clarinet,6,40,16.1,2.00731,0,0,todo/clarinet-family.md
+A clarinet,7,27,20.4,1.25028,0,0,todo/clarinet-family.md
+A clarinet,8,71,41.5,0.302114,0,0,todo/clarinet-family.md
+Eb clarinet,1,58,13.6,2.81313,0,0,todo/clarinet-family.md
+Eb clarinet,2,22,13.55,2.83392,0,0,todo/clarinet-family.md
+Eb clarinet,3,24,13.8,2.73218,0,0,todo/clarinet-family.md
+Eb clarinet,4,251,13.5,2.85496,0,0,todo/clarinet-family.md
+Eb clarinet,5,29,13.8,2.73218,0,0,todo/clarinet-family.md
+Eb clarinet,6,30,15.3,2.22272,0,0,todo/clarinet-family.md
+Eb clarinet,7,22,18.5,1.52028,0,0,todo/clarinet-family.md
+Eb clarinet,8,51,35.5,0.412867,0,0,todo/clarinet-family.md
+Bb bass clarinet,1,103,22.6,1.01871,0,0,todo/clarinet-family.md
+Bb bass clarinet,2,132,23,0.983584,0,0,todo/clarinet-family.md
+Bb bass clarinet,3,408,23.5,0.942174,0,0,todo/clarinet-family.md
+Bb bass clarinet,4,422,23.4,0.950244,0,0,todo/clarinet-family.md
+Bb bass clarinet,5,288,24,0.903326,0,0,todo/clarinet-family.md
+Bb bass clarinet,6,84,28,0.663668,0,0,todo/clarinet-family.md
+Bb bass clarinet,7,82,38,0.360329,0,0,todo/clarinet-family.md
+Bb bass clarinet,8,108,82,0.0773819,0,0,todo/clarinet-family.md
+Contrabassoon,1,48,10,5.20316,0,0,todo/contrabassoon.md
+Contrabassoon,2,390,6.5,12.3152,0,0,todo/contrabassoon.md
+Contrabassoon,3,900,13.5,2.85496,0,0,todo/contrabassoon.md
+Contrabassoon,4,960,25,0.832505,0,0,todo/contrabassoon.md
+Contrabassoon,5,180,31.5,0.52438,0,0,todo/contrabassoon.md
+Contrabassoon,6,926,38,0.360329,0,0,todo/contrabassoon.md
+Contrabassoon,7,175,44.5,0.262753,0,0,todo/contrabassoon.md
+Contrabassoon,8,952,51,0.200044,0,0,todo/contrabassoon.md
+Contrabassoon,9,165,57.5,0.157373,0,0,todo/contrabassoon.md
+Contrabassoon,10,620,62,0.135358,0,0,todo/contrabassoon.md
+Contrabassoon,11,184,68,0.112525,0,0,todo/contrabassoon.md
+G alto flute,1,285,23,0.983584,23,0,todo/low-flutes.md
+G alto flute,2,540,26,0.769698,23,0,todo/low-flutes.md
+C bass flute,1,406,29,0.618687,29,0,todo/low-flutes.md
+C bass flute,2,849,32,0.508121,29,0,todo/low-flutes.md
+F basset horn,1,77,14.8,2.37544,0,0,todo/extended-clarinets.md
+F basset horn,2,75,15.3,2.22272,0,0,todo/extended-clarinets.md
+F basset horn,3,416,15.8,2.08426,0,0,todo/extended-clarinets.md
+F basset horn,4,332,15.8,2.08426,0,0,todo/extended-clarinets.md
+F basset horn,5,70,18.9,1.45661,0,0,todo/extended-clarinets.md
+F basset horn,6,75,43,0.281404,0,0,todo/extended-clarinets.md
+Eb alto clarinet,1,86,16.5,1.91117,0,0,todo/extended-clarinets.md
+Eb alto clarinet,2,114,16.75,1.85454,0,0,todo/extended-clarinets.md
+Eb alto clarinet,3,430,17,1.8004,0,0,todo/extended-clarinets.md
+Eb alto clarinet,4,245,17,1.8004,0,0,todo/extended-clarinets.md
+Eb alto clarinet,5,60,20.5,1.23811,0,0,todo/extended-clarinets.md
+Eb alto clarinet,6,80,51,0.200044,0,0,todo/extended-clarinets.md
+Bb contrabass clarinet,1,162,32.1,0.50496,0,0,todo/extended-clarinets.md
+Bb contrabass clarinet,2,395,33,0.477792,0,0,todo/extended-clarinets.md
+Bb contrabass clarinet,3,1140,33.9,0.452759,0,0,todo/extended-clarinets.md
+Bb contrabass clarinet,4,190,33.9,0.452759,0,0,todo/extended-clarinets.md
+Bb contrabass clarinet,5,824,33.9,0.452759,0,0,todo/extended-clarinets.md
+Bb contrabass clarinet,6,179,40.95,0.310284,0,0,todo/extended-clarinets.md
+Bb contrabass clarinet,7,220,106,0.0463079,0,0,todo/extended-clarinets.md

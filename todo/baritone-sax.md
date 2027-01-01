@@ -1,0 +1,17 @@
+# Low-A E♭ baritone saxophone · study 2.01
+
+## Plan before DSP
+
+Use the [Keilwerth SX90 low A](https://johnpacker.co.uk/products/keilwerth-sx90-baritone-saxophone-low-a) as the configuration and 190 mm bell reference. [Postma's baritone comparison](https://sax.mpostma.nl/His/BH4.html) describes the nearly straight section ahead of the low-A bell. [Grinnell](https://omeka-s.grinnell.edu/s/MusicalInstruments/item/1256) shows how to unfold the neck. The [NMM 4622](https://emuseum.nmmusd.org/objects/4622/baritone-saxophone-eflat-low-pitch) estimate of 2120 mm sounding length applies to a B♭-foot specimen. Use it only as a comparison. [Historic mouthpieces](https://repository.si.edu/server/api/core/bitstreams/4c98c6d6-e407-446d-b800-6595eca52181/content#page=3) average 132 mm externally. Subtract inserted neck length once. Use [Conn notes](https://github.com/sfzinstruments/karoryfer.bear-sax) for listening reference where available, never as a measurement of low A. No matched impedance sweep or complete SX90 drilling survey located.
+
+Map written A3–F6 down 21 semitones to MIDI 36–68. Use the [thumb low A mechanism](https://www.wfg.woodwind.org/sax/sax_fing.html) and retain downstream extension with that pad open. Compare the low-A and B♭ resonances, written D5 and the A5 octave handover. Expect a slower and fuller low attack than tenor. Verify by the [instrument workflow](instruments.md) with standard dry settings, longer low gates, 44.1/48/96 kHz passive probes and 48 kHz dynamic attacks. Check against existing SATB voices. A440 is an offline reference only, as tuning conditions for the model are unverified.
+
+## Reconstruction and verification
+
+[Saxophones.h](../Source/Audio/Instruments/Saxophones.h) uses 2260 mm of unfolded tube including 94 mm effective mouthpiece, an estimated 38 mm insertion allowance and 190 mm bell. The 38 mm overlap is already removed from the 132 mm external reference. Model two folded neck bends as equivalent straight stations. Keep the 1774–2039 mm section approximately parallel. The 2022 mm extension pad closes only on written A3. Omit the side F♯ alternate, retaining 24 shunts including the two octave pips. Drillings, taper and chamber are estimates. All coordinates start at the mouthpiece tip. Separate the body octave and neck octave bands at written A5 to avoid an unstable low-mode return before the palms.
+
+[LowReedsTest](../tests/LowReedsTest.cpp) measured passive closed-bore peaks near 70, 136 and 197 Hz at all three rates. Opening the extension moves the first peak to 74 Hz and at 48 kHz lowers its normalized height from 21.27 to 15.62. An independent transfer calculation with 1 mm or shorter cylinders, closed chimney shunts, 347.23 m/s and 0.61 radius end correction gave 70 and 136 Hz. Both calculations use the same estimated bore.
+
+Both solvers produced finite nonzero bidirectional slurs at 44.1, 48 and 96 kHz. Dry isolated voice sweeps at 48 kHz, velocity 0.8, CC11 48/80/104 and 640/160 ms gate/release gave rising frequencies over all 33 keys at each dynamic. Integer-lag autocorrelation over 440–600 ms gave 68.9–461.5 Hz at CC80. Low A at CC48 rose from 66.8 to 68.8 Hz with a 1440 ms gate measured at 1240–1400 ms. Verify bell extension lengths and upper stack against a specific instrument before interpreting pitch offsets.
+
+See the [hosted sweep and remaining uncertainties](phase2-results.md) for per-key results at all three expression levels.

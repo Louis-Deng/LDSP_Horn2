@@ -126,6 +126,6 @@ int main()
                 assert (bore->healthy());
             }
         }
-        assert (count == 1223);
+        assert (count == 1573);
     }
 }

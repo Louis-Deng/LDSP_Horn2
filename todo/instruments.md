@@ -68,9 +68,9 @@ The expansion adds 43 instruments to the 15 in the 1.2.0 bank. Each checkbox rep
 | Priority | Source register | Implemented |
 | --- | --- | ---: |
 | [Group C1 · Phase 1](#phase-1) | [Enough evidence to start reconstruction](concert-sources.md#phase-1) | 23/23 |
-| [Group C2 · Phase 2](#phase-2) | [Partial data requiring further research](concert-sources.md#phase-2) | 0/10 |
+| [Group C2 · Phase 2](#phase-2) | [Partial data requiring further research](concert-sources.md#phase-2) | 10/10 |
 | [Group C3 · Phase 3](#phase-3) | [Previously archived specialist instruments](concert-source-archive.md) | 0/10 |
-| **Total** | **All additions** | **23/43** |
+| **Total** | **All additions** | **33/43** |
 
 ### Implementation requests
 
@@ -120,18 +120,18 @@ Version 1.3.0 includes all 23 presets. See [hosted results and unresolved regist
 
 ### Phase 2
 
-Resolve missing geometry and control data before each build. Compare the full SATB sax section once the low-A baritone is verified.
+Version 1.4.0 includes all ten presets. The [hosted results and SATB comparison](phase2-results.md) document the remaining mode and attack issues. The linked studies identify estimated geometry and control data.
 
-- [ ] 2.01 **Low-A E♭ baritone sax** — Upper loop, vent locations, bow and low-A extension. Compare low B♭ and A load and attack with the extension key moving.
-- [ ] 2.02 **A clarinet** — Barrel, bore steps, speaker and hole lattice. Compare throat notes and paired twelfths with the B♭ body.
-- [ ] 2.03 **E♭ soprano clarinet** — Mouthpiece volume, short chimneys and vent. Check close hole resolution and upper-register attacks across sample rates.
-- [ ] 2.04 **B♭ bass clarinet to low C** — Neck, dual vents, lower joint, extension and bell. Compare vent handover and successive extension closures down to C.
-- [ ] 2.05 **Contrabassoon** — Bocal, folded bore, bends, vents and low keys. Compare lowest resonances and long-gate starts with adjacent fingerings.
-- [ ] 2.06 **G alto flute** — Headjoint cavity, embouchure, taper and foot. Compare first two modes and jet-driven octave changes.
-- [ ] 2.07 **C bass flute** — Curved head, cork, jet distance and foot. Compare low starts and overblowing on unchanged keywork.
-- [ ] 2.08 **F basset horn** — Neck, bore, extension and vent chart. Check each break and lowest keyed notes.
-- [ ] 2.09 **E♭ alto clarinet** — Neck, bore, extension and vent chart. Check each break and lowest keyed notes.
-- [ ] 2.10 **B♭ contrabass clarinet** — Upright return path, register vents and bell bend. Check low attacks and speaker transitions.
+- [x] 2.01 [**Low-A E♭ baritone sax**](baritone-sax.md) — Upper loop, vent locations, bow and low-A extension. Compare low B♭ and A load and attack with the extension key moving.
+- [x] 2.02 [**A clarinet**](clarinet-family.md) — Barrel, bore steps, speaker and hole lattice. Compare throat notes and paired twelfths with the B♭ body.
+- [x] 2.03 [**E♭ soprano clarinet**](clarinet-family.md) — Mouthpiece volume, short chimneys and vent. Check close hole resolution and upper-register attacks across sample rates.
+- [x] 2.04 [**B♭ bass clarinet to low C**](clarinet-family.md) — Neck, dual vents, lower joint, extension and bell. Compare vent handover and successive extension closures down to C.
+- [x] 2.05 [**Contrabassoon**](contrabassoon.md) — Bocal, folded bore, bends, vents and low keys. Compare lowest resonances and long-gate starts with adjacent fingerings.
+- [x] 2.06 [**G alto flute**](low-flutes.md) — Headjoint cavity, embouchure, taper and foot. Compare first two modes and jet-driven octave changes.
+- [x] 2.07 [**C bass flute**](low-flutes.md) — Curved head, cork, jet distance and foot. Compare low starts and overblowing on unchanged keywork.
+- [x] 2.08 [**F basset horn**](extended-clarinets.md) — Neck, bore, extension and vent chart. Check each break and lowest keyed notes.
+- [x] 2.09 [**E♭ alto clarinet**](extended-clarinets.md) — Neck, bore, extension and vent chart. Check each break and lowest keyed notes.
+- [x] 2.10 [**B♭ contrabass clarinet**](extended-clarinets.md) — Upright return path, register vents and bell bend. Check low attacks and speaker transitions.
 
 ### Phase 3
 

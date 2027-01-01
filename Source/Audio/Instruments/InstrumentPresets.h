@@ -2,6 +2,9 @@
 #include "ModernSlides.h"
 #include "ConcertValves.h"
 #include "Saxophones.h"
+#include "DoubleReed.h"
+#include "Flute.h"
+#include "ExtendedClarinets.h"
 #include "../Bore/Bore.h"
 #include <initializer_list>
 
@@ -11,7 +14,7 @@ struct Cylinder { double lengthMm, diameterMm; };
 enum class Source { manual, jet, reed, lip, stopped };
 struct Preset { Source source; const char* label; std::initializer_list<Cylinder> sections; double inputMm = 0, outputMm = 0; };
 
-// Presets in display order. See todo/plan.md for sources and reductions.
+// Presets in persistent ID order. See todo/plan.md for sources and reductions.
 inline constexpr Preset bank[] {
     { Source::manual, "Custom", {} },
     { Source::jet, "Lissieu flute", { { 519.4, 16 } }, 17 },
@@ -69,7 +72,17 @@ inline constexpr Preset bank[] {
     CONCERT_VALVE_PRESET(35),
     CONCERT_VALVE_PRESET(36),
     CONCERT_VALVE_PRESET(37),
-    CONCERT_VALVE_PRESET(38)
+    CONCERT_VALVE_PRESET(38),
+    { Source::reed, "Eb baritone sax", Saxophones::baritone<Cylinder> },
+    { Source::reed, "A clarinet", ClarinetFamily::a<Cylinder> },
+    { Source::reed, "Eb clarinet", ClarinetFamily::eb<Cylinder> },
+    { Source::reed, "Bb bass clarinet", ClarinetFamily::bass<Cylinder> },
+    { Source::reed, "Contrabassoon", DoubleReed::contrabassoon<Cylinder> },
+    { Source::jet, "G alto flute", Flute::altoTube<Cylinder>, 23 },
+    { Source::jet, "C bass flute", Flute::bassTube<Cylinder>, 29 },
+    { Source::reed, "F basset horn", ExtendedClarinets::basset<Cylinder> },
+    { Source::reed, "Eb alto clarinet", ExtendedClarinets::alto<Cylinder> },
+    { Source::reed, "Bb contrabass clarinet", ExtendedClarinets::contrabass<Cylinder> }
 };
 inline constexpr double maxLengthMm = 6000.0;
 inline constexpr int count = int (std::size (bank)) - 1;

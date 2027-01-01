@@ -68,9 +68,9 @@ int main()
                     assert ((mount.aperture > 0) == !pass);
                     if (!pass) assert (mount.vents[0].position == mount.aperture);
                 }
-                else if (Saxophones::uses (id) || DoubleReed::uses (id))
+                else if (Saxophones::uses (id) || DoubleReed::uses (id) || Technique::clarinet (id))
                 {
-                    const auto mask = Saxophones::uses (id) ? Saxophones::registers (id) : DoubleReed::registers (id);
+                    const auto mask = ToneHoles::registerMask (id);
                     assert (mount.ventCount == Technique::holeCount (id));
                     assert (mount.registerMask == (pass ? 0u : mask));
                     assert (ToneHoles::firstOpen (id, note.openMask) ==

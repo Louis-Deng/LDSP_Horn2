@@ -32,7 +32,7 @@ public:
         double aperture {}; // effective transverse inlet length in metres
         bool movingKeys() const noexcept { return registerMask || aperture > 0; }
         double microphoneGain = 1;
-        std::array<Vent, 24> vents {};
+        std::array<Vent, 32> vents {};
         int ventCount {};
     };
 

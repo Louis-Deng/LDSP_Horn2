@@ -84,6 +84,15 @@ inline std::size_t refine (Tube& body, int id)
             result.push_back ({ foot, body.back().radius });
             break;
         }
+        case 40: case 41: case 42:
+            ClarinetFamily::refine (result, id);
+            break;
+        case 46: case 47: case 48:
+            ExtendedClarinets::refine (result, id, Instruments::bank[id].sections);
+            break;
+        case 43:
+            DoubleReed::refineContra (result);
+            break;
         case 4:
             // Table 3 endpoints, including the abrupt joint at 117.5 mm.
             result.push_back (body.front());
@@ -96,7 +105,7 @@ inline std::size_t refine (Tube& body, int id)
             cone (result, 19.8, 18.4, 22.2, 2);
             cone (result, 66, 22.2, 60, 6);
             break;
-        case 16: case 17:
+        case 16: case 17: case 39:
             Saxophones::refine (result, id);
             break;
         case 29:
@@ -145,7 +154,7 @@ inline std::size_t refine (Tube& body, int id)
             cone (result, 612, 24.5, 34.7, 19);
             cone (result, 298, 34, 36.8, 9);
             break;
-        case 9: case 10:
+        case 9: case 10: case 44: case 45:
             cone (result, body.front().length * 1000, body.front().radius * 2000,
                   body.back().radius * 2000, 6);
             result.push_back (body.back());

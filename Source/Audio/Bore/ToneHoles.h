@@ -12,12 +12,30 @@ namespace ToneHoles
 // 0.5%-of-span effective chimney and a half-bore hole diameter.
 inline constexpr double ventCorrection = 0.005 / (0.5 * 0.5);
 
+inline constexpr unsigned registerMask (int id)
+{
+    if (id == 4) return Clarinet::speaker;
+    if (ClarinetFamily::uses (id)) return ClarinetFamily::registers (id);
+    if (ExtendedClarinets::uses (id)) return ExtendedClarinets::registers (id);
+    if (Saxophones::uses (id)) return Saxophones::registers (id);
+    return DoubleReed::uses (id) ? DoubleReed::registers (id) : 0;
+}
+
+inline Clarinet::Hole clarinetHole (int id, int hole)
+{
+    if (ClarinetFamily::uses (id)) return ClarinetFamily::hole (id, hole);
+    if (ExtendedClarinets::uses (id)) return ExtendedClarinets::hole (id, hole);
+    auto h = Clarinet::holes[std::size_t (hole)];
+    h.x -= Clarinet::origin;
+    return h;
+}
+
 inline double fraction (int preset, int hole)
 {
     const int count = Technique::holeCount (preset);
     if (hole < 0 || hole >= count) return 1.0;
-    if (preset == 4)
-        return (Clarinet::holes[std::size_t (hole)].x - Clarinet::origin) / Clarinet::length;
+    if (Technique::clarinet (preset))
+        return clarinetHole (preset, hole).x / Instruments::totalMm (preset);
     if (Saxophones::uses (preset)) return Saxophones::hole (preset, hole).x / Saxophones::length (preset);
     if (DoubleReed::uses (preset)) return DoubleReed::holes (preset)[std::size_t (hole)].x / Instruments::totalMm (preset);
     if (Flute::uses (preset))
@@ -29,9 +47,8 @@ inline double fraction (int preset, int hole)
 inline int firstOpen (int preset, unsigned openMask)
 {
     const int count = Technique::holeCount (preset);
-    if (Saxophones::uses (preset)) openMask &= ~Saxophones::registers (preset);
-    if (DoubleReed::uses (preset)) openMask &= ~DoubleReed::registers (preset);
-    int first = preset == 4 ? 1 : 0;
+    openMask &= ~registerMask (preset);
+    int first = 0;
     while (first < count && !(openMask & (1u << first))) ++first;
     return first;
 }
@@ -121,9 +138,9 @@ inline void network (std::vector<Bore::Segment>& tube, Bore::Mount& mount, int m
             vent.radius = drilling.radius * .001;
             vent.chimney = drilling.height * .001;
         }
-        if (factory && map == 4 && mount.ventCount > prior)
+        if (factory && Technique::clarinet (map) && mount.ventCount > prior)
         {
-            const auto& measured = Clarinet::holes[std::size_t (hole)];
+            const auto measured = clarinetHole (map, hole);
             auto& vent = mount.vents[std::size_t (prior)];
             vent.radius = measured.radius * .001;
             vent.chimney = measured.height * .001;

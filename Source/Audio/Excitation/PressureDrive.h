@@ -89,7 +89,7 @@ public:
         transverse = Flute::uses (instrument) && span > 0;
         reedResponse = Saxophones::uses (instrument) || DoubleReed::uses (instrument);
         reedMotion = reedGain;
-        mappedReed = instrument == 4 || reedResponse;
+        mappedReed = Technique::clarinet (instrument) || reedResponse;
         if (brass)
         {
             lipBand = std::size_t (std::clamp (lipRegister, 2, 8) - 2);
@@ -111,8 +111,15 @@ public:
         // in the narrow channel between the blades.
         switch (instrument)
         {
+            case 43: blade = { 1000, 0.65, 0.30, 0.96, 3 }; break; // contrabassoon
+            case 41: blade = { 3300, .65, .24, 1, 0 }; break;
+            case 42: blade = { 1450, .65, .27, 1, 0 }; break;
+            case 47: blade = { 1900, .65, .26, 1, 0 }; break;
+            case 48: blade = { 860, .65, .28, 1, 0 }; break;
+            case 40: case 46:
             case 4:  blade = { 2700, 0.65, 0.25, 1, 0 }; break; // clarinet
             case 29: blade = { 2780, .90, .25, 1.18, 4.5 }; break;
+            case 39: blade = { 1800, .65, .28, .98, 0 }; break; // baritone sax
             case 16: case 17:
             case 5:  blade = { 3000, 0.6, 0.25, 0.95, 0 }; break; // soprano sax
             case 6:  blade = { 3150, 0.90, 0.23, 1.20, 5 }; break; // oboe

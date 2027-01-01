@@ -5,7 +5,7 @@
 
 #include "Flute.h"
 #include <array>
-#include "Clarinet.h"
+#include "ExtendedClarinets.h"
 #include "Soprano.h"
 #include "DoubleReed.h"
 #include <cmath>
@@ -32,7 +32,7 @@ struct Note
 };
 
 struct Map { int lowest, highest, holes, demo; };
-inline constexpr std::array<Map, 39> maps {{
+inline constexpr std::array<Map, 49> maps {{
     { 0, 127, 0, 60 }, // Custom
     { 62, 86, 6, 72 }, { 62, 86, 7, 69 }, { 62, 86, 7, 67 }, // nominal D flutes
     { 50, 82, 24, 60 }, // B flat clarinet
@@ -64,8 +64,23 @@ inline constexpr std::array<Map, 39> maps {{
     CONCERT_VALVE_MAP(35),
     CONCERT_VALVE_MAP(36),
     CONCERT_VALVE_MAP(37),
-    CONCERT_VALVE_MAP(38)
+    CONCERT_VALVE_MAP(38),
+    { 36, 68, 24, 46 },
+    ClarinetFamily::map<Map> (40),
+    ClarinetFamily::map<Map> (41),
+    ClarinetFamily::map<Map> (42),
+    { 22, 53, 22, 34 },
+    { 55, 91, 15, 67 },
+    { 48, 84, 15, 60 },
+    ExtendedClarinets::map<Map> (46),
+    ExtendedClarinets::map<Map> (47),
+    ExtendedClarinets::map<Map> (48)
 }};
+
+inline constexpr bool clarinet (int id)
+{
+    return id == 4 || ClarinetFamily::uses (id) || ExtendedClarinets::uses (id);
+}
 
 inline constexpr bool slideMap (int id) { return ModernSlides::uses (id) || id == 7 || id == 8; }
 inline constexpr bool valveMap (int id) { return ConcertValves::uses (id) || (id >= 13 && id <= 15); }
@@ -137,7 +152,7 @@ inline Note lookup (int preset, int midi)
         note.jetGroup = offset < 6 ? 0 : offset < 12 ? 1 : offset < 18 ? 2 : offset < 22 ? 3 : 4;
         note.tension = 0.2f * float (note.harmonic);
     }
-    else if (preset == 9 || preset == 10)
+    else if (preset == 9 || preset == 10 || Flute::low (preset))
     {
         const int written = offset + (preset == 10 ? 2 : 0);
         note.jetGroup = written < 7 ? 0 : written < 14 ? 1 : written < 20 ? 2
@@ -149,18 +164,20 @@ inline Note lookup (int preset, int midi)
     else if (Saxophones::uses (preset))
     {
         note.openMask = Saxophones::fingering (preset, offset);
-        note.saxRegister = offset < 8 ? Soprano::Register::low
-                         : offset < 16 ? Soprano::Register::middle
-                         : offset < 28 ? Soprano::Register::octave : Soprano::Register::palm;
-        note.harmonic = offset < 16 ? 1 : 2;
-        note.air = offset < 16 ? 0.91f : 1.065f;
-        note.tension = offset < 16 ? 0.24f : 0.485f;
+        const int written = offset - (preset == 39 ? 1 : 0); // Low-A extension
+        note.saxRegister = written < 8 ? Soprano::Register::low
+                         : written < 16 ? Soprano::Register::middle
+                         : preset == 39 && written >= 23 && written < 28 ? Soprano::Register::neckOctave
+                         : written < 28 ? Soprano::Register::octave : Soprano::Register::palm;
+        note.harmonic = written < 16 ? 1 : 2;
+        note.air = written < 16 ? 0.91f : 1.065f;
+        note.tension = written < 16 ? 0.24f : 0.485f;
     }
     else if (DoubleReed::uses (preset))
     {
         const bool upper = offset >= DoubleReed::breakAt (preset);
         using Band = DoubleReed::Register;
-        note.reedRegister = !upper ? (offset < (preset == 12 ? 11 : 7) ? Band::low : Band::middle)
+        note.reedRegister = !upper ? (offset < ((preset == 12 || preset == 43) ? 11 : 7) ? Band::low : Band::middle)
                                    : offset < 26 ? Band::octave : Band::high;
         note.openMask = DoubleReed::fingering (preset, offset);
         note.halfMask = note.openMask & DoubleReed::half (preset);
@@ -168,6 +185,10 @@ inline Note lookup (int preset, int midi)
         note.air = upper ? .985f : .83f;
         note.tension = upper ? .585f : .34f;
     }
+    else if (ClarinetFamily::uses (preset))
+        ClarinetFamily::configure (preset, midi, note);
+    else if (ExtendedClarinets::uses (preset))
+        ExtendedClarinets::configure (preset, midi, note);
     else if (preset == 4)
     {
         const bool upper = offset >= 19;

@@ -2,6 +2,7 @@
 // sample unchanged, including during onset, repeated strikes and release.
 #include "../Source/Audio/Bore/PlayingBore.h"
 #include "../Source/Audio/Voice/HornVoice.h"
+#include "../Source/Audio/Bore/Profile.h"
 #include <cassert>
 #include <cstdio>
 
@@ -16,7 +17,10 @@ int main()
         assert (note.playable);
         auto relabelled = note;
         relabelled.concertMidi = 127;
-        auto tube = Instruments::geometry (id);
+        Profile state;
+        state.instrument = state.fingering = id;
+        state.setPlayingOffsets (Instruments::bank[id].inputMm, Instruments::bank[id].outputMm);
+        auto tube = state.activeGeometry();
         const auto mount = PlayingBore::configure (tube, id, key, source);
         Bore bores[2];
         HornVoice voices[2];
@@ -39,8 +43,8 @@ int main()
             {
                 if (n == 30720)
                     for (auto& voice : voices) voice.noteOff (key);
-                const auto a = voices[0].processStereo (reed, true, false);
-                const auto b = voices[1].processStereo (reed, true, false);
+                const auto a = voices[0].processStereo (reed, true, source == Instruments::Source::jet);
+                const auto b = voices[1].processStereo (reed, true, source == Instruments::Source::jet);
                 assert (a == b);
                 for (auto sample : a) energy += sample * sample;
             }

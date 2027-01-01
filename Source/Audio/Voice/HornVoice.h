@@ -152,6 +152,8 @@ public:
                             : ConcertValves::uses (map) ? ConcertValves::centre (map, technique.harmonic)
                             : brass ? bands[row][std::clamp (technique.harmonic, 0, 8)]
                             : Flute::uses (map) ? jet.centre : paired ? pair.centre
+                            : ClarinetFamily::uses (map) ? ClarinetFamily::centre (map, technique)
+                            : ExtendedClarinets::uses (map) ? ExtendedClarinets::centre (map, technique)
                             : map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
                             : Saxophones::uses (map) ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;

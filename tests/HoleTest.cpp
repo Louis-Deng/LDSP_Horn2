@@ -27,12 +27,15 @@ int main()
         double previous = 0;
         for (int i = 0; i < Technique::holeCount (id); ++i)
         {
-            const auto registers = id == 4 ? Clarinet::speaker : Saxophones::uses (id) ? Saxophones::registers (id)
-                                 : DoubleReed::uses (id) ? DoubleReed::registers (id) : 0u;
+            const auto registers = ToneHoles::registerMask (id);
             const unsigned bit = 1u << i;
             assert (ToneHoles::firstOpen (id, bit) == ((registers & bit) ? Technique::holeCount (id) : i));
             const double station = ToneHoles::fraction (id, i);
-            assert (station > previous && station < 1);
+            // The extra neck speaker follows the extension bits in the pad chart.
+            if (i == 28 && (id == 42 || id == 48))
+                assert (station > 0 && station < ToneHoles::fraction (id, 0));
+            else
+                assert (station > previous && station < 1);
             previous = station;
         }
 
