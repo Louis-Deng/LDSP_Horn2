@@ -112,7 +112,7 @@ public:
         mapped = map > 0 && map <= Instruments::count;
         const bool brass = Technique::slideMap (map) || Technique::valveMap (map);
         const int nextBand = brass ? technique.harmonic : 0;
-        const bool reroute = Technique::valveMap (map) && lastValves != technique.valves;
+        const bool reroute = (Technique::valveMap (map) || ModernSlides::uses (map)) && lastValves != technique.valves;
         lastValves = technique.valves;
         if (legato && nextBand && lipBand && (lipBand != nextBand || reroute))
         {
@@ -134,7 +134,7 @@ public:
         static constexpr std::array<double, Instruments::count + 1> centres {
             0, 460, 410, 370, 300, 370, 410, 0, 0, 370, 780, 235, 110, 0, 0, 0
         };
-        const auto sax = Soprano::response (technique.saxRegister);
+        const auto sax = Saxophones::response (map, technique.saxRegister);
         const bool paired = DoubleReed::uses (map);
         const auto pair = DoubleReed::response (map, technique.reedRegister);
         const auto jet = Flute::jet (map, technique.jetGroup);
@@ -148,10 +148,12 @@ public:
             { 0, 0, 37, 75, 100, 133, 165, 195, 238 } // tuba
         };
         const int row = Technique::slideMap (map) ? map - 7 : map - 11;
-        const double centre = brass ? bands[row][std::clamp (technique.harmonic, 0, 8)]
+        const double centre = ModernSlides::uses (map) ? ModernSlides::centre (map, technique)
+                            : ConcertValves::uses (map) ? ConcertValves::centre (map, technique.harmonic)
+                            : brass ? bands[row][std::clamp (technique.harmonic, 0, 8)]
                             : Flute::uses (map) ? jet.centre : paired ? pair.centre
                             : map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
-                            : map == 5 ? sax.centre
+                            : Saxophones::uses (map) ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
         for (auto& driver : drivers)
         {

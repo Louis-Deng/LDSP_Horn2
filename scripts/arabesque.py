@@ -88,8 +88,10 @@ def bank():
     with chart.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             keys.setdefault(row["Preset"], set()).add(int(row["Concert MIDI"]))
-    assert len(keys) == 15
-    return list(keys), list(keys.values())
+    # This arrangement uses the original MIDI channel order, including rests.
+    names = list(keys)[:15]
+    assert len(names) == 15
+    return names, [keys[name] for name in names]
 
 
 def body(preset):

@@ -1,4 +1,7 @@
 #pragma once
+#include "ModernSlides.h"
+#include "ConcertValves.h"
+#include "Saxophones.h"
 #include "../Bore/Bore.h"
 #include <initializer_list>
 
@@ -43,14 +46,37 @@ inline constexpr Preset bank[] {
         { 1120, 21 }, { 1070, 45 }, { 260, 305 } } },
     { Source::lip, "BBb tuba", { { 35, 32.06 }, { 12, 8.1 }, { 53, 13 },
         { 570, 18.5 }, { 250, 18.5 }, { 60, 18.5 }, { 60, 18.5 }, { 60, 18.5 },
-        { 2380, 52 }, { 1580, 165 }, { 440, 443 } } }
+        { 2380, 52 }, { 1580, 165 }, { 440, 443 } } },
+    { Source::reed, "Eb alto sax", Saxophones::alto<Cylinder> },
+    { Source::reed, "Bb tenor sax", Saxophones::tenor<Cylinder> },
+    { Source::lip, "Bb/F tenor trombone", ModernSlides::tenor<Cylinder> },
+    { Source::lip, "Bass trombone", ModernSlides::bass<Cylinder> },
+    CONCERT_VALVE_PRESET(20),
+    CONCERT_VALVE_PRESET(21),
+    CONCERT_VALVE_PRESET(22),
+    CONCERT_VALVE_PRESET(23),
+    CONCERT_VALVE_PRESET(24),
+    CONCERT_VALVE_PRESET(25),
+    CONCERT_VALVE_PRESET(26),
+    CONCERT_VALVE_PRESET(27),
+    CONCERT_VALVE_PRESET(28),
+    { Source::reed, "Oboe d'amore in A", { {24.7,3.6}, {27,3.3}, {247.4,7.35}, {283.1,14.2}, {59,27.85}, {36.1,28} } },
+    { Source::lip, "Eb alto trombone", ModernSlides::alto<Cylinder> },
+    { Source::lip, "F contrabass trombone", ModernSlides::contrabass<Cylinder> },
+    CONCERT_VALVE_PRESET(32),
+    CONCERT_VALVE_PRESET(33),
+    CONCERT_VALVE_PRESET(34),
+    CONCERT_VALVE_PRESET(35),
+    CONCERT_VALVE_PRESET(36),
+    CONCERT_VALVE_PRESET(37),
+    CONCERT_VALVE_PRESET(38)
 };
 inline constexpr double maxLengthMm = 6000.0;
 inline constexpr int count = int (std::size (bank)) - 1;
 
 // Fixed Mouthpiece settings from the ten-player Arabesque recording.
 // Indexed by persistent preset ID. The five historical models keep their own scale.
-inline constexpr float concertCents[] {
+inline constexpr float concertCents[count + 1] {
     0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18
 };
 static_assert (std::size (concertCents) == std::size (bank));

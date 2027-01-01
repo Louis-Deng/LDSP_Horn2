@@ -1,4 +1,7 @@
 #pragma once
+#include "ModernSlides.h"
+#include "ConcertValves.h"
+#include "Saxophones.h"
 
 #include "Flute.h"
 #include <array>
@@ -24,11 +27,12 @@ struct Note
     Soprano::Register saxRegister = Soprano::Register::low;
     DoubleReed::Register reedRegister = DoubleReed::Register::low;
     int jetGroup = 0;
+    bool bassRegister = false;
     unsigned halfMask = 0; // partially open subset of openMask
 };
 
 struct Map { int lowest, highest, holes, demo; };
-inline constexpr std::array<Map, 16> maps {{
+inline constexpr std::array<Map, 39> maps {{
     { 0, 127, 0, 60 }, // Custom
     { 62, 86, 6, 72 }, { 62, 86, 7, 69 }, { 62, 86, 7, 67 }, // nominal D flutes
     { 50, 82, 24, 60 }, // B flat clarinet
@@ -37,16 +41,40 @@ inline constexpr std::array<Map, 16> maps {{
     { 40, 70, 0, 58 }, { 45, 75, 0, 63 }, // B flat tenor and E flat alto
     { 60, 96, 16, 72 }, { 74, 103, 13, 86 }, // C flute and piccolo
     { 52, 83, 22, 64 }, { 34, 65, 22, 46 }, // English horn and bassoon
-    { 52, 82, 0, 58 }, { 35, 65, 0, 53 }, { 28, 58, 0, 46 } // three-valve subset
+    { 52, 82, 0, 58 }, { 35, 65, 0, 53 }, { 28, 58, 0, 46 }, // three-valve subset
+    { 49, 80, 24, 58 },
+    { 44, 75, 24, 53 },
+    ModernSlides::map<Map> (18),
+    ModernSlides::map<Map> (19),
+    CONCERT_VALVE_MAP(20),
+    CONCERT_VALVE_MAP(21),
+    CONCERT_VALVE_MAP(22),
+    CONCERT_VALVE_MAP(23),
+    CONCERT_VALVE_MAP(24),
+    CONCERT_VALVE_MAP(25),
+    CONCERT_VALVE_MAP(26),
+    CONCERT_VALVE_MAP(27),
+    CONCERT_VALVE_MAP(28),
+    { 56, 87, 22, 65 },
+    ModernSlides::map<Map> (30),
+    ModernSlides::map<Map> (31),
+    CONCERT_VALVE_MAP(32),
+    CONCERT_VALVE_MAP(33),
+    CONCERT_VALVE_MAP(34),
+    CONCERT_VALVE_MAP(35),
+    CONCERT_VALVE_MAP(36),
+    CONCERT_VALVE_MAP(37),
+    CONCERT_VALVE_MAP(38)
 }};
 
-inline constexpr bool slideMap (int id) { return id == 7 || id == 8; }
-inline constexpr bool valveMap (int id) { return id >= 13 && id <= 15; }
+inline constexpr bool slideMap (int id) { return ModernSlides::uses (id) || id == 7 || id == 8; }
+inline constexpr bool valveMap (int id) { return ConcertValves::uses (id) || (id >= 13 && id <= 15); }
 
 // Incremental lengths relative to the open tube. Combined valves
 // retain the shortfall of fixed loops. No automatic slide corrections.
 inline double valveExtension (int id, unsigned mask, int valve)
 {
+    if (ConcertValves::uses (id)) return ConcertValves::extension (id, mask, valve);
     constexpr double lengths[][4] {
         { 1400, 175, 85, 280 },
         { 3700, 450, 220, 740 },
@@ -69,6 +97,8 @@ inline constexpr int example (int preset) { return mapFor (preset).demo; }
 // their lowest mapped note. Unrestricted playing retains direct MIDI pitch.
 inline constexpr int fundamentalMidi (int preset, int midi)
 {
+    if (ModernSlides::uses (preset)) return ModernSlides::fundamental (preset);
+    if (ConcertValves::uses (preset)) return ConcertValves::fundamental (preset);
     if (preset == 0) return midi;
     return mapFor (preset).lowest - (slideMap (preset) || valveMap (preset) ? 6 : 0);
 }
@@ -81,6 +111,12 @@ inline Note lookup (int preset, int midi)
     note.playable = true;
     if (preset == 0) return note;
     note.concertMidi = midi;
+    if (ModernSlides::uses (preset)) return ModernSlides::note<Note> (preset, midi);
+    if (ConcertValves::uses (preset))
+    {
+        ConcertValves::configure (preset, midi, note);
+        return note;
+    }
     const int offset = midi - map.lowest;
 
 
@@ -110,9 +146,9 @@ inline Note lookup (int preset, int midi)
         note.harmonic = written < 14 ? 1 : written < 26 ? 2 : 4;
         note.tension = 0.2f * float (note.harmonic);
     }
-    else if (preset == 5)
+    else if (Saxophones::uses (preset))
     {
-        note.openMask = Soprano::fingering (offset);
+        note.openMask = Saxophones::fingering (preset, offset);
         note.saxRegister = offset < 8 ? Soprano::Register::low
                          : offset < 16 ? Soprano::Register::middle
                          : offset < 28 ? Soprano::Register::octave : Soprano::Register::palm;

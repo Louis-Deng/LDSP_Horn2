@@ -2,6 +2,20 @@
 
 Use this process for every new instrument and every rebuild. The [clarinet](clarinet.md) is the only measured reconstruction completed in 1.0.0. Its dimensions, reed and register vent belong to that specimen. Reuse the investigation and verification method across families.
 
+## Development groups
+
+Use these names in development chat, documentation and code comments only. Keep them out of the plugin UI. Group membership stays fixed when an instrument ships. For example, soprano sax belongs to Group A and alto and tenor sax belong to Group C1.
+
+| Group | Instruments | Count |
+| --- | --- | ---: |
+| A | Original modern instruments from 1.2.0 — concert flute, piccolo, B♭ clarinet, soprano sax, oboe, English horn, bassoon, B♭ trumpet, horn in F and BB♭ tuba | 10 |
+| B | Historical instruments — Lissieu, Assisi and Haka flutes, Franck tenor trombone and Fiebig alto trombone | 5 |
+| C1 | [Phase 1](#phase-1) expansion, entries 1.01–1.23 | 23 |
+| C2 | [Phase 2](#phase-2) expansion, entries 2.01–2.10 | 10 |
+| C3 | [Phase 3](#phase-3) expansion, entries 3.01–3.10 | 10 |
+
+The 43-instrument progress count covers Groups C1, C2 and C3 only.
+
 ## What counts as realistic
 
 The standing waves and the player's interaction with them determine the sounding pitch. MIDI selects a physical fingering, valve configuration or slide position and a broad playing register. At the same controls, keep the player settings shared within a register. Keep the full radiated signal. No key-derived frequency, feedback pitch lock, per-note correction, selected harmonic pickup or pitch-dependent microphone placement.
@@ -22,7 +36,7 @@ For each addition, create a linked study like [clarinet.md](clarinet.md). Includ
 
 ## Factory instruments
 
-See the [factory tuning and vent audit](concert-tuning.md) for the concert defaults and dry measurements across all 15 instruments.
+See the [factory tuning and vent audit](concert-tuning.md) for the concert defaults and dry measurements across the original 15 instruments.
 
 The soprano saxophone, three double reeds, all five flutes, both trombones and all three valved brass presets are implemented. For future additions, follow the same workflow. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
 
@@ -53,10 +67,10 @@ The expansion adds 43 instruments to the 15 in the 1.2.0 bank. Each checkbox rep
 
 | Priority | Source register | Implemented |
 | --- | --- | ---: |
-| [Phase 1](#phase-1) | [Enough evidence to start reconstruction](concert-sources.md#phase-1) | 0/23 |
-| [Phase 2](#phase-2) | [Partial data requiring further research](concert-sources.md#phase-2) | 0/10 |
-| [Phase 3](#phase-3) | [Previously archived specialist instruments](concert-source-archive.md) | 0/10 |
-| **Total** | **All additions** | **0/43** |
+| [Group C1 · Phase 1](#phase-1) | [Enough evidence to start reconstruction](concert-sources.md#phase-1) | 23/23 |
+| [Group C2 · Phase 2](#phase-2) | [Partial data requiring further research](concert-sources.md#phase-2) | 0/10 |
+| [Group C3 · Phase 3](#phase-3) | [Previously archived specialist instruments](concert-source-archive.md) | 0/10 |
+| **Total** | **All additions** | **23/43** |
 
 ### Implementation requests
 
@@ -66,43 +80,43 @@ The expansion adds 43 instruments to the 15 in the 1.2.0 bank. Each checkbox rep
 
 ### Starting inventory
 
-The [factory bank](../Source/Audio/Instruments/InstrumentPresets.h) has 15 instruments excluding Custom.
+The [factory bank](../Source/Audio/Instruments/InstrumentPresets.h) had 15 instruments excluding Custom in 1.2.0.
 
 | Family | Already available | Coverage decision |
 | --- | --- | --- |
 | Flutes | Concert flute, piccolo, Lissieu, Assisi, Haka | Keep the three historical flutes separate from modern low flutes. |
-| Single reeds | Clarinet body (B♭ role), soprano sax | Retain soprano for SATB. Tenor in the current menu refers to a trombone. |
+| Single reeds | Clarinet body (B♭ role), soprano sax | Retain soprano for SATB. Tenor in the 1.2.0 menu refers to a trombone. |
 | Double reeds | Oboe cone, English horn, bassoon | Extend the low end first. |
 | Slides | Franck tenor, Fiebig alto | Retain both historical models alongside modern orchestral instruments. |
 | Valved brass | B♭ trumpet, horn in F, BB♭ tuba | Keep these voices. Add distinct tubing and valve systems where required. |
 
 ### Phase 1
 
-Start with alto and tenor sax. Compare both with the existing soprano. Use the matched low-brass impedance study for the six models it covers.
+Version 1.3.0 includes all 23 presets. See [hosted results and unresolved register checks](phase1-results.md). A check marks an implemented and exercised preset. Specimen matching remains provisional where measurements are missing.
 
-- [ ] 1.01 **E♭ alto sax** — Mouthpiece chamber, neck taper, both octave vents and main stack. Switch vents at the handover and compare second-register starts.
-- [ ] 1.02 **B♭ tenor sax** — Crooked neck, octave pips, bow and bell keys. Compare octave pairs across the neck vent change and low B–B♭ closure.
-- [ ] 1.03 **B♭/F tenor trombone** — Both slide legs, stockings, F wrap, rotor and flare. Compare extended B♭-side and short F-side paths for the same part, then glide.
-- [ ] 1.04 **B♭/F/G♭ bass trombone** — Independent rotors, both loops, tuning slides and bell. Probe all four routes at fixed slide positions before low slurs.
-- [ ] 1.05 **F/B♭ double horn** — Change rotor, both valve banks, common bell and hand load. Compare both sides in their overlap and slur across the thumb change.
-- [ ] 1.06 **C trumpet** — Leadpipe, valve loops, third slide and bell. Compare open and combined paths with the existing B♭ trumpet at matched dynamics.
-- [ ] 1.07 **B♭ compensating euphonium** — Conical branches, fourth loop and return ports. Compare fourth alone and combined low notes with compensation traced explicitly.
-- [ ] 1.08 **B♭ cornet** — Cup, receiver, expanding leadpipe and valve block. Compare attacks and radiated spectra with B♭ trumpet on open tubing.
-- [ ] 1.09 **B♭ flugelhorn** — Deep cup, taper through valves and bell. Compare low and middle slurs with cornet at matched pressure.
-- [ ] 1.10 **B♭ baritone horn** — Bore expansion, valve loops and bell. Compare open resonances and attacks with euphonium.
-- [ ] 1.11 **CC contrabass tuba** — Bows, leadpipe and fifth-valve routing. Compare alternate low paths and long starts against BB♭ baseline.
-- [ ] 1.12 **F bass tuba** — Branch profile, low-register loops and bell. Compare low C alternatives and adjacent open modes.
-- [ ] 1.13 **E♭ bass tuba** — Fourth valve, compensation returns and branch taper. Compare combined low paths with fourth valve engaged.
-- [ ] 1.14 **A oboe d’amore** — Reed, staple, upper bore and bulb bell. Compare low venting and octave transitions with oboe.
-- [ ] 1.15 **Modern E♭ alto trombone** — Slide travel, receiver and bell. Compare position spacing and radiation with Fiebig.
-- [ ] 1.16 **F contrabass trombone** — Slide layout and attachment circuits. Check maximum travel and combined low routes.
-- [ ] 1.17 **B♭/A piccolo trumpet** — Interchangeable pipes, fourth valve and compact ports. Check both pipe configurations and fourth-valve low extension.
-- [ ] 1.18 **D trumpet** — Main, first and third slides on the shared bell design. Compare open ladders and combined paths in each setup.
-- [ ] 1.19 **E♭ trumpet** — Main, first and third slides on the shared bell design. Compare open ladders and combined paths in each setup.
-- [ ] 1.20 **B♭ bass trumpet** — Mouthpiece, valve block and bell taper. Compare open modes and attacks with tenor trombone.
-- [ ] 1.21 **E♭ soprano cornet** — Cup, leadpipe, taper and loops. Compare each with its nearest cornet or baritone relative.
-- [ ] 1.22 **E♭ tenor horn** — Cup, leadpipe, taper and loops. Compare each with its nearest cornet or baritone relative.
-- [ ] 1.23 **Compensating BB♭ tuba** — Fourth branch and compensating circuits. Compare low combinations with the existing three-valve model.
+- [x] 1.01 [**E♭ alto sax**](alto-sax.md) — Mouthpiece chamber, neck taper, both octave vents and main stack. Switch vents at the handover and compare second-register starts.
+- [x] 1.02 [**B♭ tenor sax**](tenor-sax.md) — Crooked neck, octave pips, bow and bell keys. Compare octave pairs across the neck vent change and low B–B♭ closure.
+- [x] 1.03 [**B♭/F tenor trombone**](modern-slides.md) — Both slide legs, stockings, F wrap, rotor and flare. Compare extended B♭-side and short F-side paths for the same part, then glide.
+- [x] 1.04 [**B♭/F/G♭ bass trombone**](modern-slides.md) — Independent rotors, both loops, tuning slides and bell. Probe all four routes at fixed slide positions before low slurs.
+- [x] 1.05 [**F/B♭ double horn**](concert-valves.md) — Change rotor, both valve banks, common bell and hand load. Compare both sides in their overlap and slur across the thumb change.
+- [x] 1.06 [**C trumpet**](concert-valves.md) — Leadpipe, valve loops, third slide and bell. Compare open and combined paths with the existing B♭ trumpet at matched dynamics.
+- [x] 1.07 [**B♭ compensating euphonium**](concert-valves.md) — Conical branches, fourth loop and return ports. Compare fourth alone and combined low notes with compensation traced explicitly.
+- [x] 1.08 [**B♭ cornet**](concert-valves.md) — Cup, receiver, expanding leadpipe and valve block. Compare attacks and radiated spectra with B♭ trumpet on open tubing.
+- [x] 1.09 [**B♭ flugelhorn**](concert-valves.md) — Deep cup, taper through valves and bell. Compare low and middle slurs with cornet at matched pressure.
+- [x] 1.10 [**B♭ baritone horn**](concert-valves.md) — Bore expansion, valve loops and bell. Compare open resonances and attacks with euphonium.
+- [x] 1.11 [**CC contrabass tuba**](concert-valves.md) — Bows, leadpipe and fifth-valve routing. Compare alternate low paths and long starts against BB♭ baseline.
+- [x] 1.12 [**F bass tuba**](concert-valves.md) — Branch profile, low-register loops and bell. Compare low C alternatives and adjacent open modes.
+- [x] 1.13 [**E♭ bass tuba**](concert-valves.md) — Fourth valve, compensation returns and branch taper. Compare combined low paths with fourth valve engaged.
+- [x] 1.14 [**A oboe d’amore**](oboe-amore.md) — Reed, staple, upper bore and bulb bell. Compare low venting and octave transitions with oboe.
+- [x] 1.15 [**Modern E♭ alto trombone**](modern-slides.md) — Slide travel, receiver and bell. Compare position spacing and radiation with Fiebig.
+- [x] 1.16 [**F contrabass trombone**](modern-slides.md) — Slide layout and attachment circuits. Check maximum travel and combined low routes.
+- [x] 1.17 [**B♭/A piccolo trumpet**](concert-valves.md) — Interchangeable pipes, fourth valve and compact ports. Check both pipe configurations and fourth-valve low extension.
+- [x] 1.18 [**D trumpet**](concert-valves.md) — Main, first and third slides on the shared bell design. Compare open ladders and combined paths in each setup.
+- [x] 1.19 [**E♭ trumpet**](concert-valves.md) — Main, first and third slides on the shared bell design. Compare open ladders and combined paths in each setup.
+- [x] 1.20 [**B♭ bass trumpet**](concert-valves.md) — Mouthpiece, valve block and bell taper. Compare open modes and attacks with tenor trombone.
+- [x] 1.21 [**E♭ soprano cornet**](concert-valves.md) — Cup, leadpipe, taper and loops. Compare each with its nearest cornet or baritone relative.
+- [x] 1.22 [**E♭ tenor horn**](concert-valves.md) — Cup, leadpipe, taper and loops. Compare each with its nearest cornet or baritone relative.
+- [x] 1.23 [**Compensating BB♭ tuba**](concert-valves.md) — Fourth branch and compensating circuits. Compare low combinations with the existing three-valve model.
 
 ### Phase 2
 

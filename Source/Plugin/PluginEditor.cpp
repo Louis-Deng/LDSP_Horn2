@@ -786,8 +786,8 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
             instrument.addItem (Instruments::name (id), id + 1);
     };
     instrument.addItem (Instruments::name (0), 1);
-    addGroup ("Concert Woodwind", { 10, 9, 6, 11, 4, 12, 5 });
-    addGroup ("Concert Brass", { 13, 14, 15 });
+    addGroup ("Concert Woodwind", { 10, 9, 6, 29, 11, 4, 12, 5, 16, 17 });
+    addGroup ("Concert Brass", { 32, 34, 33, 21, 13, 35, 36, 23, 24, 14, 20, 30, 18, 19, 31, 37, 25, 22, 27, 28, 26, 15, 38 });
     addGroup ("Historical Instruments", { 1, 2, 3, 7, 8 });
     instrument.onChange = [this]
     {
@@ -928,6 +928,17 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
 
 LDSP_Horn2AudioProcessorEditor::~LDSP_Horn2AudioProcessorEditor() = default;
 
+static juce::String valveLabel (int id, unsigned mask)
+{
+    juce::String label;
+    if (id == 20) { label = (mask & 8) ? "F " : "Bb "; mask &= 7; }
+    if (id == 32) { label = (mask & 16) ? "A " : "Bb "; mask &= 15; }
+    if (!mask) return label + "open";
+    for (int i = 0; i < 5; ++i)
+        if (mask & (1u << i)) label += juce::String (i + 1);
+    return label;
+}
+
 void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
@@ -980,14 +991,12 @@ void LDSP_Horn2AudioProcessorEditor::paint (juce::Graphics& g)
         {
             const auto state = horn.profile();
             const double rest = state.totalMm() - state.inputMm - state.outputMm;
-            detail += "\nSlide travel " + juce::String (rest * (note.lengthRatio - 1) / 2, 1) + " mm";
+            detail += "\nSlide travel " + juce::String (ModernSlides::uses (horn.fingeringIndex()) ? ModernSlides::travel (horn.fingeringIndex(), note) : rest * (note.lengthRatio - 1) / 2, 1) + " mm";
         }
-        if (Technique::valveMap (horn.fingeringIndex()))
+        if (Technique::valveMap (horn.fingeringIndex()) || (note.position && note.valves))
         {
             detail += "\nValves ";
-            if (!note.valves) detail += "open";
-            for (int i = 0; i < 3; ++i)
-                if (note.valves & (1u << i)) detail += juce::String (i + 1);
+            detail += valveLabel (horn.fingeringIndex(), note.valves);
         }
         g.setColour (teal);
         g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
@@ -1283,9 +1292,15 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
     {
         const auto index = std::size_t (&s - segments.data());
         const bool extends = index == moving || (pairedSlide && index == moving + 2);
+        const double rotor = pairedSlide && ModernSlides::uses (preset)
+                           ? ModernSlides::loop (preset, note.valves) * .001 : 0.;
         const double added = ports ? rest * Technique::valveExtension (preset, note.valves, int (index) - 5)
-                                   : extends ? extension / (pairedSlide ? 2 : 1) : 0.;
-        const double base = s.length + added;
+                                   : extends ? (extension - rotor) / (pairedSlide ? 2 : 1) : index == moving + 3 ? rotor : 0.;
+        // The editor reduction groups additional circuits at the last port.
+        double base = s.length + added;
+        if (ports && index == 7)
+            for (int v = 3; v < ConcertValves::ports (preset); ++v)
+                base += rest * Technique::valveExtension (preset, note.valves, v);
         if (ports && index < 4) return base;
         if (pairedSlide && index < moving) return base;
         if (std::abs (remaining) < 1e-12) return base;
@@ -1311,7 +1326,7 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         if (ports)
         {
             const auto port = int (&section - segments.data()) - 5;
-            if (port >= 0 && port < 3 && (!note.valves || (note.valves & (1u << port))))
+            if (port >= 0 && port < 3 && (!note.valves || (port == 2 && note.valves >= 8) || (note.valves & (1u << port))))
                 activeSections[std::size_t (port)] = { x, centre - r, width, 2 * r };
         }
         else if (variable && &section == &segments[moving])
@@ -1505,12 +1520,10 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
                 : vents == 1 ? "Second octave vent" : vents == 2 ? "First octave vent" : "Vents closed";
             info = action + "   |   " + info;
         }
-        if (Technique::valveMap (preset) && note.playable)
+        if ((Technique::valveMap (preset) || (note.position && note.valves)) && note.playable)
         {
             info += "   |   Valves ";
-            if (!note.valves) info += "open";
-            for (int i = 0; i < 3; ++i)
-                if (note.valves & (1u << i)) info += juce::String (i + 1);
+            info += valveLabel (preset, note.valves);
         }
         g.setColour (secondary);
         g.drawText (info, 216, 427, showKey ? 364 : 452, 24, juce::Justification::centredRight);

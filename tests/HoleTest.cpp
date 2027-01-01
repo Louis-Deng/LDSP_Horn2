@@ -27,7 +27,7 @@ int main()
         double previous = 0;
         for (int i = 0; i < Technique::holeCount (id); ++i)
         {
-            const auto registers = id == 4 ? Clarinet::speaker : id == 5 ? Soprano::registers
+            const auto registers = id == 4 ? Clarinet::speaker : Saxophones::uses (id) ? Saxophones::registers (id)
                                  : DoubleReed::uses (id) ? DoubleReed::registers (id) : 0u;
             const unsigned bit = 1u << i;
             assert (ToneHoles::firstOpen (id, bit) == ((registers & bit) ? Technique::holeCount (id) : i));
@@ -42,7 +42,7 @@ int main()
             if (!note.playable) continue;
             auto sections = full;
             const auto mount = PlayingBore::configure (sections, id, midi, preset.source);
-            assert (std::abs (length (sections) - mount.rest * note.lengthRatio) < 1e-9);
+            assert (std::abs (length (sections) - (span + mount.aperture) * note.lengthRatio) < 1e-9);
             const int stub = preset.source == Instruments::Source::jet ? 1 : 0;
             assert (mount.ventCount == Technique::holeCount (id) + stub);
             if (stub) assert (mount.vents[0].opening == 0);

@@ -69,6 +69,8 @@ inline std::size_t trombone (Tube& body)
 inline std::size_t refine (Tube& body, int id)
 {
     Tube result;
+    if (ModernSlides::uses (id)) return trombone (body);
+    if (ConcertValves::uses (id)) return ConcertValves::refine (body, id);
     switch (id)
     {
         case 2: case 3:
@@ -93,6 +95,17 @@ inline std::size_t refine (Tube& body, int id)
             cone (result, 13.2, 16.9, 18.4, 1);
             cone (result, 19.8, 18.4, 22.2, 2);
             cone (result, 66, 22.2, 60, 6);
+            break;
+        case 16: case 17:
+            Saxophones::refine (result, id);
+            break;
+        case 29:
+            result.push_back (body.front());
+            cone (result, 27, 2.4, 4.2, 2);
+            cone (result, 247.4, 4.2, 10.5, 13);
+            cone (result, 283.1, 11.3, 17.1, 15);
+            cone (result, 59, 17.7, 38, 4);
+            cone (result, 36.1, 38, 18, 3);
             break;
         case 5:
             // Equivalent chamber includes reed compliance. Expand the

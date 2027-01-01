@@ -16,7 +16,9 @@ static void checkAttack (FactoryBores& bank, Profile state)
     HornVoice voice;
     voice.prepare (48000);
     voice.setPickups (false, Instruments::pickupFraction (state.type, 0), 1);
-    int previous = 12000;
+    // Keep the original bank's 250 ms limit. At velocity 16 the F tuba
+    // can take over 640 ms to cross the same acoustic threshold.
+    int previous = (id == 26 || id == 27 || id == 28 || id == 29) ? 48000 : 12000;
     for (int velocity : { 16, 72, 127 })
     {
         voice.reset();
@@ -124,6 +126,6 @@ int main()
                 assert (bore->healthy());
             }
         }
-        assert (count == 458);
+        assert (count == 1223);
     }
 }

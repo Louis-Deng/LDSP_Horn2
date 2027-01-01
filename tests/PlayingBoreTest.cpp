@@ -32,7 +32,8 @@ int main()
                 auto sections = body;
                 const auto mount = PlayingBore::configure (sections, id, key, preset.source);
                 const double path = length (sections);
-                assert (std::abs (mount.rest - mount.aperture - rest) < 1e-9);
+                const double rotor = !pass && ModernSlides::uses (id) ? ModernSlides::loop (id, note.valves) * .001 : 0.;
+                assert (std::abs (mount.rest - mount.aperture - rotor - rest) < 1e-9);
                 assert (std::abs (mount.sounding + mount.extra - path) < 1e-9);
                 for (double cents : { -50.0, 0.0, 50.0 })
                 {
@@ -67,9 +68,9 @@ int main()
                     assert ((mount.aperture > 0) == !pass);
                     if (!pass) assert (mount.vents[0].position == mount.aperture);
                 }
-                else if (id == 5 || DoubleReed::uses (id))
+                else if (Saxophones::uses (id) || DoubleReed::uses (id))
                 {
-                    const auto mask = id == 5 ? Soprano::registers : DoubleReed::registers (id);
+                    const auto mask = Saxophones::uses (id) ? Saxophones::registers (id) : DoubleReed::registers (id);
                     assert (mount.ventCount == Technique::holeCount (id));
                     assert (mount.registerMask == (pass ? 0u : mask));
                     assert (ToneHoles::firstOpen (id, note.openMask) ==
@@ -81,6 +82,7 @@ int main()
                     assert (std::abs (path / rest - note.lengthRatio) < 1e-9);
                     if (note.valves == 7) assert (path < rest * std::sqrt (2.0));
                 }
+                else if (ModernSlides::uses (id)) assert (std::abs (path / rest - note.lengthRatio) < 1e-9);
                 else assert (Technique::fundamentalMidi (id, key) + std::lround (interval) == key);
                 assert (note.concertMidi == key);
             }

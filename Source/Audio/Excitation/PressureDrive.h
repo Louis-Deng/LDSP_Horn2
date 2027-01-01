@@ -1,4 +1,5 @@
 #pragma once
+#include "../Instruments/Technique.h"
 
 #include "../Instruments/Flute.h"
 #include "../Instruments/Brass.h"
@@ -84,9 +85,9 @@ public:
                       double reedDamping = 0.9, double reedGain = 1.85, double span = 0,
                       int lipRegister = 0) noexcept
     {
-        brass = instrument == 7 || instrument == 8 || (instrument >= 13 && instrument <= 15);
+        brass = Technique::slideMap (instrument) || Technique::valveMap (instrument);
         transverse = Flute::uses (instrument) && span > 0;
-        reedResponse = instrument == 5 || instrument == 6 || instrument == 11 || instrument == 12;
+        reedResponse = Saxophones::uses (instrument) || DoubleReed::uses (instrument);
         reedMotion = reedGain;
         mappedReed = instrument == 4 || reedResponse;
         if (brass)
@@ -96,8 +97,8 @@ public:
             setLipSettings (Brass::defaults (instrument), true);
         }
         lowLip = brass && lipRegister == 2;
-        const double lipDamping = lowLip ? (instrument >= 13 ? .375 : .50)
-                                : lipRegister == 3 ? (instrument == 15 ? .21 : .38)
+        const double lipDamping = lowLip ? (Technique::valveMap (instrument) ? .375 : .50)
+                                : lipRegister == 3 ? (instrument == 15 || (instrument >= 26 && instrument <= 28) || instrument == 38 ? .21 : .38)
                                 : lipRegister == 4 ? .24 : .16;
         const double damping = brass ? lipDamping : Flute::historical (instrument) ? .72
                              : transverse ? (span <= 2.1 ? 0.32 : 0.43)
@@ -111,6 +112,8 @@ public:
         switch (instrument)
         {
             case 4:  blade = { 2700, 0.65, 0.25, 1, 0 }; break; // clarinet
+            case 29: blade = { 2780, .90, .25, 1.18, 4.5 }; break;
+            case 16: case 17:
             case 5:  blade = { 3000, 0.6, 0.25, 0.95, 0 }; break; // soprano sax
             case 6:  blade = { 3150, 0.90, 0.23, 1.20, 5 }; break; // oboe
             case 11: blade = { 2450, 0.90, 0.27, 1.15, 4 }; break; // English horn

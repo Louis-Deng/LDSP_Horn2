@@ -5,14 +5,14 @@
 
 int main()
 {
-    constexpr double totals[] { 0, 519.4, 597, 662, 652, 711, 612, 2735.5, 2011.5, 655, 270, 898, 2440, 1400, 3700, 5500 };
+    constexpr double totals[] { 0, 519.4, 597, 662, 652, 711, 612, 2735.5, 2011.5, 655, 270, 898, 2440, 1400, 3700, 5500, 1075, 1441, 2780, 2790, 2750, 1250, 2750, 1390, 1380, 2780, 4900, 3700, 4120, 677.3, 2060, 3720, 698, 1118, 1055, 2780, 1048, 2080, 5510 };
     static_assert (std::size (totals) == Instruments::count + 1);
     for (int id = 1; id <= Instruments::count; ++id)
     {
         using Instruments::Source;
         const auto source = Instruments::bank[id].source;
         assert (source == (id <= 3 || id == 9 || id == 10 ? Source::jet :
-                           (id >= 4 && id <= 6) || id == 11 || id == 12 ? Source::reed : Source::lip));
+                           (id >= 4 && id <= 6) || id == 11 || id == 12 || id == 16 || id == 17 || id == 29 ? Source::reed : Source::lip));
         const double start = source == Source::jet ? 0.0 : source == Source::reed ? 0.33 : 0.85;
         assert (Instruments::pickupFraction (source, 0) == start);
         assert (Instruments::pickupFraction (source, 100) == 1.0);
@@ -26,7 +26,7 @@ int main()
         assert (p.roll (0, 1).instrument == 0);
         const auto& preset = Instruments::bank[id];
         p.setOffsets (preset.inputMm, preset.outputMm);
-        constexpr double active[] { 0, 502.4, 580, 645, 652, 711, 612, 2735.5, 2011.5, 638, 262, 898, 2440, 1400, 3700, 5500 };
+        constexpr double active[] { 0, 502.4, 580, 645, 652, 711, 612, 2735.5, 2011.5, 638, 262, 898, 2440, 1400, 3700, 5500, 1075, 1441, 2780, 2790, 2750, 1250, 2750, 1390, 1380, 2780, 4900, 3700, 4120, 677.3, 2060, 3720, 698, 1118, 1055, 2780, 1048, 2080, 5510 };
         const auto sections = p.activeGeometry();
         double span = 0;
         for (auto s : sections) span += s.length * 1000;

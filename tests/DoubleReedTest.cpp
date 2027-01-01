@@ -4,7 +4,7 @@
 
 int main()
 {
-    for (int id : {6, 11, 12})
+    for (int id : {6, 11, 12, 29})
     {
         const int low = Technique::mapFor (id).lowest;
         const int change = DoubleReed::breakAt (id);

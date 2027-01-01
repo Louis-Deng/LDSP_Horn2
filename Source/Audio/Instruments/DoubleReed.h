@@ -3,7 +3,7 @@
 
 namespace DoubleReed
 {
-inline constexpr bool uses (int id) { return id == 6 || id == 11 || id == 12; }
+inline constexpr bool uses (int id) { return id == 29 || id == 6 || id == 11 || id == 12; }
 
 // Shared embouchure bands, independent of the bore and MIDI label.
 enum class Register { low, middle, octave, high };
@@ -11,11 +11,12 @@ struct Response { double centre, damping, motion; };
 inline constexpr Response response (int id, Register band)
 {
     constexpr Response bands[][4] {
+        { {225,0.60,13}, {320,0.74,6}, {612,0.81,4}, {1080,0.51,6.5} },
         { {267,0.56,13}, {380,0.75,6}, {732,0.74,4}, {1280,0.51,6.5} },
         { {190,0.63,13}, {270,0.72,6}, {492,0.9,4.3}, {913,0.50,6.7} },
         { {67,0.38,12}, {126,0.44,5.6}, {203,0.49,4.6}, {312,0.5,4} }
     };
-    return bands[id == 6 ? 0 : id == 11 ? 1 : 2][int (band)];
+    return bands[id == 29 ? 0 : id == 6 ? 1 : id == 11 ? 2 : 3][int (band)];
 }
 
 // From reed tip, in mm. Composite layouts, not original drilling charts.
@@ -28,6 +29,14 @@ inline constexpr Layout oboe {{
     {249,2.6,4.5}, {269,2.7,4.5}, {291,2.8,5}, {315,3,5}, {341,3.2,5},
     {369,3.4,5}, {397,3.5,5}, {427,3.8,5}, {457,4,5}, {487,4.2,5},
     {517,4.6,5}, {548,5,5}
+}};
+// Estimated Conservatoire drilling layout from the reed tip. See todo/oboe-amore.md.
+inline constexpr Layout amore {{
+    {107,.60,4.5}, {151,.70,4.5}, {185,1.6,4.5}, {199,1.7,4.5}, {211,1.9,4.5},
+    {221,1.35,4.5}, {232,2.35,4.5}, {246,2.45,4.5}, {263,2.55,4.5}, {281,2.65,5},
+    {303,2.8,5}, {327,2.95,5}, {354,3.05,5}, {383,3.2,5.5}, {415,3.45,5.5},
+    {449,3.65,5.5}, {484,3.8,5.5}, {519,4.1,5.5}, {552,4.35,5.5}, {584,4.6,5.5},
+    {612,4.9,5.5}, {644,5.3,5.5}
 }};
 inline constexpr Layout englishHorn {{
     {128,.65,5}, {174,.75,5}, {224,1.7,5}, {238,1.85,5}, {250,2,5},
@@ -45,11 +54,11 @@ inline constexpr Layout bassoon {{
 }};
 inline constexpr const Layout& holes (int id)
 {
-    return id == 6 ? oboe : id == 11 ? englishHorn : bassoon;
+    return id == 29 ? amore : id == 6 ? oboe : id == 11 ? englishHorn : bassoon;
 }
 inline constexpr unsigned half (int id) { return id == 12 ? 4u : 32u; }
 inline constexpr unsigned registers (int id) { return 3u | half (id); }
-inline constexpr int breakAt (int id) { return id == 6 ? 15 : id == 11 ? 14 : 20; }
+inline constexpr int breakAt (int id) { return id == 6 ? 15 : id != 12 ? 14 : 20; }
 
 inline constexpr unsigned fingering (int id, int offset)
 {
@@ -64,7 +73,7 @@ inline constexpr unsigned fingering (int id, int offset)
         if (registers (id) & bit) continue;
         ++opened;
         // The normally closed Eb and G# keys close again above their notes.
-        const int written = opened + (id == 11 ? 1 : 0);
+        const int written = opened + (id == 11 || id == 29 ? 1 : 0);
         if (id != 12 && opened < step && (written == 5 || written == 10)) continue;
         mask |= bit;
     }

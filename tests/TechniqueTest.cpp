@@ -5,8 +5,8 @@
 int main()
 {
     using namespace Technique;
-    assert (!lookup (-1, 60).playable && !lookup (16, 60).playable);
-    constexpr int expected[] { 128, 25, 25, 25, 33, 32, 32, 31, 31, 37, 30, 32, 32, 31, 31, 31 };
+    assert (!lookup (-1, 60).playable && !lookup (int (maps.size()), 60).playable);
+    constexpr int expected[] { 128, 25, 25, 25, 33, 32, 32, 31, 31, 37, 30, 32, 32, 31, 31, 31, 32, 32, 35, 36, 36, 31, 36, 31, 31, 31, 36, 36, 36, 32, 31, 37, 35, 31, 31, 31, 31, 31, 36 };
     static_assert (std::size (expected) == maps.size());
     for (int id = 0; id < int (maps.size()); ++id)
     {
@@ -17,7 +17,7 @@ int main()
             const auto note = lookup (id, key);
             if (!note.playable) continue;
             ++count;
-            constexpr int roots[] { 0, 62, 62, 62, 50, 56, 58, 34, 39, 60, 74, 52, 34, 46, 29, 22 };
+            constexpr int roots[] { 0, 62, 62, 62, 50, 56, 58, 34, 39, 60, 74, 52, 34, 46, 29, 22, 49, 44, 34, 34, 34, 48, 34, 46, 46, 34, 24, 29, 27, 56, 39, 29, 58, 50, 51, 34, 51, 39, 22 };
             assert (fundamentalMidi (id, key) == (id ? roots[id] : key));
             assert (key >= 0 && key <= 127);
             assert ((note.openMask >> holeCount (id)) == 0);
@@ -25,6 +25,12 @@ int main()
             assert (note.air > 0 && note.tension >= 0 && note.tension <= 1);
             if (slideMap (id) || valveMap (id))
             {
+                if (id >= 16)
+                {
+                    assert (note.lengthRatio >= 1 && note.valves < 32);
+                    assert ((note.position != 0) == slideMap (id));
+                    continue;
+                }
                 if (slideMap (id)) assert (note.position >= 1 && note.position <= 7);
                 else assert (note.position == 0 && note.valves <= 7);
                 const int fundamental = roots[id];

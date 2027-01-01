@@ -170,7 +170,7 @@ static void checkPresetMenu()
     check (box && box->getText() == "Bb trumpet (customized)", "customized selector");
     const juce::StringArray headings { "Concert Woodwind", "Concert Brass", "Historical Instruments" };
     int heading = 0, row = 0;
-    const int ids[] { 0, 10, 9, 6, 11, 4, 12, 5, 13, 14, 15, 1, 2, 3, 7, 8 };
+    const int ids[] { 0, 10, 9, 6, 29, 11, 4, 12, 5, 16, 17, 32, 34, 33, 21, 13, 35, 36, 23, 24, 14, 20, 30, 18, 19, 31, 37, 25, 22, 27, 28, 26, 15, 38, 1, 2, 3, 7, 8 };
     for (juce::PopupMenu::MenuItemIterator it (*box->getRootMenu()); it.next();)
     {
         const auto& item = it.getItem();
@@ -299,7 +299,7 @@ int main (int argc, char** argv)
     {
         synth->selectInstrument (id);
         check (synth->fingeringIndex() == id, "preset map");
-        constexpr float take[] { 0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18 };
+        constexpr float take[Instruments::count + 1] { 0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18 };
         check (std::abs (synth->profile().mouthpieceCents - take[id]) < .001f, "Arabesque tuning");
         check (std::abs (synth->profile().loss) < .001f, "preset damping");
         synth->setValue ("mouthpieceCents", 0);
@@ -322,7 +322,7 @@ int main (int argc, char** argv)
         synth->selectInstrument (id);
         check (synth->fingeringIndex() == id && !synth->editRevision(), "reselect");
     }
-    check (synth->randomize (false) && !synth->fingeringIndex() && synth->displayInstrument() == 15,
+    check (synth->randomize (false) && !synth->fingeringIndex() && synth->displayInstrument() == Instruments::count,
            "roll lost source or assigned map");
     auto* mix = state.getParameter ("roomMix");
     auto* room = state.getParameter ("roomModel");

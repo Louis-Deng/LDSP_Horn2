@@ -13,7 +13,7 @@ The Master dial controls post-reverb output. Check the default 0 dB, double-clic
 
 ## Instrument preset menu
 
-Implemented in 1.2.0 for the current bank. The table includes the [planned expansion](instruments.md#concert-library-expansion). This supersedes earlier editor behavior for mapping and customization. Remove the Key mapping dropdown, label and mapping status text entirely. Never display Unrestricted. Keep Randomize and its locks.
+Introduced in 1.2.0 and checked with all 38 presets in 1.3.0. The table includes the [planned expansion](instruments.md#concert-library-expansion). This supersedes earlier editor behavior for mapping and customization. Remove the Key mapping dropdown, label and mapping status text entirely. Never display Unrestricted. Keep Randomize and its locks.
 
 Use one flat Preset menu. Reserve Custom for sounds with no known source instrument. Use three non-selectable JUCE `PopupMenu::addSectionHeader` items in the root menu, in this exact order. Add each available instrument directly with `addItem`. Keep families together without family labels, separators or submenus.
 
@@ -38,7 +38,7 @@ Omit planned instruments until available. Keep display order independent of stor
 
 Show the suffix in the closed selector and on the selected menu row, never as a second entry. For example, show **Bb trumpet (customized)**. Derive the map from the source ID and customization flag. Ignore independent maps in old sessions. Save and restore the source, edited values and customization state together. Preset loading and session recall must not trigger the edit rule. Playing notes, opening the menu and configuring locks are not parameter edits.
 
-- [x] Verify the three section titles, bank order, customized label, same-row reload, all 15 preset maps, roll behavior and mismatched legacy mapping rejection with SpatializerTest and its --editor mode.
+- [x] Verify the three section titles, bank order, customized label, same-row reload, all 38 preset maps, roll behavior and mismatched legacy mapping rejection with SpatializerTest and its --editor mode.
 - [ ] Check keyboard navigation skips all three headings and every instrument appears once at the root level, reachable even on small displays.
 - [ ] Test selection, first edit, repeated edits, Randomize, same-preset reselection, automation, editor reopening and session recall. Verify mapping through playback and internal state without exposing a mapping control or status label.
 

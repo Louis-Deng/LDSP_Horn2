@@ -1,4 +1,5 @@
 #pragma once
+#include "ConcertValves.h"
 #include <algorithm>
 #include <array>
 
@@ -9,6 +10,7 @@ namespace Brass
 // One setting per mechanical register, shared by all valve positions.
 inline double coupling (int instrument, int band) noexcept
 {
+    if (ConcertValves::uses (instrument)) return ConcertValves::coupling (instrument, band);
     constexpr double response[][7] {
         { .88, .385, .385, .94, .94, .455, .455 }, // trumpet
         { .42, .38, .34, .65, .99, .99, .99 },    // horn

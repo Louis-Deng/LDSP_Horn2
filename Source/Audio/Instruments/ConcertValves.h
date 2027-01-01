@@ -1,0 +1,184 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+
+// See todo/concert-valves.md for measured anchors and estimates.
+namespace ConcertValves
+{
+struct Body
+{
+    const char* name;
+    int fundamental, low, high;
+    double length;
+    double cup, rim, throatLength, throat, back, exit;
+    double lead, tuning, port, bore, fourth, fifth;
+    double returnEnd, bellStem, stemEnd, flare, bell;
+    double loops[5];
+    double returns[3]; // Additional compensation paths or F-side increments.
+
+    constexpr double returnLength() const
+    {
+        return length - cup - throatLength - back - lead - tuning - 3 * port - bellStem - flare;
+    }
+};
+
+inline constexpr Body data[] {
+    // Double horn rests on the short B-flat side. Rotor 4 selects the F side.
+    { "F/Bb double horn", 34,35,70,2750, 27,17.48,6,3.98,35,7.3, 530,340,54,12,12,0,
+      20,750,45,260,305, {338,164,540,950,0}, {112,56,200} },
+    { "C trumpet", 48,54,84,1250, 14,16.8,6,3.66,66,8.7, 204,190,32,11.73,0,0,
+      12.4,304,32,117,123, {153,75,247}, {} },
+    { "Bb euphonium", 34,35,70,2750, 28,26,9,7,56,11, 335,201,64,14.98,16.8,0,
+      31,790,89,257,304, {337,164,533,923}, {113,55,179} },
+    { "Bb cornet", 46,52,82,1390, 17,16.7,6,3.8,47,8.4, 244,211,32,11.9,0,0,
+      14,346,35,127,125.5, {171,83,270}, {} },
+    { "Bb flugelhorn", 46,52,82,1380, 22,17,7,4.5,50,9, 165,178,31,11,0,0,
+      19.5,383,49,157,151.8, {169,82,268}, {} },
+    { "Bb baritone horn", 34,40,70,2780, 24,24.5,8,6,58,10.5, 298,278,46,12,0,0,
+      22,702,62,210,211, {341,165,539}, {} },
+    { "CC contrabass tuba", 24,25,60,4900, 35,32,12,8.2,54,13, 588,326,79,19,20,23,
+      53,1350,156,468,500, {600,292,950,1640,798}, {} },
+    { "F bass tuba", 29,30,65,3700, 33,31,11,8,53,13, 480,275,76,19,20,20.5,
+      40,1150,125,354,420, {453,220,718,1239,605}, {} },
+    { "Eb bass tuba", 27,28,63,4120, 33,31.5,11,8,53,13, 505,346,78,17.3,18.5,0,
+      46,1180,134,397,432, {505,245,800,1380}, {169,82,268} },
+    // Piccolo A leadpipe is selected by bit 4. Its extra run is lumped at the equal-bore block.
+    { "Bb/A piccolo trumpet", 58,60,94,698, 11,16,5,3.55,47,8, 122,72,28,10.5,10.5,10.5,
+      11.3,156,25,89,94, {86,42,136,234,42}, {} },
+    { "D trumpet", 50,56,86,1118, 13,16.5,6,3.65,64,8.5, 194,182,30,11.65,0,0,
+      12.2,262,30,113,123, {137,64,218}, {} },
+    { "Eb trumpet", 51,57,87,1055, 13,16.5,6,3.65,64,8.5, 194,119,30,11.65,0,0,
+      12.2,262,30,113,123, {129,64,205}, {} },
+    { "Bb bass trumpet", 34,40,70,2780, 23,25,9,6.5,55,11, 393,360,45,14,0,0,
+      16,632,52,202,210, {341,166,540}, {} },
+    { "Eb soprano cornet", 51,57,87,1048, 16,16.3,6,3.7,46,8, 176,141,28,11.3,0,0,
+      13.8,275,31,121,120, {128,62,204}, {} },
+    { "Eb tenor horn", 39,45,75,2080, 23,19.8,7,5.2,51,9, 270,233,38,11.73,0,0,
+      21,548,60,192,205, {255,124,404}, {} },
+    { "Compensating BBb tuba", 22,23,58,5510, 36,32,12,8.1,53,13, 605,360,85,18.54,20,0,
+      56,1625,174,461,483, {675,328,1069,1845}, {226,110,358} }
+};
+
+inline constexpr bool uses (int id) { return (id >= 20 && id <= 28) || (id >= 32 && id <= 38); }
+inline constexpr const Body& body (int id) { return data[id < 32 ? id - 20 : id - 23]; }
+inline constexpr int fundamental (int id) { return body (id).fundamental; }
+inline constexpr int ports (int id)
+{
+    return !uses (id) ? 3 : body (id).fifth ? 5 : body (id).fourth ? 4 : 3;
+}
+
+inline constexpr double extension (int id, unsigned mask, int v)
+{
+    if (!uses (id) || v < 0 || v >= ports (id) || !(mask & (1u << v))) return 0;
+    const auto& b = body (id);
+    return (b.loops[v] + (v < 3 && (mask & 8) ? b.returns[v] : 0.0)) / b.length;
+}
+
+template<class Note>
+inline void configure (int id, int midi, Note& note)
+{
+    const auto& b = body (id);
+    const bool longHorn = id == 20 && midi < 49;
+    const bool longPipe = id == 32 && midi < 70;
+    const int base = b.fundamental - (longHorn ? 5 : longPipe ? 1 : 0);
+    // Written chromatic chart descending from each open register.
+    constexpr unsigned normal[] { 0,2,1,3,6,5,7 };
+    constexpr unsigned fourth[] { 0,2,1,3,6,8,10,9,11,14,13,15 };
+    // Flat whole-step fifth alongside a perfect-fourth valve.
+    constexpr unsigned five[] { 0,2,1,3,6,8,10,24,26,25,27,30 };
+    constexpr int steps[] { 0,0,12,19,24,28,31,34,36 };
+    for (int h = 2; h <= 8; ++h)
+    {
+        const int d = base + steps[h] - midi;
+        if (d < 0 || d > (ports (id) == 3 || id == 20 ? 6 : 11)) continue;
+        note.harmonic = h;
+        note.valves = id == 26 || id == 27 ? five[d]
+                    : (id == 20 || ports (id) == 3 ? normal[d] : fourth[d]);
+        if (longHorn) note.valves |= 8;
+        if (longPipe) note.valves |= 16;
+        for (int v = 0; v < ports (id); ++v) note.lengthRatio += extension (id, note.valves, v);
+        note.tension = .21f + .105f * float (h - 2);
+        note.air = .88f + .045f * float (h - 2);
+        return;
+    }
+    note.playable = false;
+}
+
+// Mechanical response families shared across all combinations in a band.
+inline double centre (int id, int band)
+{
+    if (id == 20)
+    {
+        constexpr double doubleHorn[] { 54,116,204,267,326,395,455 };
+        return doubleHorn[std::clamp (band,2,8)-2];
+    }
+    constexpr double ranges[][7] {
+        { 70,144,205,268,325,395,462 }, // tenor
+        { 158,302,434,574,735,873,1020 }, // C trumpet
+        { 145,274,390,511,655,779,918 }, // B-flat treble
+        { 40,83,112,150,186,220,264 }, // CC
+        { 54,104,147,200,249,293,349 }, // F
+        { 49,96,133,178,220,265,316 }, // E-flat bass
+        { 288,530,778,1020,1300,1550,1820 }, // piccolo
+        { 185,355,500,663,848,1000,1170 }, // high D and E-flat
+        { 97,181,260,337,430,520,609 }, // tenor horn
+        { 37,75,100,133,165,195,238 } // BB-flat
+    };
+    constexpr int group[] { 0,1,0,2,2,0,3,4,5,6,7,7,0,7,8,9 };
+    return ranges[group[&body (id) - data]][std::clamp (band,2,8)-2];
+}
+inline double coupling (int id, int band)
+{
+    constexpr double treble[] { .88,.385,.385,.94,.94,.455,.455 };
+    constexpr double middle[] { .42,.38,.34,.65,.99,.99,.99 };
+    constexpr double low[] { .425,.34,.95,.95,.95,.95,.95 };
+    const auto* row = (id >= 26 && id <= 28) || id == 38 ? low
+                    : id == 20 || id == 22 || id == 25 || id == 35 || id == 37 ? middle : treble;
+    return row[std::clamp (band,2,8)-2];
+}
+
+template<class Tube>
+inline std::size_t refine (Tube& tube, int id)
+{
+    Tube result;
+    const auto taper = [&] (int index, double from, double to, int count, double exponent)
+    {
+        for (int i = 0; i < count; ++i)
+            result.push_back ({ tube[index].length / count, std::lerp (from, to, std::pow ((i+.5)/count, exponent)) });
+    };
+    if (id == 20) taper (0, tube[0].radius, tube[1].radius, 4, 1.);
+    else for (double k : { 1.,.82,.54 }) result.push_back ({ tube[0].length / 3, tube[0].radius * k });
+    result.push_back (tube[1]);
+    taper (2, tube[1].radius, tube[2].radius, 5, 1.);
+    taper (3, tube[2].radius, tube[3].radius, 12, 1.);
+    const auto index = result.size();
+    result.push_back (tube[4]);
+    const auto& b = body (id);
+    const double portLength = 3 * b.port * .001 / ports (id);
+    for (int i = 0; i < ports (id); ++i)
+        result.push_back ({ portLength, .0005 * (i == 4 ? b.fifth : i == 3 ? b.fourth : b.bore) });
+    taper (8, result.back().radius, tube[8].radius, 20, 1.);
+    taper (9, tube[8].radius, tube[9].radius, 28, 1.65);
+    const double outlet = tube[10].radius * (id == 20 ? .8 : 1.);
+    taper (10, tube[9].radius, outlet, 14, 2.7);
+    result.back().radius = outlet;
+    tube.swap (result);
+    return index;
+}
+}
+
+// Keep the initializer-list backing storage in the static preset bank.
+#define CONCERT_VALVE_MAP(id) { ConcertValves::body(id).low, ConcertValves::body(id).high, 0, ConcertValves::fundamental(id) + 12 }
+#define CONCERT_VALVE_PRESET(id) { Source::lip, ConcertValves::body(id).name, { \
+    { ConcertValves::body(id).cup, ConcertValves::body(id).rim }, \
+    { ConcertValves::body(id).throatLength, ConcertValves::body(id).throat }, \
+    { ConcertValves::body(id).back, ConcertValves::body(id).exit }, \
+    { ConcertValves::body(id).lead, ConcertValves::body(id).bore }, \
+    { ConcertValves::body(id).tuning, ConcertValves::body(id).bore }, \
+    { ConcertValves::body(id).port, ConcertValves::body(id).bore }, \
+    { ConcertValves::body(id).port, ConcertValves::body(id).bore }, \
+    { ConcertValves::body(id).port, ConcertValves::body(id).bore }, \
+    { ConcertValves::body(id).returnLength(), ConcertValves::body(id).returnEnd }, \
+    { ConcertValves::body(id).bellStem, ConcertValves::body(id).stemEnd }, \
+    { ConcertValves::body(id).flare, ConcertValves::body(id).bell } } }

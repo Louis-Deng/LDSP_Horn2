@@ -12,7 +12,7 @@ The [double-reed study](double-reeds.md) supersedes the historical oboe, English
 
 ## Hosted capture
 
-The Debug VST3 host plays all 458 mapped notes across 15 factory instruments in ascending MIDI order within each preset. Use 48 kHz stereo, velocity 0.8, 200 ms gates and 180 ms between attacks including preset changes. The last gate ends at 82.46 s. Allow 40 ms of release and pad the last video frame with 20 ms of silence for 2,063 frames at 25 fps. Check preset, fingering and type, finite sustained output on both channels, and 40,304 keyboard colors. Earlier captures below are historical records.
+See the [1.3.0 Phase 1 report](phase1-results.md) for the additional 765 keys. The original Debug VST3 host protocol plays all 458 mapped notes across 15 factory instruments in ascending MIDI order within each preset. Use 48 kHz stereo, velocity 0.8, 200 ms gates and 180 ms between attacks including preset changes. The last gate ends at 82.46 s. Allow 40 ms of release and pad the last video frame with 20 ms of silence for 2,063 frames at 25 fps. Check preset, fingering and type, finite sustained output on both channels, and 40,304 keyboard colors. Earlier captures below are historical records.
 
 ## Development priorities
 
