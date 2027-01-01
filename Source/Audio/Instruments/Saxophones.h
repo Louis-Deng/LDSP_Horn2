@@ -4,7 +4,7 @@
 
 namespace Saxophones
 {
-inline constexpr bool uses (int id) { return id == 5 || id == 16 || id == 17 || id == 39; }
+inline constexpr bool uses (int id) { return id == 5 || id == 16 || id == 17 || id == 39 || id == 55 || id == 56; }
 
 // Schenkelaars survey, tip origin in mm. The last part of each flare is estimated.
 template<class Cylinder>
@@ -24,8 +24,23 @@ inline constexpr std::initializer_list<Cylinder> baritone {
     {62, 22}, {32, 19}, {140, 16.25}, {200, 23.5}, {180, 32},
     {350, 44}, {400, 61}, {410, 81}, {265, 92}, {120, 103}, {101, 151}
 };
+// Specialist estimates. Each editor cylinder has the mean diameter
+// between its corresponding bore stations. See todo/specialist-saxes.md.
+template<class Cylinder>
+inline constexpr std::initializer_list<Cylinder> bass {
+    {70,24},{36,21.5},{114,16.5},{136,20.25},{200,28},
+    {254,38.5},{340,52},{440,70.5},{510,92},{350,111.5},
+    {210,129.5},{120,153.5},{75,185.5},{66,228.5}
+};
+template<class Cylinder>
+inline constexpr std::initializer_list<Cylinder> sopranino {
+    {22,11.1},{14,9.95},{18,7.95},{26,9.1},{37,10.85},
+    {79,14.8},{89,21.15},{89,27.75},{64,34.15},{45,40.15},
+    {28,46.5},{24,56}
+};
 inline constexpr double length (int id)
 {
+    if (id == 55 || id == 56) return id == 55 ? 2921 : 535;
     return id == 39 ? 2260 : id == 16 ? 1075 : id == 17 ? 1441 : Soprano::length;
 }
 
@@ -47,6 +62,17 @@ inline constexpr Station baritoneBore[] {
     {0,22},{62,22},{94,19},{94,14.5},{163,15.8},{234,18},
     {334,23.5},{434,29},{614,35},{964,53},{1364,69},{1774,92},
     {1935,93},{2039,92},{2159,114},{2210,145},{2260,190}
+};
+inline constexpr Station bassBore[] {
+    {0,24},{70,24},{106,19},{106,15.5},{220,17.5},
+    {356,23},{556,33},{810,44},{1150,60},{1590,81},
+    {2100,103},{2450,120},{2660,139},{2780,168},{2855,203},
+    {2921,254}
+};
+inline constexpr Station sopraninoBore[] {
+    {0,11.1},{22,11.1},{36,8.8},{36,7.6},{54,8.3},
+    {80,9.9},{117,11.8},{196,17.8},{285,24.5},{374,31},
+    {438,37.3},{483,43},{511,50},{535,62}
 };
 template<class Tube>
 inline void refine (Tube& result, int id)
@@ -70,6 +96,8 @@ inline void refine (Tube& result, int id)
     };
     if (id == 16) append (altoBore);
     else if (id == 39) append (baritoneBore);
+    else if (id == 55) append (bassBore);
+    else if (id == 56) append (sopraninoBore);
     else append (tenorBore);
 }
 
@@ -102,10 +130,27 @@ inline constexpr Drilling baritoneHoles[] {
     {1259,34,3.5},{1358,48,4},{1445,42,4},{1544,49,4},
     {1670,43,4.5},{1793,54,5},{1905,57,5},{2022,62,5}
 };
+// Estimated neck and body vents, separate high F# key, palm and stack
+// drillings, then bell keys, all in millimetres from the inlet.
+inline constexpr Drilling bassHoles[] {
+    {342,3.5,7},{623,4,12},{662,17,3.8},{713,18,3.8},{772,18,3.8},
+    {834,19,3.8},{895,21,4},{943,17,4},{1020,33,4},{1060,30,4},
+    {1130,32,4},{1210,31,4},{1223,30,4},{1314,39,4.4},{1418,34,4.4},
+    {1513,35,4.4},{1591,38,4.6},{1605,44,4.6},{1724,39,4.6},{1857,50,5},
+    {1975,44,5},{2110,52,5.2},{2260,52,5.4},{2422,60,5.7},{2578,64,6}
+};
+inline constexpr Drilling sopraninoHoles[] {
+    {60,1.9,3.5},{108,2.2,4},{116,5.5,2.6},{122,5.8,2.6},{128,6.0,2.6},
+    {135,6.2,2.6},{142,6.5,2.6},{150,6.1,2.6},{163,9.4,2.3},{171,9,2.3},
+    {182,9.6,2.3},{195,10.1,2.3},{200,8.4,2.3},{213,11.5,2.4},{230,11,2.4},
+    {248,11.4,2.4},{264,11,2.4},{270,13.1,2.4},{289,12.2,2.4},{313,14.5,2.5},
+    {336,13.5,2.5},{363,15.8,2.5},{392,15.4,2.6},{422,17,2.7},{455,18.2,2.7}
+};
 inline constexpr Soprano::Hole hole (int id, int i)
 {
     if (id == 5) return Soprano::holes[std::size_t (i)];
-    const auto d = id == 39 ? baritoneHoles[i] : id == 16 ? altoHoles[i] : tenorHoles[i];
+    const auto d = id == 55 ? bassHoles[i] : id == 56 ? sopraninoHoles[i]
+                 : id == 39 ? baritoneHoles[i] : id == 16 ? altoHoles[i] : tenorHoles[i];
     return { d.x, d.diameter * .5, d.height };
 }
 inline constexpr unsigned registers (int id) { return id == 5 ? Soprano::registers : 3u; }
@@ -128,6 +173,14 @@ inline constexpr unsigned fingering (int id, int offset)
                 mask |= 1u << keys[n-1];
         return mask;
     }
+    if (id == 55 || id == 56)
+    {
+        constexpr int keys[] {24,23,22,21,20,19,18,17,15,14,13,12,10,8,7,6,5,4,3,2};
+        for (int n = 1; n <= step; ++n)
+            if (n == step || (n != 3 && n != 5 && n != 10))
+                mask |= 1u << keys[n-1];
+        return mask;
+    }
     const int keys[] {23,22,21,20,19,18,17,16,14,13,12,id == 16 ? 10 : 11,9,7,6,5,4,3,2};
     for (int n = 1; n <= step; ++n)
         if (n == step || (n != 3 && n != 5 && n != 10))
@@ -136,6 +189,18 @@ inline constexpr unsigned fingering (int id, int offset)
 }
 inline constexpr Soprano::Response response (int id, Soprano::Register band)
 {
+    if (id == 55 || id == 56)
+    {
+        // Shared within each embouchure band. Neck octave follows palm
+        // in the Register enum, despite coming first in the scale.
+        constexpr Soprano::Response bassReed[] {
+            {54,.56,2.0},{102,.85,2},{155,.6,2.3},{325,.33,6.7},{226,.72,2.6}
+        };
+        constexpr Soprano::Response sopraninoReed[] {
+            {305,.84,1.85},{490,1,1.85},{820,.77,2.2},{1820,.37,7.2},{1290,.58,4.0}
+        };
+        return (id == 55 ? bassReed : sopraninoReed)[int (band)];
+    }
     if (band == Soprano::Register::neckOctave)
     {
         if (id == 39) return {279,.72,3.6};

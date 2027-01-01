@@ -69,8 +69,8 @@ The expansion adds 43 instruments to the 15 in the 1.2.0 bank. Each checkbox rep
 | --- | --- | ---: |
 | [Group C1 · Phase 1](#phase-1) | [Enough evidence to start reconstruction](concert-sources.md#phase-1) | 23/23 |
 | [Group C2 · Phase 2](#phase-2) | [Partial data requiring further research](concert-sources.md#phase-2) | 10/10 |
-| [Group C3 · Phase 3](#phase-3) | [Previously archived specialist instruments](concert-source-archive.md) | 0/10 |
-| **Total** | **All additions** | **33/43** |
+| [Group C3 · Phase 3](#phase-3) | [Previously archived specialist instruments](concert-source-archive.md) | 10/10 |
+| **Total** | **All additions** | **43/43** |
 
 ### Implementation requests
 
@@ -135,18 +135,18 @@ Version 1.4.0 includes all ten presets. The [hosted results and SATB comparison]
 
 ### Phase 3
 
-These ten specialist instruments are back in scope. Establish a defensible physical profile and playing scheme for each before reconstruction.
+Version 1.5.0 includes all ten specialist instruments. See the [hosted verification, passive comparisons and open acoustic issues](phase3-results.md). The notes below identify where further specimen measurements would improve the models.
 
-- [ ] 3.01 **Bass oboe** — Staple alone cannot define the crook, bore, bell or hole lattice.
-- [ ] 3.02 **Heckelphone** — Establish vintage and obtain modern drillings and matched reed seat.
-- [ ] 3.03 **C clarinet** — Separate historical joint lengths and gaps from modern mechanism.
-- [ ] 3.04 **D clarinet** — Confirm actual instrument pitch and obtain a modern keyed profile. The C demo explicitly excludes D.
-- [ ] 3.05 **A basset clarinet** — Choose thumb versus little-finger layout. Measure extended joint, bell and all four low holes.
-- [ ] 3.06 **E♭ contra-alto clarinet** — Verify measurement plane, folds and extension for that model.
-- [ ] 3.07 **B♭ bass sax** — Reconcile sounding and axial lengths. Trace neck and vent handover.
-- [ ] 3.08 **E♭ sopranino sax** — Need chamber, actual cone, short vents and keyed dimensions.
-- [ ] 3.09 **B♭ tenor Wagner tuba** — Need full fourth-valve chart and measured rotary routing.
-- [ ] 3.10 **F bass Wagner tuba** — Check score transposition, valve combinations and F branch lengths.
+- [x] 3.01 [**Bass oboe**](bass-oboes.md) — Staple alone cannot define the crook, bore, bell or hole lattice.
+- [x] 3.02 [**Heckelphone**](bass-oboes.md) — Establish vintage and obtain modern drillings and matched reed seat.
+- [x] 3.03 [**C clarinet**](specialist-clarinets.md) — Separate historical joint lengths and gaps from modern mechanism.
+- [x] 3.04 [**D clarinet**](specialist-clarinets.md) — Confirm actual instrument pitch and obtain a modern keyed profile. The C demo explicitly excludes D.
+- [x] 3.05 [**A basset clarinet**](specialist-clarinets.md) — Choose thumb versus little-finger layout. Measure extended joint, bell and all four low holes.
+- [x] 3.06 [**E♭ contra-alto clarinet**](specialist-clarinets.md) — Verify measurement plane, folds and extension for that model.
+- [x] 3.07 [**B♭ bass sax**](specialist-saxes.md) — Reconcile sounding and axial lengths. Trace neck and vent handover.
+- [x] 3.08 [**E♭ sopranino sax**](specialist-saxes.md) — Need chamber, actual cone, short vents and keyed dimensions.
+- [x] 3.09 [**B♭ tenor Wagner tuba**](wagner-tubas.md) — Need full fourth-valve chart and measured rotary routing.
+- [x] 3.10 [**F bass Wagner tuba**](wagner-tubas.md) — Check score transposition, valve combinations and F branch lengths.
 
 ### Before implementation
 

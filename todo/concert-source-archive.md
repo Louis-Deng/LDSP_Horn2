@@ -1,5 +1,7 @@
 # Phase 3 instrument references
 
+The [1.5.0 comparison](phase3-results.md) records the implemented models and measurements. The evidence ratings below describe the starting sources.
+
 These ten previously archived instruments count toward the [43-instrument roadmap](instruments.md#concert-library-expansion). Track completion in the [Phase 3 checklist](instruments.md#phase-3). Partial entries have significant gaps in the acoustic path or controls. Lead entries identify only a specimen or component. See the [evidence key](concert-sources.md#how-to-read-the-evidence).
 
 | # | Target and readiness | Geometry or specimen | Passive evidence | Playing scheme | Recording | First gap |

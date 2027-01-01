@@ -6,6 +6,7 @@
 #include "Flute.h"
 #include <array>
 #include "ExtendedClarinets.h"
+#include "SpecialistClarinets.h"
 #include "Soprano.h"
 #include "DoubleReed.h"
 #include <cmath>
@@ -32,7 +33,7 @@ struct Note
 };
 
 struct Map { int lowest, highest, holes, demo; };
-inline constexpr std::array<Map, 49> maps {{
+inline constexpr std::array<Map, 59> maps {{
     { 0, 127, 0, 60 }, // Custom
     { 62, 86, 6, 72 }, { 62, 86, 7, 69 }, { 62, 86, 7, 67 }, // nominal D flutes
     { 50, 82, 24, 60 }, // B flat clarinet
@@ -74,12 +75,22 @@ inline constexpr std::array<Map, 49> maps {{
     { 48, 84, 15, 60 },
     ExtendedClarinets::map<Map> (46),
     ExtendedClarinets::map<Map> (47),
-    ExtendedClarinets::map<Map> (48)
+    ExtendedClarinets::map<Map> (48),
+    { 45, 77, 24, 57 },
+    { 45, 77, 23, 57 },
+    SpecialistClarinets::map<Map> (51),
+    SpecialistClarinets::map<Map> (52),
+    SpecialistClarinets::map<Map> (53),
+    SpecialistClarinets::map<Map> (54),
+    { 32, 64, 25, 44 },
+    { 61, 93, 25, 73 },
+    CONCERT_VALVE_MAP(57),
+    CONCERT_VALVE_MAP(58)
 }};
 
 inline constexpr bool clarinet (int id)
 {
-    return id == 4 || ClarinetFamily::uses (id) || ExtendedClarinets::uses (id);
+    return id == 4 || ClarinetFamily::uses (id) || ExtendedClarinets::uses (id) || SpecialistClarinets::uses (id);
 }
 
 inline constexpr bool slideMap (int id) { return ModernSlides::uses (id) || id == 7 || id == 8; }
@@ -98,6 +109,18 @@ inline double valveExtension (int id, unsigned mask, int valve)
     if (!valveMap (id) || valve < 0 || valve >= 3 || !(mask & (1u << valve))) return 0;
     const auto& dimensions = lengths[id - 13];
     return dimensions[valve + 1] / dimensions[0];
+}
+
+// The editor has three port sections. Additional circuits share the
+// third section and must not extend the return or the flare a second time.
+inline double displayedValveExtension (int id, unsigned mask, int section)
+{
+    if (section < 5 || section > 7) return 0;
+    double extension = valveExtension (id, mask, section - 5);
+    if (section == 7)
+        for (int v = 3; v < ConcertValves::ports (id); ++v)
+            extension += valveExtension (id, mask, v);
+    return extension;
 }
 
 inline constexpr Map mapFor (int preset)
@@ -167,7 +190,7 @@ inline Note lookup (int preset, int midi)
         const int written = offset - (preset == 39 ? 1 : 0); // Low-A extension
         note.saxRegister = written < 8 ? Soprano::Register::low
                          : written < 16 ? Soprano::Register::middle
-                         : preset == 39 && written >= 23 && written < 28 ? Soprano::Register::neckOctave
+                         : (preset == 39 || preset == 55 || preset == 56) && written >= 23 && written < 28 ? Soprano::Register::neckOctave
                          : written < 28 ? Soprano::Register::octave : Soprano::Register::palm;
         note.harmonic = written < 16 ? 1 : 2;
         note.air = written < 16 ? 0.91f : 1.065f;
@@ -189,6 +212,8 @@ inline Note lookup (int preset, int midi)
         ClarinetFamily::configure (preset, midi, note);
     else if (ExtendedClarinets::uses (preset))
         ExtendedClarinets::configure (preset, midi, note);
+    else if (SpecialistClarinets::uses (preset))
+        SpecialistClarinets::configure (preset, midi, note);
     else if (preset == 4)
     {
         const bool upper = offset >= 19;

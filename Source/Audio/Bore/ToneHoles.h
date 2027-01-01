@@ -14,6 +14,7 @@ inline constexpr double ventCorrection = 0.005 / (0.5 * 0.5);
 
 inline constexpr unsigned registerMask (int id)
 {
+    if (SpecialistClarinets::uses (id)) return SpecialistClarinets::registers (id);
     if (id == 4) return Clarinet::speaker;
     if (ClarinetFamily::uses (id)) return ClarinetFamily::registers (id);
     if (ExtendedClarinets::uses (id)) return ExtendedClarinets::registers (id);
@@ -23,6 +24,7 @@ inline constexpr unsigned registerMask (int id)
 
 inline Clarinet::Hole clarinetHole (int id, int hole)
 {
+    if (SpecialistClarinets::uses (id)) return SpecialistClarinets::hole (id, hole);
     if (ClarinetFamily::uses (id)) return ClarinetFamily::hole (id, hole);
     if (ExtendedClarinets::uses (id)) return ExtendedClarinets::hole (id, hole);
     auto h = Clarinet::holes[std::size_t (hole)];

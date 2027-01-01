@@ -786,8 +786,8 @@ LDSP_Horn2AudioProcessorEditor::LDSP_Horn2AudioProcessorEditor (LDSP_Horn2AudioP
             instrument.addItem (Instruments::name (id), id + 1);
     };
     instrument.addItem (Instruments::name (0), 1);
-    addGroup ("Concert Woodwind", { 10, 9, 44, 45, 6, 29, 11, 41, 4, 40, 46, 47, 42, 48, 12, 43, 5, 16, 17, 39 });
-    addGroup ("Concert Brass", { 32, 34, 33, 21, 13, 35, 36, 23, 24, 14, 20, 30, 18, 19, 31, 37, 25, 22, 27, 28, 26, 15, 38 });
+    addGroup ("Concert Woodwind", { 10, 9, 44, 45, 6, 29, 11, 49, 50, 41, 52, 51, 4, 40, 53, 46, 47, 42, 54, 48, 12, 43, 56, 5, 16, 17, 39, 55 });
+    addGroup ("Concert Brass", { 32, 34, 33, 21, 13, 35, 36, 23, 24, 14, 20, 30, 18, 19, 31, 37, 25, 22, 57, 58, 27, 28, 26, 15, 38 });
     addGroup ("Historical Instruments", { 1, 2, 3, 7, 8 });
     instrument.onChange = [this]
     {
@@ -1294,13 +1294,9 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
         const bool extends = index == moving || (pairedSlide && index == moving + 2);
         const double rotor = pairedSlide && ModernSlides::uses (preset)
                            ? ModernSlides::loop (preset, note.valves) * .001 : 0.;
-        const double added = ports ? rest * Technique::valveExtension (preset, note.valves, int (index) - 5)
+        const double added = ports ? rest * Technique::displayedValveExtension (preset, note.valves, int (index))
                                    : extends ? (extension - rotor) / (pairedSlide ? 2 : 1) : index == moving + 3 ? rotor : 0.;
-        // The editor reduction groups additional circuits at the last port.
-        double base = s.length + added;
-        if (ports && index == 7)
-            for (int v = 3; v < ConcertValves::ports (preset); ++v)
-                base += rest * Technique::valveExtension (preset, note.valves, v);
+        const double base = s.length + added;
         if (ports && index < 4) return base;
         if (pairedSlide && index < moving) return base;
         if (std::abs (remaining) < 1e-12) return base;
@@ -1517,6 +1513,7 @@ void LDSP_Horn2AudioProcessorEditor::drawProfile (juce::Graphics& g) const
             const auto vents = note.openMask & DoubleReed::registers (preset);
             const juce::String action = note.halfMask ? "Half-hole"
                 : (preset == 12 || preset == 43) ? (vents & 2u ? "Flick" : vents ? "Whisper open" : "Whisper closed")
+                : preset == 49 && vents ? (vents == 1 ? "Third octave vent" : vents == 2 ? "Second octave vent" : "First octave vent")
                 : vents == 1 ? "Second octave vent" : vents == 2 ? "First octave vent" : "Vents closed";
             info = action + "   |   " + info;
         }

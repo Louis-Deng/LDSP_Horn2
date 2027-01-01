@@ -149,11 +149,12 @@ public:
         };
         const int row = Technique::slideMap (map) ? map - 7 : map - 11;
         const double centre = ModernSlides::uses (map) ? ModernSlides::centre (map, technique)
-                            : ConcertValves::uses (map) ? ConcertValves::centre (map, technique.harmonic)
+                            : ConcertValves::uses (map) ? ConcertValves::centre (map, technique.harmonic, technique.bassRegister)
                             : brass ? bands[row][std::clamp (technique.harmonic, 0, 8)]
                             : Flute::uses (map) ? jet.centre : paired ? pair.centre
                             : ClarinetFamily::uses (map) ? ClarinetFamily::centre (map, technique)
                             : ExtendedClarinets::uses (map) ? ExtendedClarinets::centre (map, technique)
+                            : SpecialistClarinets::uses (map) ? SpecialistClarinets::centre (map, technique)
                             : map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
                             : Saxophones::uses (map) ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;

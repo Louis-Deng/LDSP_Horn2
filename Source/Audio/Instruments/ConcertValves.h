@@ -57,11 +57,18 @@ inline constexpr Body data[] {
     { "Eb tenor horn", 39,45,75,2080, 23,19.8,7,5.2,51,9, 270,233,38,11.73,0,0,
       21,548,60,192,205, {255,124,404}, {} },
     { "Compensating BBb tuba", 22,23,58,5510, 36,32,12,8.1,53,13, 605,360,85,18.54,20,0,
-      56,1625,174,461,483, {675,328,1069,1845}, {226,110,358} }
+      56,1625,174,461,483, {675,328,1069,1845}, {226,110,358} },
+    // Alexander 108. Estimated developed sections and branches in todo/wagner-tubas.md.
+    { "Bb tenor Wagner tuba", 34,35,70,2900, 27,17.48,6,3.98,35,7.3, 486,316,56,12.5,12.5,0,
+      26,790,64,227,230, {355,172,563,971}, {} },
+    // Alexander 111 with a descending fifth on the fourth rotor.
+    { "F bass Wagner tuba", 29,30,65,3800, 27,17.48,6,3.98,35,7.3, 588,453,64,13.5,13.5,0,
+      31,1030,74,260,250, {465,226,737,1890}, {} }
 };
 
-inline constexpr bool uses (int id) { return (id >= 20 && id <= 28) || (id >= 32 && id <= 38); }
-inline constexpr const Body& body (int id) { return data[id < 32 ? id - 20 : id - 23]; }
+inline constexpr bool wagner (int id) { return id == 57 || id == 58; }
+inline constexpr bool uses (int id) { return (id >= 20 && id <= 28) || (id >= 32 && id <= 38) || wagner (id); }
+inline constexpr const Body& body (int id) { return data[wagner (id) ? id - 41 : id < 32 ? id - 20 : id - 23]; }
 inline constexpr int fundamental (int id) { return body (id).fundamental; }
 inline constexpr int ports (int id)
 {
@@ -85,6 +92,8 @@ inline void configure (int id, int midi, Note& note)
     // Written chromatic chart descending from each open register.
     constexpr unsigned normal[] { 0,2,1,3,6,5,7 };
     constexpr unsigned fourth[] { 0,2,1,3,6,8,10,9,11,14,13,15 };
+    // F Wagner tuba uses 13 and 123 before the fifth-lowering rotor.
+    constexpr unsigned wagnerBass[] { 0,2,1,3,6,5,7,8,10,11,14,15 };
     // Flat whole-step fifth alongside a perfect-fourth valve.
     constexpr unsigned five[] { 0,2,1,3,6,8,10,24,26,25,27,30 };
     constexpr int steps[] { 0,0,12,19,24,28,31,34,36 };
@@ -93,8 +102,10 @@ inline void configure (int id, int midi, Note& note)
         const int d = base + steps[h] - midi;
         if (d < 0 || d > (ports (id) == 3 || id == 20 ? 6 : 11)) continue;
         note.harmonic = h;
-        note.valves = id == 26 || id == 27 ? five[d]
+        note.valves = id == 58 ? wagnerBass[d]
+                    : id == 26 || id == 27 ? five[d]
                     : (id == 20 || ports (id) == 3 ? normal[d] : fourth[d]);
+        if (wagner (id)) note.bassRegister = h == 2 && d >= (id == 57 ? 5 : 4);
         if (longHorn) note.valves |= 8;
         if (longPipe) note.valves |= 16;
         for (int v = 0; v < ports (id); ++v) note.lengthRatio += extension (id, note.valves, v);
@@ -106,8 +117,16 @@ inline void configure (int id, int midi, Note& note)
 }
 
 // Mechanical response families shared across all combinations in a band.
-inline double centre (int id, int band)
+inline double centre (int id, int band, bool bassRegister = false)
 {
+    if (wagner (id))
+    {
+        // Relax the low extension as one band on each instrument.
+        if (bassRegister) return id == 57 ? 53 : 42;
+        constexpr double tenor[] { 70,131,189,252,315,374,455 };
+        constexpr double bass[] { 55,101,141,192,240,284,343 };
+        return (id == 57 ? tenor : bass)[std::clamp (band,2,8)-2];
+    }
     if (id == 20)
     {
         constexpr double doubleHorn[] { 54,116,204,267,326,395,455 };
@@ -134,7 +153,7 @@ inline double coupling (int id, int band)
     constexpr double middle[] { .42,.38,.34,.65,.99,.99,.99 };
     constexpr double low[] { .425,.34,.95,.95,.95,.95,.95 };
     const auto* row = (id >= 26 && id <= 28) || id == 38 ? low
-                    : id == 20 || id == 22 || id == 25 || id == 35 || id == 37 ? middle : treble;
+                    : wagner (id) || id == 20 || id == 22 || id == 25 || id == 35 || id == 37 ? middle : treble;
     return row[std::clamp (band,2,8)-2];
 }
 
@@ -147,7 +166,7 @@ inline std::size_t refine (Tube& tube, int id)
         for (int i = 0; i < count; ++i)
             result.push_back ({ tube[index].length / count, std::lerp (from, to, std::pow ((i+.5)/count, exponent)) });
     };
-    if (id == 20) taper (0, tube[0].radius, tube[1].radius, 4, 1.);
+    if (id == 20 || wagner (id)) taper (0, tube[0].radius, tube[1].radius, 4, 1.);
     else for (double k : { 1.,.82,.54 }) result.push_back ({ tube[0].length / 3, tube[0].radius * k });
     result.push_back (tube[1]);
     taper (2, tube[1].radius, tube[2].radius, 5, 1.);

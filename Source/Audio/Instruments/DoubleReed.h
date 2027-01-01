@@ -1,10 +1,11 @@
 #pragma once
 #include <array>
+#include <span>
 #include <initializer_list>
 
 namespace DoubleReed
 {
-inline constexpr bool uses (int id) { return id == 29 || id == 6 || id == 11 || id == 12 || id == 43; }
+inline constexpr bool uses (int id) { return id == 49 || id == 50 || id == 29 || id == 6 || id == 11 || id == 12 || id == 43; }
 
 // Unfolded low-Bb contrabassoon, with a C bell. Details in todo/contrabassoon.md.
 template<class Cylinder>
@@ -35,6 +36,12 @@ enum class Register { low, middle, octave, high };
 struct Response { double centre, damping, motion; };
 inline constexpr Response response (int id, Register band)
 {
+    if (id == 49 || id == 50)
+    {
+        constexpr Response bass[] {{113,.54,11},{176,.64,6},{324,.78,4},{650,.55,5}};
+        constexpr Response heckel[] {{106,.51,11},{162,.61,6},{315,.76,4},{570,.51,5}};
+        return (id == 49 ? bass : heckel)[int (band)];
+    }
     if (id == 43)
     {
         constexpr Response contra[] {{31,.33,8},{64,.45,5.6},{103,.5,4.6},{162,.48,4}};
@@ -91,28 +98,46 @@ inline constexpr Layout contraHoles {{
     {2839,11.2,22}, {3026,11.4,21}, {3226,12.8,20}, {3443,13.2,19},
     {3674,14.3,16}, {3919,15.4,16}, {4182,16.6,13}, {4469,17.6,13}, {4771,18.1,11}
 }};
-inline constexpr const Layout& holes (int id)
+// Low-A mechanisms. Stations from the reed tip in mm, including
+// three octave vents on the Mönnig and two on the heckelphone.
+inline constexpr std::array<Hole, 24> bassOboe {{
+    {161,.8,6}, {193,.9,6}, {252,1,6}, {308,2.1,6}, {328,2.2,6}, {346,2.4,6},
+    {364,1.9,6}, {380,3,6}, {406,3.2,6}, {436,3.45,6}, {468,3.6,6},
+    {503,3.8,6}, {541,4,6}, {583,4.2,6}, {627,4.55,6}, {673,4.7,6.5},
+    {722,5,6.5}, {774,5.25,6.5}, {831,5.65,6.5}, {891,6,6.5},
+    {954,6.25,6.5}, {1018,6.7,7}, {1085,7.1,7}, {1154,7.6,7}
+}};
+inline constexpr std::array<Hole, 23> heckelphone {{
+    {205,1,7}, {268,1.15,7}, {323,2.65,7}, {343,2.8,7}, {362,3,7},
+    {381,2.5,7}, {398,3.75,7}, {426,4,7}, {456,4.35,7}, {490,4.6,7},
+    {527,4.85,7}, {567,5.1,7}, {610,5.45,7}, {656,5.7,7}, {704,6,7},
+    {756,6.25,7.5}, {811,6.6,7.5}, {868,7.1,7.5}, {930,7.5,7.5},
+    {995,8,8}, {1063,8.4,8}, {1133,9,8}, {1207,9.6,8}
+}};
+inline constexpr std::span<const Hole> holes (int id)
 {
+    if (id == 49) return bassOboe;
+    if (id == 50) return heckelphone;
     return id == 43 ? contraHoles : id == 29 ? amore : id == 6 ? oboe : id == 11 ? englishHorn : bassoon;
 }
-inline constexpr unsigned half (int id) { return (id == 12 || id == 43) ? 4u : 32u; }
-inline constexpr unsigned registers (int id) { return 3u | half (id); }
-inline constexpr int breakAt (int id) { return id == 6 ? 15 : id != 12 && id != 43 ? 14 : 20; }
+inline constexpr unsigned half (int id) { return id == 49 ? 64u : (id == 12 || id == 43) ? 4u : 32u; }
+inline constexpr unsigned registers (int id) { return (id == 49 ? 7u : 3u) | half (id); }
+inline constexpr int breakAt (int id) { return id == 49 || id == 50 ? 16 : id == 6 ? 15 : id != 12 && id != 43 ? 14 : 20; }
 
 inline constexpr unsigned fingering (int id, int offset)
 {
-    if (offset < 0 || offset >= 32) return 0;
+    if (offset < 0 || offset >= (id == 49 || id == 50 ? 33 : 32)) return 0;
     const bool upper = offset >= breakAt (id);
     const int step = upper ? offset - 12 : offset;
     unsigned mask = 0;
     int opened = 0;
-    for (int i = int (oboe.size()) - 1; opened < step; --i)
+    for (int i = int (holes (id).size()) - 1; opened < step; --i)
     {
         const unsigned bit = 1u << i;
         if (registers (id) & bit) continue;
         ++opened;
         // The normally closed Eb and G# keys close again above their notes.
-        const int written = opened + (id == 11 || id == 29 ? 1 : 0);
+        const int written = opened + (id == 11 || id == 29 ? 1 : id == 49 || id == 50 ? -1 : 0);
         if (id != 12 && id != 43 && opened < step && (written == 5 || written == 10)) continue;
         mask |= bit;
     }
@@ -120,6 +145,7 @@ inline constexpr unsigned fingering (int id, int offset)
     const int rise = offset - breakAt (id);
     if (rise < 3) return mask | half (id);
     if (id == 12 || id == 43) return mask | 1u | (rise < 9 ? 2u : 0u);
+    if (id == 49) return mask | (rise < 8 ? 4u : rise < 14 ? 2u : 1u);
     return mask | (rise < 8 ? 2u : 1u);
 }
 }

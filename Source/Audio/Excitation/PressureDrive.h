@@ -111,6 +111,14 @@ public:
         // in the narrow channel between the blades.
         switch (instrument)
         {
+            case 49: blade = { 1880, .70, .29, 1.09, 3.6 }; break;
+            case 50: blade = { 1580, .66, .31, 1.02, 3.2 }; break;
+            case 51: blade = { 2850, .65, .25, 1, 0 }; break;
+            case 52: blade = { 3110, .65, .245, 1, 0 }; break;
+            case 53: blade = { 2700, .65, .25, 1, 0 }; break;
+            case 54: blade = { 1220, .65, .275, 1, 0 }; break;
+            case 55: blade = { 1500, .65, .29, .98, 0 }; break;
+            case 56: blade = { 3750, .65, .24, 1.13, 0 }; break;
             case 43: blade = { 1000, 0.65, 0.30, 0.96, 3 }; break; // contrabassoon
             case 41: blade = { 3300, .65, .24, 1, 0 }; break;
             case 42: blade = { 1450, .65, .27, 1, 0 }; break;

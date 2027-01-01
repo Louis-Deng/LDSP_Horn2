@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.4.0**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.5.0**.
 
 See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The other studies cover [soprano saxophone](todo/soprano.md), [double reeds](todo/double-reeds.md), [modern flutes](todo/flutes.md), [historical flutes](todo/early-flutes.md), [trombones](todo/trombones.md) and [valved brass](todo/valved-brass.md).
 
@@ -14,7 +14,7 @@ Use **Master** to adjust the stereo output after reverb from −60 to +6 dB. Dou
 
 Use the **Mouthpiece** knob at the top to tune from −50 to +50 cents in 0.1-cent steps. Pulling out (negative) lengthens the inlet and lowers the pitch. Pushing in (positive) shortens it and raises the pitch. Double-click to return to 0. Sessions save this setting. The original ten concert presets load their [Arabesque offsets](todo/concert-tuning.md). Click **Concert tuning** to switch to **Original tuning** at zero. Click again after switching or adjusting the knob to restore the preset offset. Historical instruments retain their original pitch. The live total reflects tuning while **Segment details** keeps the resting dimensions.
 
-Choose **Preset** to load one of [48 instrument models](todo/instruments.md#concert-library-expansion) and its matching fingering, slide or valve map. The menu groups instruments under **Concert Woodwind**, **Concert Brass** and **Historical Instruments**. **Instrument type** controls the inlet and outlet conditions independently of excitation.
+Choose **Preset** to load one of [58 instrument models](todo/instruments.md#concert-library-expansion) and its matching fingering, slide or valve map. The menu groups instruments under **Concert Woodwind**, **Concert Brass** and **Historical Instruments**. **Instrument type** controls the inlet and outlet conditions independently of excitation.
 
 Tuning keeps automatic mapping active. Changing another sound parameter, including room or master volume, adds **(customized)** to the source name and turns off automatic mapping. This also applies to automation, segment edits, Reset and successful rolls of the die. Changing randomization locks alone leaves the preset intact. Reselect the same instrument to restore its factory bore, playing settings and map. Room, master output and MIDI controller assignments carry over. **Custom** identifies a sound without a named source.
 
@@ -38,7 +38,7 @@ The [Arabesque test](docs/Arabesque.md) plays the opening twice in 75 seconds wi
 
 ## MIDI sustain
 
-All 48 factory key maps respond to MIDI 1.0 controls on the playing channel. Hold a note in the selected map’s range, raise CC1 to 64, then sweep CC14 and CC11 independently.
+All 58 factory key maps respond to MIDI 1.0 controls on the playing channel. Hold a note in the selected map’s range, raise CC1 to 64, then sweep CC14 and CC11 independently.
 
 | Message | Default | Effect |
 | --- | --- | --- |
@@ -60,6 +60,12 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.5.0
+
+Phase 3 adds bass oboe, heckelphone, C and D clarinets, A basset clarinet, E♭ contra-alto clarinet, B♭ bass sax, E♭ sopranino sax and both B♭ tenor and F bass Wagner tubas. The 341 additional keys bring the bank to 58 instruments and 1,914 mapped configurations. See the [recordings, measurements and reconstruction limits](todo/phase3-results.md).
+
+The existing 48 IDs stay in place. Check host automation of Preset because normalized choice positions change with the larger list. The bore display now counts fourth and fifth valve loops only once.
 
 ### 1.4.0
 

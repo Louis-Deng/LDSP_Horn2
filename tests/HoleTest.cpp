@@ -32,7 +32,7 @@ int main()
             assert (ToneHoles::firstOpen (id, bit) == ((registers & bit) ? Technique::holeCount (id) : i));
             const double station = ToneHoles::fraction (id, i);
             // The extra neck speaker follows the extension bits in the pad chart.
-            if (i == 28 && (id == 42 || id == 48))
+            if ((i == 28 && (id == 42 || id == 48)) || (id == 54 && i == 25))
                 assert (station > 0 && station < ToneHoles::fraction (id, 0));
             else
                 assert (station > previous && station < 1);

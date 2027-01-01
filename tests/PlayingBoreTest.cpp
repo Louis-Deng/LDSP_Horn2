@@ -79,6 +79,10 @@ int main()
                 else if (Technique::valveMap (id))
                 {
                     assert (mount.valveBody == (pass ? 0 : id));
+                    double displayed = rest;
+                    for (int section = 0; section < int (body.size()); ++section)
+                        displayed += rest * Technique::displayedValveExtension (id, note.valves, section);
+                    assert (std::abs (displayed - path) < 1.e-9);
                     assert (std::abs (path / rest - note.lengthRatio) < 1e-9);
                     if (note.valves == 7) assert (path < rest * std::sqrt (2.0));
                 }

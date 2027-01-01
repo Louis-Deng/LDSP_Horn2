@@ -105,7 +105,29 @@ inline std::size_t refine (Tube& body, int id)
             cone (result, 19.8, 18.4, 22.2, 2);
             cone (result, 66, 22.2, 60, 6);
             break;
-        case 16: case 17: case 39:
+        case 49: // Straight bass oboe
+            result.push_back (body.front());
+            cone (result, 28, 2.97, 5, 3);
+            cone (result, 146, 5, 7.4, 7);
+            cone (result, 428, 7.4, 16.6, 20);
+            cone (result, 439, 16.8, 27, 21);
+            cone (result, 135, 27, 34, 7);
+            cone (result, 74, 34, 56, 5);
+            break;
+        case 50: // Heckelphone with contracting bulb
+            result.push_back (body.front());
+            cone (result, 24.5, 3.54, 6.1, 3);
+            cone (result, 179, 6.1, 10.4, 9);
+            cone (result, 433, 10.4, 23, 21);
+            cone (result, 450, 23.2, 37, 22);
+            cone (result, 110, 37, 45, 5);
+            cone (result, 61, 45, 78, 4);
+            cone (result, 51, 78, 36, 4);
+            break;
+        case 51: case 52: case 53: case 54:
+            SpecialistClarinets::refine (result, id);
+            break;
+        case 16: case 17: case 39: case 55: case 56:
             Saxophones::refine (result, id);
             break;
         case 29:

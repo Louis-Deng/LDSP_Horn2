@@ -170,7 +170,7 @@ static void checkPresetMenu()
     check (box && box->getText() == "Bb trumpet (customized)", "customized selector");
     const juce::StringArray headings { "Concert Woodwind", "Concert Brass", "Historical Instruments" };
     int heading = 0, row = 0;
-    const int ids[] { 0, 10, 9, 44, 45, 6, 29, 11, 41, 4, 40, 46, 47, 42, 48, 12, 43, 5, 16, 17, 39, 32, 34, 33, 21, 13, 35, 36, 23, 24, 14, 20, 30, 18, 19, 31, 37, 25, 22, 27, 28, 26, 15, 38, 1, 2, 3, 7, 8 };
+    const int ids[] { 0, 10, 9, 44, 45, 6, 29, 11, 49, 50, 41, 52, 51, 4, 40, 53, 46, 47, 42, 54, 48, 12, 43, 56, 5, 16, 17, 39, 55, 32, 34, 33, 21, 13, 35, 36, 23, 24, 14, 20, 30, 18, 19, 31, 37, 25, 22, 57, 58, 27, 28, 26, 15, 38, 1, 2, 3, 7, 8 };
     for (juce::PopupMenu::MenuItemIterator it (*box->getRootMenu()); it.next();)
     {
         const auto& item = it.getItem();

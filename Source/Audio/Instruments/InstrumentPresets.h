@@ -5,6 +5,7 @@
 #include "DoubleReed.h"
 #include "Flute.h"
 #include "ExtendedClarinets.h"
+#include "SpecialistClarinets.h"
 #include "../Bore/Bore.h"
 #include <initializer_list>
 
@@ -82,7 +83,17 @@ inline constexpr Preset bank[] {
     { Source::jet, "C bass flute", Flute::bassTube<Cylinder>, 29 },
     { Source::reed, "F basset horn", ExtendedClarinets::basset<Cylinder> },
     { Source::reed, "Eb alto clarinet", ExtendedClarinets::alto<Cylinder> },
-    { Source::reed, "Bb contrabass clarinet", ExtendedClarinets::contrabass<Cylinder> }
+    { Source::reed, "Bb contrabass clarinet", ExtendedClarinets::contrabass<Cylinder> },
+    { Source::reed, "Bass oboe", { {32,5.9}, {28,3.985}, {146,6.2}, {428,12}, {439,21.9}, {135,30.5}, {74,45} } },
+    { Source::reed, "Heckelphone", { {34,7.6}, {24.5,4.82}, {179,8.25}, {433,16.7}, {450,30.1}, {110,41}, {61,61.5}, {51,57} } },
+    { Source::reed, "C clarinet", SpecialistClarinets::c<Cylinder> },
+    { Source::reed, "D clarinet", SpecialistClarinets::d<Cylinder> },
+    { Source::reed, "A basset clarinet", SpecialistClarinets::basset<Cylinder> },
+    { Source::reed, "Eb contra-alto clarinet", SpecialistClarinets::contra<Cylinder> },
+    { Source::reed, "Bb bass sax", Saxophones::bass<Cylinder> },
+    { Source::reed, "Eb sopranino sax", Saxophones::sopranino<Cylinder> },
+    CONCERT_VALVE_PRESET(57),
+    CONCERT_VALVE_PRESET(58)
 };
 inline constexpr double maxLengthMm = 6000.0;
 inline constexpr int count = int (std::size (bank)) - 1;
