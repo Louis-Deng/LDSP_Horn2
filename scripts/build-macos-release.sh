@@ -8,7 +8,7 @@ cd Output/Release
 test -s VST3/LDSP_Horn2.vst3/Contents/Resources/moduleinfo.json
 test -s AU/LDSP_Horn2.component/Contents/Info.plist
 for bundle in VST3/LDSP_Horn2.vst3 AU/LDSP_Horn2.component; do
-  lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/LDSP_Horn2"
+  lipo "$bundle/Contents/MacOS/LDSP_Horn2" -verify_arch arm64 x86_64
   codesign --force --sign - --timestamp=none "$bundle"
   codesign --verify --strict --verbose "$bundle"
 done

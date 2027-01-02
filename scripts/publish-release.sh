@@ -9,11 +9,14 @@ shopt -s nullglob
 archives=("$1"/LDSP_Horn2-*.tar.gz)
 (( ${#archives[@]} )) || exit 0
 
-# Never mix binaries from different commits under one version.
+# Allow a packaging-only follow-up to fill missing assets without moving the tag.
 remote=$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")
 if [[ -n "$remote" && "$remote" != "$sha" ]]; then
-  echo "$tag already points to another revision. Skipping publication."
-  exit 0
+  if [[ "$remote" != "$(git rev-parse HEAD^)" ]] ||
+     ! git diff --quiet "$remote" HEAD -- . ':!SETUP.md' ':!scripts/*-release.sh' ':!.github/workflows/release-builds.yml'; then
+    echo "$tag already points to another revision. Skipping publication."
+    exit 0
+  fi
 fi
 if ! gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
   gh release create "$tag" -R "$repo" --target "$sha" --title "LDSP_Horn2 $tag" \
