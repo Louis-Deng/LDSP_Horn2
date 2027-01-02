@@ -299,8 +299,14 @@ int main (int argc, char** argv)
     {
         synth->selectInstrument (id);
         check (synth->fingeringIndex() == id, "preset map");
-        constexpr float take[Instruments::count + 1] { 0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18 };
-        check (std::abs (synth->profile().mouthpieceCents - take[id]) < .001f, "Arabesque tuning");
+        constexpr float original[] { 0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18 };
+        const auto cents = Instruments::concertCents[id];
+        if (id < 16) check (cents == original[id], "changed reference bank");
+        else check (cents != 0 && std::abs (cents) <= 50, "invalid concert offset");
+        check (std::abs (synth->profile().mouthpieceCents - cents) < .001f, "concert tuning");
+        if (cents != 0)
+            check (state.getRawParameterValue ("micLeft")->load() == 36
+                   && state.getRawParameterValue ("micRight")->load() == 64, "concert microphones");
         check (std::abs (synth->profile().loss) < .001f, "preset damping");
         synth->setValue ("mouthpieceCents", 0);
         check (synth->fingeringIndex() == id, "original tuning detached map");
@@ -313,7 +319,7 @@ int main (int argc, char** argv)
         check (synth->fingeringIndex() == id && std::abs (synth->profile().mouthpieceCents - 4.3f) < .001f,
                "manual tuning recall");
         synth->selectInstrument (id);
-        check (std::abs (synth->profile().mouthpieceCents - take[id]) < .001f, "tuning reselect");
+        check (std::abs (synth->profile().mouthpieceCents - cents) < .001f, "tuning reselect");
         synth->setValue ("locks", 1);
         check (synth->fingeringIndex() == id, "lock changed map");
         synth->setValue ("locks", 0);

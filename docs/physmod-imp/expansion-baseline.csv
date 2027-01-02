@@ -1,0 +1,1457 @@
+Preset,Concert MIDI,CC11,Previous zero cents,Revised zero cents,Concert cents
+Eb alto sax,49,80,41.2,41.2,56.6
+Eb alto sax,50,80,12.2,12.2,30.9
+Eb alto sax,51,80,-2.6,-2.6,19.2
+Eb alto sax,52,80,-28.3,-28.3,-4.5
+Eb alto sax,53,80,-14.4,-14.4,14.2
+Eb alto sax,54,80,-25.8,-25.8,8.8
+Eb alto sax,55,80,-50.5,-50.5,-10.6
+Eb alto sax,56,80,-70.3,-70.3,-25.1
+Eb alto sax,57,80,-22.2,-22.2,23.6
+Eb alto sax,58,80,-49.0,-49.0,2.2
+Eb alto sax,59,80,-73.6,-73.6,-16.9
+Eb alto sax,60,80,-94.9,-94.9,-32.9
+Eb alto sax,61,80,-111.7,-111.7,-46.0
+Eb alto sax,62,80,-122.7,-122.7,-54.9
+Eb alto sax,63,80,-105.3,-105.3,-28.9
+Eb alto sax,64,80,-179.8,-179.8,-90.9
+Eb alto sax,65,80,-22.6,-22.6,24.5
+Eb alto sax,66,80,-28.7,-28.7,26.4
+Eb alto sax,67,80,-58.9,-58.9,8.2
+Eb alto sax,68,80,-72.1,-72.1,-4.2
+Eb alto sax,69,80,-60.6,-60.6,3.5
+Eb alto sax,70,80,-81.8,-81.8,-12.3
+Eb alto sax,71,80,-91.9,-91.9,-19.8
+Eb alto sax,72,80,-102.5,-102.5,-25.6
+Eb alto sax,73,80,-103.7,-103.7,-29.1
+Eb alto sax,74,80,-94.8,-94.8,-24.8
+Eb alto sax,75,80,-29.7,-29.7,32.0
+Eb alto sax,76,80,-62.9,-62.9,-3.6
+Eb alto sax,77,80,-10.0,-10.0,52.1
+Eb alto sax,78,80,7.1,7.1,62.2
+Eb alto sax,79,80,3.1,3.1,53.3
+Eb alto sax,80,80,3.0,3.0,52.1
+Bb tenor sax,44,80,85.8,85.8,103.8
+Bb tenor sax,45,80,50.7,50.7,72.2
+Bb tenor sax,46,80,17.2,17.2,43.3
+Bb tenor sax,47,80,-9.1,-9.1,22.9
+Bb tenor sax,48,80,-17.6,-17.6,22.3
+Bb tenor sax,49,80,-34.4,-34.4,15.3
+Bb tenor sax,50,80,-57.8,-57.8,1.9
+Bb tenor sax,51,80,-84.8,-84.8,-13.5
+Bb tenor sax,52,80,-19.3,-19.3,39.4
+Bb tenor sax,53,80,-56.0,-56.0,12.8
+Bb tenor sax,54,80,-82.4,-82.4,1.4
+Bb tenor sax,55,80,-104.9,-104.9,-9.1
+Bb tenor sax,56,80,-130.1,-130.1,-24.5
+Bb tenor sax,57,80,-153.2,-153.2,-37.8
+Bb tenor sax,58,80,-148.3,-148.3,-22.7
+Bb tenor sax,59,80,-187.4,-187.4,-57.7
+Bb tenor sax,60,80,-38.3,-48.2,36.5
+Bb tenor sax,61,80,-49.9,-64.5,34.3
+Bb tenor sax,62,80,-66.8,-90.5,25.9
+Bb tenor sax,63,80,-88.8,-115.6,1.5
+Bb tenor sax,64,80,-95.3,-119.1,-8.7
+Bb tenor sax,65,80,-129.6,-151.4,-39.3
+Bb tenor sax,66,80,-146.9,-170.7,-49.5
+Bb tenor sax,67,80,-172.2,-172.2,-35.8
+Bb tenor sax,68,80,-186.1,-186.1,-49.4
+Bb tenor sax,69,80,-192.0,-192.0,-59.7
+Bb tenor sax,70,80,-159.6,-159.6,-30.5
+Bb tenor sax,71,80,-182.2,-182.2,-55.5
+Bb tenor sax,72,80,-98.0,-97.7,57.1
+Bb tenor sax,73,80,-93.6,-86.3,55.9
+Bb tenor sax,74,80,-92.2,-76.4,51.4
+Bb tenor sax,75,80,-85.2,-63.4,50.1
+Bb/F tenor trombone,36,80,-197.3,-133.4,-123.6
+Bb/F tenor trombone,37,80,-208.9,-147.6,-138.0
+Bb/F tenor trombone,38,80,-215.4,-162.2,-152.6
+Bb/F tenor trombone,39,80,-217.0,-174.9,-165.3
+Bb/F tenor trombone,40,80,-65.9,-65.9,-56.2
+Bb/F tenor trombone,41,80,-77.0,-77.0,-67.2
+Bb/F tenor trombone,42,80,-86.4,-86.4,-76.5
+Bb/F tenor trombone,43,80,-94.4,-94.4,-84.5
+Bb/F tenor trombone,44,80,-99.7,-99.7,-89.7
+Bb/F tenor trombone,45,80,-101.8,-101.8,-91.8
+Bb/F tenor trombone,46,80,-101.2,-101.2,-91.3
+Bb/F tenor trombone,47,80,-1879.3,6.9,16.5
+Bb/F tenor trombone,48,80,15.5,-0.3,9.2
+Bb/F tenor trombone,49,80,8.3,-8.8,0.7
+Bb/F tenor trombone,50,80,-0.0,9.1,18.6
+Bb/F tenor trombone,51,80,-7.8,1.2,10.6
+Bb/F tenor trombone,52,80,-14.6,-6.6,2.9
+Bb/F tenor trombone,53,80,-22.2,-13.5,-4.2
+Bb/F tenor trombone,54,80,74.0,74.0,83.3
+Bb/F tenor trombone,55,80,60.1,60.1,69.3
+Bb/F tenor trombone,56,80,45.2,45.2,54.4
+Bb/F tenor trombone,57,80,30.6,30.6,39.6
+Bb/F tenor trombone,58,80,16.5,16.5,25.3
+Bb/F tenor trombone,59,80,68.3,68.3,76.8
+Bb/F tenor trombone,60,80,39.2,39.2,47.3
+Bb/F tenor trombone,61,80,5.4,5.4,13.1
+Bb/F tenor trombone,62,80,-29.0,-29.0,-21.5
+Bb/F tenor trombone,63,80,23.0,23.0,31.1
+Bb/F tenor trombone,64,80,-7.0,-7.0,1.5
+Bb/F tenor trombone,65,80,-31.8,-31.8,-22.9
+Bb/F tenor trombone,66,80,1.6,1.6,10.9
+Bb/F tenor trombone,67,80,-19.2,-19.2,-9.8
+Bb/F tenor trombone,68,80,-34.9,-34.9,-25.6
+Bb/F tenor trombone,69,80,47.6,47.6,56.6
+Bb/F tenor trombone,70,80,20.6,20.6,29.2
+Bass trombone,35,80,-196.0,-147.5,-131.8
+Bass trombone,36,80,-195.8,-147.6,-131.9
+Bass trombone,37,80,-210.5,-165.5,-149.6
+Bass trombone,38,80,-219.6,-182.2,-166.3
+Bass trombone,39,80,-219.5,-191.1,-175.3
+Bass trombone,40,80,-82.7,-82.7,-66.4
+Bass trombone,41,80,-93.9,-93.9,-77.4
+Bass trombone,42,80,-104.2,-104.2,-87.5
+Bass trombone,43,80,-111.9,-111.9,-95.0
+Bass trombone,44,80,-115.7,-115.7,-98.7
+Bass trombone,45,80,-115.7,-115.7,-98.7
+Bass trombone,46,80,-113.2,-113.2,-96.5
+Bass trombone,47,80,23.4,4.1,19.8
+Bass trombone,48,80,12.4,-4.3,11.4
+Bass trombone,49,80,4.2,-14.3,1.3
+Bass trombone,50,80,-5.7,2.9,18.4
+Bass trombone,51,80,-15.7,-7.3,8.1
+Bass trombone,52,80,-25.2,-17.6,-2.3
+Bass trombone,53,80,-34.9,-27.6,-12.3
+Bass trombone,54,80,64.9,64.9,80.0
+Bass trombone,55,80,48.7,48.7,63.7
+Bass trombone,56,80,31.6,31.6,46.5
+Bass trombone,57,80,14.8,14.8,29.5
+Bass trombone,58,80,-1.6,-1.6,12.6
+Bass trombone,59,80,54.8,54.8,69.4
+Bass trombone,60,80,26.3,26.3,40.3
+Bass trombone,61,80,-7.2,-7.2,6.0
+Bass trombone,62,80,-41.5,-41.5,-28.7
+Bass trombone,63,80,12.0,12.0,25.3
+Bass trombone,64,80,-19.6,-19.6,-5.6
+Bass trombone,65,80,-47.1,-47.1,-32.7
+Bass trombone,66,80,-10.1,-10.1,5.3
+Bass trombone,67,80,-31.5,-31.5,-16.0
+Bass trombone,68,80,-48.1,-48.1,-32.4
+Bass trombone,69,80,35.6,35.6,51.0
+Bass trombone,70,80,10.2,10.2,25.0
+F/Bb double horn,35,80,65.9,65.9,43.1
+F/Bb double horn,36,80,46.4,46.4,23.7
+F/Bb double horn,37,80,33.8,33.8,11.7
+F/Bb double horn,38,80,49.2,49.2,27.9
+F/Bb double horn,39,80,39.4,39.4,19.0
+F/Bb double horn,40,80,34.4,34.4,15.2
+F/Bb double horn,41,80,25.7,25.7,8.0
+F/Bb double horn,42,80,553.6,105.4,88.1
+F/Bb double horn,43,80,523.4,60.3,43.0
+F/Bb double horn,44,80,502.1,22.3,5.3
+F/Bb double horn,45,80,45.1,40.8,23.1
+F/Bb double horn,46,80,15.2,11.5,-7.3
+F/Bb double horn,47,80,-2.3,-6.2,-26.0
+F/Bb double horn,48,80,-15.2,-19.1,-39.2
+F/Bb double horn,49,80,-4.7,47.8,25.9
+F/Bb double horn,50,80,-3.6,46.5,24.1
+F/Bb double horn,51,80,-652.0,30.0,8.2
+F/Bb double horn,52,80,-682.6,20.3,-0.5
+F/Bb double horn,53,80,-707.9,5.6,-13.7
+F/Bb double horn,54,80,89.1,89.1,72.0
+F/Bb double horn,55,80,56.3,56.3,39.8
+F/Bb double horn,56,80,11.1,11.1,-5.1
+F/Bb double horn,57,80,-26.5,-26.5,-43.1
+F/Bb double horn,58,80,-55.2,-55.2,-73.3
+F/Bb double horn,59,80,45.9,45.9,24.9
+F/Bb double horn,60,80,15.3,15.3,-6.0
+F/Bb double horn,61,80,-14.2,-14.2,-35.7
+F/Bb double horn,62,80,-29.6,-29.6,-50.4
+F/Bb double horn,63,80,51.9,65.0,45.6
+F/Bb double horn,64,80,20.8,36.7,16.6
+F/Bb double horn,65,80,-240.4,12.0,-9.1
+F/Bb double horn,66,80,51.7,64.3,42.9
+F/Bb double horn,67,80,25.2,40.0,20.0
+F/Bb double horn,68,80,-209.2,7.0,-11.7
+F/Bb double horn,69,80,52.4,67.8,47.9
+F/Bb double horn,70,80,-141.3,41.5,20.3
+C trumpet,54,80,-8.5,-8.5,41.0
+C trumpet,55,80,-32.7,-32.7,18.8
+C trumpet,56,80,-50.5,-50.5,4.2
+C trumpet,57,80,-40.4,-40.4,13.7
+C trumpet,58,80,-46.0,-46.0,2.0
+C trumpet,59,80,-48.9,-48.9,-4.2
+C trumpet,60,80,-55.9,-55.9,-11.6
+C trumpet,61,80,108.8,86.5,131.9
+C trumpet,62,80,71.7,49.8,94.5
+C trumpet,63,80,37.5,17.0,60.4
+C trumpet,64,80,19.6,40.0,82.2
+C trumpet,65,80,-13.5,5.3,46.2
+C trumpet,66,80,-43.3,-25.7,14.3
+C trumpet,67,80,-2497.3,-56.7,-19.0
+C trumpet,68,80,24.8,24.8,61.8
+C trumpet,69,80,-13.8,-13.8,23.5
+C trumpet,70,80,-64.0,-64.0,-25.7
+C trumpet,71,80,-115.6,-115.6,-75.4
+C trumpet,72,80,-151.3,-151.3,-112.2
+C trumpet,73,80,-18.6,-18.6,25.4
+C trumpet,74,80,-72.3,-72.3,-28.3
+C trumpet,75,80,-129.1,-129.1,-84.0
+C trumpet,76,80,-170.1,-170.1,-124.3
+C trumpet,77,80,-0.7,20.7,65.3
+C trumpet,78,80,-53.5,-28.4,15.4
+C trumpet,79,80,-100.8,-81.2,-37.5
+C trumpet,80,80,-43.2,-32.7,6.5
+C trumpet,81,80,-84.7,-69.8,-28.5
+C trumpet,82,80,-122.9,-108.7,-65.0
+C trumpet,83,80,-53.9,-32.0,11.1
+C trumpet,84,80,-260.8,-52.9,-6.8
+Bb euphonium,35,80,-1071.8,108.3,103.1
+Bb euphonium,36,80,126.7,79.0,73.8
+Bb euphonium,37,80,97.6,58.7,53.7
+Bb euphonium,38,80,92.3,55.2,49.3
+Bb euphonium,39,80,74.8,41.9,36.7
+Bb euphonium,40,80,67.1,45.1,38.6
+Bb euphonium,41,80,53.8,40.0,36.4
+Bb euphonium,42,80,-3.2,9.7,5.8
+Bb euphonium,43,80,-28.3,-16.6,-20.7
+Bb euphonium,44,80,-56.0,-44.4,-49.2
+Bb euphonium,45,80,-68.0,-55.1,-60.3
+Bb euphonium,46,80,-930.2,-54.6,-60.0
+Bb euphonium,47,80,54.5,37.5,31.7
+Bb euphonium,48,80,67.9,46.5,40.2
+Bb euphonium,49,80,98.6,79.4,74.0
+Bb euphonium,50,80,83.5,99.9,95.4
+Bb euphonium,51,80,48.5,61.7,58.5
+Bb euphonium,52,80,10.8,22.3,19.5
+Bb euphonium,53,80,-641.8,-22.3,-25.3
+Bb euphonium,54,80,365.9,12.9,8.0
+Bb euphonium,55,80,15.7,-15.0,-19.6
+Bb euphonium,56,80,-13.0,-13.0,-18.8
+Bb euphonium,57,80,-37.4,-37.4,-42.4
+Bb euphonium,58,80,-57.6,-57.6,-62.2
+Bb euphonium,59,80,32.8,32.8,28.8
+Bb euphonium,60,80,-8.5,-8.5,-12.6
+Bb euphonium,61,80,-51.2,-51.2,-55.8
+Bb euphonium,62,80,-81.6,-81.6,-87.1
+Bb euphonium,63,80,32.4,62.2,58.1
+Bb euphonium,64,80,-8.2,23.8,20.2
+Bb euphonium,65,80,-259.0,-18.2,-22.6
+Bb euphonium,66,80,8.9,22.2,17.4
+Bb euphonium,67,80,-17.2,-1.4,-6.3
+Bb euphonium,68,80,-252.1,-32.6,-37.2
+Bb euphonium,69,80,23.7,37.5,33.5
+Bb euphonium,70,80,-178.3,19.9,14.1
+Bb cornet,52,80,25.6,25.6,64.0
+Bb cornet,53,80,-0.3,-0.3,38.5
+Bb cornet,54,80,-16.4,-16.4,21.4
+Bb cornet,55,80,-17.9,-17.9,18.5
+Bb cornet,56,80,-34.1,-34.1,1.0
+Bb cornet,57,80,-42.6,-42.6,-10.1
+Bb cornet,58,80,-53.6,-53.6,-21.7
+Bb cornet,59,80,104.7,104.7,139.0
+Bb cornet,60,80,66.7,66.7,99.9
+Bb cornet,61,80,34.0,34.0,67.1
+Bb cornet,62,80,13.7,13.7,45.2
+Bb cornet,63,80,-19.9,-19.9,13.7
+Bb cornet,64,80,-45.0,-45.0,-14.5
+Bb cornet,65,80,-73.5,-73.5,-45.4
+Bb cornet,66,80,28.4,28.4,58.1
+Bb cornet,67,80,-8.6,-8.6,20.6
+Bb cornet,68,80,-56.8,-56.8,-26.0
+Bb cornet,69,80,-99.3,-99.3,-71.5
+Bb cornet,70,80,-133.0,-133.0,-104.8
+Bb cornet,71,80,-20.9,0.8,34.2
+Bb cornet,72,80,-70.0,-42.3,-5.4
+Bb cornet,73,80,-115.3,-87.1,-52.9
+Bb cornet,74,80,-145.4,-127.0,-92.3
+Bb cornet,75,80,2.9,20.5,55.3
+Bb cornet,76,80,-39.7,-18.5,13.9
+Bb cornet,77,80,-80.5,-63.6,-31.9
+Bb cornet,78,80,-33.5,-23.3,8.1
+Bb cornet,79,80,-67.5,-54.0,-22.8
+Bb cornet,80,80,-102.6,-89.5,-56.8
+Bb cornet,81,80,-34.3,-19.8,10.9
+Bb cornet,82,80,-210.9,-40.8,-7.7
+Bb flugelhorn,52,80,123.0,123.0,149.6
+Bb flugelhorn,53,80,82.8,82.8,107.5
+Bb flugelhorn,54,80,45.4,45.4,67.4
+Bb flugelhorn,55,80,16.5,16.5,37.6
+Bb flugelhorn,56,80,-22.0,-22.0,0.5
+Bb flugelhorn,57,80,-53.7,-53.7,-30.9
+Bb flugelhorn,58,80,-83.2,-83.2,-59.6
+Bb flugelhorn,59,80,64.6,64.6,95.8
+Bb flugelhorn,60,80,34.4,34.4,66.4
+Bb flugelhorn,61,80,13.7,13.7,46.5
+Bb flugelhorn,62,80,8.7,8.7,40.4
+Bb flugelhorn,63,80,-10.2,-10.2,21.1
+Bb flugelhorn,64,80,-22.2,-22.2,4.8
+Bb flugelhorn,65,80,-44.2,-44.2,-19.1
+Bb flugelhorn,66,80,27.8,27.8,50.0
+Bb flugelhorn,67,80,-13.7,-13.7,8.1
+Bb flugelhorn,68,80,-62.7,-62.7,-38.4
+Bb flugelhorn,69,80,-103.2,-103.2,-77.5
+Bb flugelhorn,70,80,-130.6,-130.6,-101.5
+Bb flugelhorn,71,80,-1.3,39.0,70.4
+Bb flugelhorn,72,80,-48.2,-0.1,29.8
+Bb flugelhorn,73,80,-87.7,-41.9,-15.1
+Bb flugelhorn,74,80,-390.6,-87.3,-59.5
+Bb flugelhorn,75,80,3.0,19.6,47.4
+Bb flugelhorn,76,80,-38.5,-19.5,8.6
+Bb flugelhorn,77,80,-280.0,-56.9,-24.8
+Bb flugelhorn,78,80,-25.1,-16.8,10.7
+Bb flugelhorn,79,80,-55.6,-44.7,-21.8
+Bb flugelhorn,80,80,-293.8,-84.3,-52.5
+Bb flugelhorn,81,80,-19.9,-5.8,23.4
+Bb flugelhorn,82,80,-239.5,-27.3,7.3
+Bb baritone horn,40,80,5.7,5.7,18.3
+Bb baritone horn,41,80,-39.4,-39.4,-26.6
+Bb baritone horn,42,80,-75.6,-75.6,-63.4
+Bb baritone horn,43,80,-98.1,-98.1,-85.6
+Bb baritone horn,44,80,-128.2,-128.2,-115.0
+Bb baritone horn,45,80,-145.3,-145.3,-131.5
+Bb baritone horn,46,80,-153.3,-153.3,-138.5
+Bb baritone horn,47,80,86.0,86.0,103.6
+Bb baritone horn,48,80,63.2,63.2,80.6
+Bb baritone horn,49,80,45.7,45.7,62.8
+Bb baritone horn,50,80,39.8,39.8,56.1
+Bb baritone horn,51,80,19.1,19.1,34.2
+Bb baritone horn,52,80,-0.9,-0.9,12.3
+Bb baritone horn,53,80,-30.7,-30.7,-18.7
+Bb baritone horn,54,80,350.5,18.5,30.5
+Bb baritone horn,55,80,9.5,-15.2,-2.2
+Bb baritone horn,56,80,-24.5,-24.5,-9.9
+Bb baritone horn,57,80,-51.3,-51.3,-36.0
+Bb baritone horn,58,80,-73.5,-73.5,-58.7
+Bb baritone horn,59,80,252.2,-0.4,13.8
+Bb baritone horn,60,80,-18.9,-45.7,-31.6
+Bb baritone horn,61,80,-57.9,-87.7,-73.1
+Bb baritone horn,62,80,-93.9,-111.9,-97.3
+Bb baritone horn,63,80,21.0,21.0,36.2
+Bb baritone horn,64,80,-13.0,-13.0,2.0
+Bb baritone horn,65,80,-48.4,-48.4,-34.2
+Bb baritone horn,66,80,7.7,7.7,22.1
+Bb baritone horn,67,80,-22.1,-22.1,-7.1
+Bb baritone horn,68,80,-55.6,-55.6,-40.3
+Bb baritone horn,69,80,19.3,19.3,33.9
+Bb baritone horn,70,80,-14.0,-14.0,1.3
+CC contrabass tuba,25,80,,276.0,252.3
+CC contrabass tuba,26,80,,233.8,210.7
+CC contrabass tuba,27,80,218.7,180.2,158.9
+CC contrabass tuba,28,80,157.3,130.7,110.4
+CC contrabass tuba,29,80,99.5,79.2,59.7
+CC contrabass tuba,30,80,85.7,68.3,54.3
+CC contrabass tuba,31,80,29.5,19.2,1.9
+CC contrabass tuba,32,80,-18.2,-8.4,-27.3
+CC contrabass tuba,33,80,-40.1,-29.2,-51.7
+CC contrabass tuba,34,80,-60.2,-48.3,-74.2
+CC contrabass tuba,35,80,-50.0,-39.4,-70.3
+CC contrabass tuba,36,80,-1200.7,0.6,-40.4
+CC contrabass tuba,37,80,182.8,146.3,113.8
+CC contrabass tuba,38,80,162.4,122.8,91.3
+CC contrabass tuba,39,80,155.5,130.0,105.4
+CC contrabass tuba,40,80,121.0,141.9,123.5
+CC contrabass tuba,41,80,66.4,84.8,69.4
+CC contrabass tuba,42,80,8.8,28.9,14.0
+CC contrabass tuba,43,80,-510.0,-20.8,-37.3
+CC contrabass tuba,44,80,55.2,55.2,27.8
+CC contrabass tuba,45,80,45.3,45.3,18.7
+CC contrabass tuba,46,80,20.0,20.0,-5.8
+CC contrabass tuba,47,80,-22.1,-22.1,-41.8
+CC contrabass tuba,48,80,-62.3,-62.3,-81.5
+CC contrabass tuba,49,80,33.9,33.9,9.7
+CC contrabass tuba,50,80,8.1,8.1,-19.7
+CC contrabass tuba,51,80,-27.9,-27.9,-57.2
+CC contrabass tuba,52,80,-46.9,-46.9,-76.5
+CC contrabass tuba,53,80,53.6,67.1,47.7
+CC contrabass tuba,54,80,8.1,26.0,3.6
+CC contrabass tuba,55,80,-26.7,-9.4,-35.7
+CC contrabass tuba,56,80,33.1,51.3,27.3
+CC contrabass tuba,57,80,-5.2,12.7,-7.1
+CC contrabass tuba,58,80,-224.7,-30.6,-52.4
+CC contrabass tuba,59,80,58.7,73.6,45.6
+CC contrabass tuba,60,80,30.0,42.2,20.3
+F bass tuba,30,80,308.0,250.7,239.4
+F bass tuba,31,80,270.0,223.3,212.4
+F bass tuba,32,80,222.0,184.8,174.7
+F bass tuba,33,80,179.2,150.8,141.0
+F bass tuba,34,80,133.4,111.6,102.6
+F bass tuba,35,80,123.2,108.2,100.0
+F bass tuba,36,80,79.7,67.5,59.4
+F bass tuba,37,80,39.6,47.2,39.9
+F bass tuba,38,80,11.8,18.9,11.3
+F bass tuba,39,80,-19.2,-12.0,-19.7
+F bass tuba,40,80,-33.3,-26.0,-36.3
+F bass tuba,41,80,-872.2,-29.6,-39.8
+F bass tuba,42,80,106.9,79.6,68.0
+F bass tuba,43,80,80.3,51.8,39.9
+F bass tuba,44,80,83.0,63.4,53.1
+F bass tuba,45,80,64.7,82.5,74.0
+F bass tuba,46,80,25.7,42.2,35.9
+F bass tuba,47,80,-19.1,-1.6,-8.8
+F bass tuba,48,80,-616.4,-55.0,-60.7
+F bass tuba,49,80,14.0,10.3,1.8
+F bass tuba,50,80,-5.6,-13.1,-22.5
+F bass tuba,51,80,-51.9,-62.0,-71.5
+F bass tuba,52,80,-82.0,-88.3,-99.9
+F bass tuba,53,80,-100.6,-104.0,-113.5
+F bass tuba,54,80,37.1,37.1,27.9
+F bass tuba,55,80,-5.3,-5.3,-13.8
+F bass tuba,56,80,-49.5,-49.5,-60.2
+F bass tuba,57,80,-85.2,-85.2,-95.2
+F bass tuba,58,80,39.9,52.7,44.2
+F bass tuba,59,80,0.5,15.2,5.9
+F bass tuba,60,80,-252.1,-27.0,-35.6
+F bass tuba,61,80,-2.1,10.7,1.3
+F bass tuba,62,80,-27.1,-11.4,-22.4
+F bass tuba,63,80,-262.5,-38.2,-48.0
+F bass tuba,64,80,30.3,42.9,31.6
+F bass tuba,65,80,8.0,20.9,10.5
+Eb bass tuba,28,80,295.4,218.5,197.1
+Eb bass tuba,29,80,247.8,185.9,164.9
+Eb bass tuba,30,80,213.1,164.9,144.4
+Eb bass tuba,31,80,190.2,158.6,139.3
+Eb bass tuba,32,80,157.7,134.0,116.7
+Eb bass tuba,33,80,127.5,110.2,94.8
+Eb bass tuba,34,80,92.9,79.2,65.4
+Eb bass tuba,35,80,39.0,48.9,36.5
+Eb bass tuba,36,80,-2.5,6.8,-6.1
+Eb bass tuba,37,80,-46.0,-35.9,-50.6
+Eb bass tuba,38,80,-767.9,-58.1,-75.8
+Eb bass tuba,39,80,-783.7,-67.0,-88.3
+Eb bass tuba,40,80,84.5,54.6,29.7
+Eb bass tuba,41,80,92.9,56.4,31.2
+Eb bass tuba,42,80,106.3,78.9,55.2
+Eb bass tuba,43,80,94.2,117.9,98.4
+Eb bass tuba,44,80,60.8,79.0,63.3
+Eb bass tuba,45,80,15.8,34.6,21.8
+Eb bass tuba,46,80,-608.2,-20.2,-32.5
+Eb bass tuba,47,80,28.0,28.0,10.9
+Eb bass tuba,48,80,8.3,8.3,-12.3
+Eb bass tuba,49,80,-32.9,-32.9,-53.9
+Eb bass tuba,50,80,-61.0,-61.0,-83.1
+Eb bass tuba,51,80,-75.0,-75.0,-96.3
+Eb bass tuba,52,80,43.1,43.1,26.3
+Eb bass tuba,53,80,-1.2,-1.2,-19.4
+Eb bass tuba,54,80,-47.3,-47.3,-66.3
+Eb bass tuba,55,80,-78.9,-78.9,-100.1
+Eb bass tuba,56,80,51.6,67.1,47.9
+Eb bass tuba,57,80,14.0,30.1,12.8
+Eb bass tuba,58,80,-246.1,-14.0,-30.3
+Eb bass tuba,59,80,17.3,29.2,8.9
+Eb bass tuba,60,80,-6.2,9.2,-11.9
+Eb bass tuba,61,80,-243.8,-20.6,-38.5
+Eb bass tuba,62,80,44.5,56.4,35.7
+Eb bass tuba,63,80,23.6,37.3,16.8
+Oboe d'amore in A,56,80,116.4,116.4,115.2
+Oboe d'amore in A,57,80,43.0,43.0,42.2
+Oboe d'amore in A,58,80,-32.8,-32.8,-34.2
+Oboe d'amore in A,59,80,-93.7,-93.7,-95.4
+Oboe d'amore in A,60,80,-129.7,-129.7,-125.9
+Oboe d'amore in A,61,80,-149.8,-149.8,-149.8
+Oboe d'amore in A,62,80,-144.7,-144.7,-143.0
+Oboe d'amore in A,63,80,-65.0,-84.3,-82.3
+Oboe d'amore in A,64,80,-72.7,-69.9,-67.2
+Oboe d'amore in A,65,80,-64.2,-64.6,-61.0
+Oboe d'amore in A,66,80,-77.4,-79.0,-74.7
+Oboe d'amore in A,67,80,-62.6,-67.2,-61.7
+Oboe d'amore in A,68,80,-65.8,-71.2,-71.0
+Oboe d'amore in A,69,80,-75.4,-83.6,-82.0
+Oboe d'amore in A,70,80,99.4,72.2,76.4
+Oboe d'amore in A,71,80,20.0,1.8,5.7
+Oboe d'amore in A,72,80,-29.3,-52.0,-44.3
+Oboe d'amore in A,73,80,636.6,-7.6,-5.5
+Oboe d'amore in A,74,80,14.6,-37.0,-33.3
+Oboe d'amore in A,75,80,-14.0,-57.4,-52.1
+Oboe d'amore in A,76,80,-24.9,-64.4,-58.2
+Oboe d'amore in A,77,80,-26.9,-64.9,-56.6
+Oboe d'amore in A,78,80,-1.8,-43.7,-31.6
+Oboe d'amore in A,79,80,10.5,-29.3,-13.6
+Oboe d'amore in A,80,80,1.8,-31.9,-22.5
+Oboe d'amore in A,81,80,-4.0,-36.9,-25.2
+Oboe d'amore in A,82,80,101.7,101.7,114.8
+Oboe d'amore in A,83,80,96.0,96.0,103.0
+Oboe d'amore in A,84,80,70.3,70.3,80.3
+Oboe d'amore in A,85,80,55.7,55.7,75.5
+Oboe d'amore in A,86,80,40.2,40.2,51.5
+Oboe d'amore in A,87,80,31.5,31.5,44.1
+Eb alto trombone,45,80,-55.8,-55.8,-66.8
+Eb alto trombone,46,80,-68.3,-68.3,-79.3
+Eb alto trombone,47,80,-79.3,-79.3,-90.4
+Eb alto trombone,48,80,-89.0,-89.0,-100.2
+Eb alto trombone,49,80,-96.5,-96.5,-107.8
+Eb alto trombone,50,80,-101.2,-101.2,-112.5
+Eb alto trombone,51,80,-102.9,-102.9,-114.2
+Eb alto trombone,52,80,40.1,24.9,14.6
+Eb alto trombone,53,80,33.7,16.3,6.0
+Eb alto trombone,54,80,25.3,6.6,-3.6
+Eb alto trombone,55,80,15.2,30.0,19.9
+Eb alto trombone,56,80,4.3,18.4,8.5
+Eb alto trombone,57,80,-6.8,6.4,-3.4
+Eb alto trombone,58,80,-1918.5,-6.1,-15.7
+Eb alto trombone,59,80,78.5,78.5,68.2
+Eb alto trombone,60,80,59.0,59.0,48.8
+Eb alto trombone,61,80,38.0,38.0,28.0
+Eb alto trombone,62,80,15.4,15.4,5.7
+Eb alto trombone,63,80,-6.4,-6.4,-15.9
+Eb alto trombone,64,80,46.9,46.9,37.9
+Eb alto trombone,65,80,13.2,13.2,4.4
+Eb alto trombone,66,80,-23.5,-23.5,-32.2
+Eb alto trombone,67,80,-55.5,-55.5,-64.2
+Eb alto trombone,68,80,35.6,35.6,26.2
+Eb alto trombone,69,80,7.2,7.2,-2.4
+Eb alto trombone,70,80,-21.1,-21.1,-30.8
+Eb alto trombone,71,80,28.4,28.4,17.9
+Eb alto trombone,72,80,7.9,7.9,-2.5
+Eb alto trombone,73,80,-19.1,-19.1,-29.4
+Eb alto trombone,74,80,51.6,51.6,42.3
+Eb alto trombone,75,80,20.6,20.6,11.7
+F contrabass trombone,29,80,-209.3,-184.9,-163.7
+F contrabass trombone,30,80,-226.7,-201.1,-179.4
+F contrabass trombone,31,80,-238.3,-215.6,-194.5
+F contrabass trombone,32,80,-248.8,-231.2,-209.9
+F contrabass trombone,33,80,-253.2,-239.9,-218.6
+F contrabass trombone,34,80,-232.8,-223.5,-202.5
+F contrabass trombone,35,80,-231.9,-225.1,-204.0
+F contrabass trombone,36,80,-124.4,-124.4,-102.8
+F contrabass trombone,37,80,-138.6,-138.6,-117.2
+F contrabass trombone,38,80,-147.9,-147.9,-126.0
+F contrabass trombone,39,80,-151.8,-151.8,-129.8
+F contrabass trombone,40,80,-152.5,-152.5,-131.1
+F contrabass trombone,41,80,-152.8,-152.8,-131.7
+F contrabass trombone,42,80,-9.7,-25.5,-3.8
+F contrabass trombone,43,80,-18.0,-34.5,-14.1
+F contrabass trombone,44,80,-30.1,-48.0,-27.5
+F contrabass trombone,45,80,-43.0,-26.3,-5.6
+F contrabass trombone,46,80,-53.7,-37.5,-16.3
+F contrabass trombone,47,80,-60.5,-46.6,-24.9
+F contrabass trombone,48,80,-69.3,-52.0,-30.0
+F contrabass trombone,49,80,61.0,61.0,82.3
+F contrabass trombone,50,80,52.8,52.8,74.3
+F contrabass trombone,51,80,44.2,44.2,65.8
+F contrabass trombone,52,80,37.4,37.4,58.6
+F contrabass trombone,53,80,29.5,29.5,49.4
+F contrabass trombone,54,80,88.3,88.3,110.9
+F contrabass trombone,55,80,58.1,58.1,75.6
+F contrabass trombone,56,80,20.4,20.4,36.4
+F contrabass trombone,57,80,-19.9,-19.9,-4.5
+F contrabass trombone,58,80,22.6,22.6,40.9
+F contrabass trombone,59,80,-2.0,-2.0,18.4
+F contrabass trombone,60,80,-23.3,-23.3,-2.0
+F contrabass trombone,61,80,7.7,7.7,27.8
+F contrabass trombone,62,80,-10.2,-10.2,9.2
+F contrabass trombone,63,80,-31.0,-31.0,-12.6
+F contrabass trombone,64,80,33.1,33.1,52.9
+F contrabass trombone,65,80,9.2,9.2,29.7
+Bb/A piccolo trumpet,60,80,793.2,68.0,122.0
+Bb/A piccolo trumpet,61,80,758.5,40.2,95.6
+Bb/A piccolo trumpet,62,80,49.1,3.8,60.8
+Bb/A piccolo trumpet,63,80,18.3,-24.4,31.8
+Bb/A piccolo trumpet,64,80,-14.0,-52.4,0.6
+Bb/A piccolo trumpet,65,80,-21.7,-21.7,29.2
+Bb/A piccolo trumpet,66,80,-36.4,-36.4,10.8
+Bb/A piccolo trumpet,67,80,-63.9,-63.9,-18.6
+Bb/A piccolo trumpet,68,80,-86.5,-86.5,-43.2
+Bb/A piccolo trumpet,69,80,-111.9,-111.9,-68.4
+Bb/A piccolo trumpet,70,80,-131.8,-131.8,-92.5
+Bb/A piccolo trumpet,71,80,51.5,51.5,96.8
+Bb/A piccolo trumpet,72,80,2.2,2.2,47.0
+Bb/A piccolo trumpet,73,80,-28.8,-28.8,13.3
+Bb/A piccolo trumpet,74,80,-65.4,-35.7,5.6
+Bb/A piccolo trumpet,75,80,-107.1,-80.7,-40.2
+Bb/A piccolo trumpet,76,80,-152.2,-123.8,-85.4
+Bb/A piccolo trumpet,77,80,-656.4,-166.4,-129.1
+Bb/A piccolo trumpet,78,80,-35.1,-12.0,26.8
+Bb/A piccolo trumpet,79,80,-79.1,-52.3,-12.0
+Bb/A piccolo trumpet,80,80,-129.7,-99.2,-59.0
+Bb/A piccolo trumpet,81,80,-173.6,-146.6,-102.2
+Bb/A piccolo trumpet,82,80,-514.8,-185.0,-144.3
+Bb/A piccolo trumpet,83,80,-68.6,-0.9,10.7
+Bb/A piccolo trumpet,84,80,-120.3,-81.4,-36.5
+Bb/A piccolo trumpet,85,80,-164.5,-127.2,-78.4
+Bb/A piccolo trumpet,86,80,-444.9,-164.3,-117.7
+Bb/A piccolo trumpet,87,80,-64.2,-48.2,-4.5
+Bb/A piccolo trumpet,88,80,-94.9,-68.4,-21.1
+Bb/A piccolo trumpet,89,80,-375.0,-91.9,-52.7
+Bb/A piccolo trumpet,90,80,-123.3,-35.1,-15.3
+Bb/A piccolo trumpet,91,80,,-75.9,-28.8
+Bb/A piccolo trumpet,92,80,-399.8,-84.1,-51.5
+Bb/A piccolo trumpet,93,80,,-272.8,-225.7
+Bb/A piccolo trumpet,94,80,,-280.8,-246.0
+D trumpet,56,80,5.7,5.7,53.6
+D trumpet,57,80,-21.1,-21.1,27.4
+D trumpet,58,80,-31.4,-31.4,16.1
+D trumpet,59,80,-27.5,-27.5,16.7
+D trumpet,60,80,-44.7,-44.7,-2.5
+D trumpet,61,80,-48.4,-48.4,-8.4
+D trumpet,62,80,-63.1,-63.1,-23.6
+D trumpet,63,80,507.4,97.8,139.5
+D trumpet,64,80,80.5,55.3,95.4
+D trumpet,65,80,47.5,22.6,61.2
+D trumpet,66,80,22.1,22.1,59.4
+D trumpet,67,80,-17.3,-17.3,18.9
+D trumpet,68,80,-45.7,-45.7,-11.0
+D trumpet,69,80,-83.7,-83.7,-49.5
+D trumpet,70,80,29.2,29.2,64.1
+D trumpet,71,80,-12.3,-12.3,22.6
+D trumpet,72,80,-64.0,-64.0,-29.3
+D trumpet,73,80,-110.4,-110.4,-75.5
+D trumpet,74,80,-154.5,-154.5,-118.0
+D trumpet,75,80,-5.9,-5.9,34.2
+D trumpet,76,80,-55.8,-55.8,-16.1
+D trumpet,77,80,-109.5,-109.5,-69.3
+D trumpet,78,80,-160.0,-160.0,-118.4
+D trumpet,79,80,7.8,25.5,65.4
+D trumpet,80,80,-37.7,-15.1,24.3
+D trumpet,81,80,-90.6,-70.0,-30.3
+D trumpet,82,80,-53.4,-48.0,-12.6
+D trumpet,83,80,-82.8,-76.1,-38.6
+D trumpet,84,80,-120.6,-112.2,-72.1
+D trumpet,85,80,-50.5,-30.1,10.1
+D trumpet,86,80,-271.4,-49.7,-7.8
+Eb trumpet,57,80,2.9,2.9,60.7
+Eb trumpet,58,80,-17.6,-17.6,38.4
+Eb trumpet,59,80,-34.1,-34.1,18.9
+Eb trumpet,60,80,-35.7,-35.7,14.0
+Eb trumpet,61,80,-52.3,-52.3,-3.8
+Eb trumpet,62,80,-64.4,-64.4,-16.7
+Eb trumpet,63,80,-74.4,-74.4,-30.4
+Eb trumpet,64,80,98.8,98.8,147.4
+Eb trumpet,65,80,57.3,57.3,103.4
+Eb trumpet,66,80,17.3,17.3,61.9
+Eb trumpet,67,80,-11.1,11.8,55.2
+Eb trumpet,68,80,-49.4,-28.7,14.3
+Eb trumpet,69,80,-84.6,-65.2,-22.9
+Eb trumpet,70,80,-625.4,-101.2,-64.4
+Eb trumpet,71,80,-15.9,16.0,57.1
+Eb trumpet,72,80,-59.9,-25.9,16.4
+Eb trumpet,73,80,-113.8,-75.9,-32.1
+Eb trumpet,74,80,-155.5,-125.2,-80.2
+Eb trumpet,75,80,-488.8,-164.3,-121.4
+Eb trumpet,76,80,-52.1,-4.6,44.2
+Eb trumpet,77,80,-112.1,-51.7,-2.8
+Eb trumpet,78,80,-160.7,-107.0,-57.6
+Eb trumpet,79,80,-419.6,-154.7,-106.3
+Eb trumpet,80,80,-40.4,10.9,58.0
+Eb trumpet,81,80,-91.0,-38.6,7.7
+Eb trumpet,82,80,-311.3,-87.3,-42.0
+Eb trumpet,83,80,-86.7,-66.6,-21.7
+Eb trumpet,84,80,-121.3,-96.7,-49.8
+Eb trumpet,85,80,-345.2,-122.1,-112.2
+Eb trumpet,86,80,-272.6,-37.6,12.6
+Eb trumpet,87,80,-295.0,-48.1,-0.9
+Bb bass trumpet,40,80,-27.0,-27.0,-19.0
+Bb bass trumpet,41,80,-56.1,-56.1,-47.8
+Bb bass trumpet,42,80,-75.1,-75.1,-66.7
+Bb bass trumpet,43,80,-73.8,-73.8,-65.2
+Bb bass trumpet,44,80,-82.3,-82.3,-73.7
+Bb bass trumpet,45,80,-78.0,-78.0,-69.1
+Bb bass trumpet,46,80,-70.9,-70.9,-62.7
+Bb bass trumpet,47,80,120.6,120.6,129.1
+Bb bass trumpet,48,80,93.1,93.1,101.5
+Bb bass trumpet,49,80,70.4,70.4,78.7
+Bb bass trumpet,50,80,63.1,63.1,71.4
+Bb bass trumpet,51,80,44.4,44.4,52.4
+Bb bass trumpet,52,80,34.0,34.0,42.4
+Bb bass trumpet,53,80,20.9,20.9,25.9
+Bb bass trumpet,54,80,98.4,98.4,104.5
+Bb bass trumpet,55,80,69.6,69.6,75.7
+Bb bass trumpet,56,80,28.0,28.0,33.7
+Bb bass trumpet,57,80,-10.4,-10.4,-3.1
+Bb bass trumpet,58,80,-45.1,-45.1,-43.9
+Bb bass trumpet,59,80,31.1,31.1,37.8
+Bb bass trumpet,60,80,-6.9,-6.9,-0.0
+Bb bass trumpet,61,80,-47.7,-47.7,-39.6
+Bb bass trumpet,62,80,-82.3,-82.3,-78.0
+Bb bass trumpet,63,80,20.8,20.8,28.7
+Bb bass trumpet,64,80,-12.9,-12.9,-4.2
+Bb bass trumpet,65,80,-37.4,-37.4,-32.1
+Bb bass trumpet,66,80,20.9,20.9,28.5
+Bb bass trumpet,67,80,-7.6,-7.6,0.7
+Bb bass trumpet,68,80,-38.5,-38.5,-34.4
+Bb bass trumpet,69,80,34.9,34.9,43.2
+Bb bass trumpet,70,80,2.1,2.1,6.1
+Eb soprano cornet,57,80,42.5,42.5,94.8
+Eb soprano cornet,58,80,14.3,14.3,65.0
+Eb soprano cornet,59,80,-7.5,-7.5,41.2
+Eb soprano cornet,60,80,-16.2,-16.2,30.2
+Eb soprano cornet,61,80,-39.7,-39.7,4.4
+Eb soprano cornet,62,80,-55.6,-55.6,-14.5
+Eb soprano cornet,63,80,-77.2,-77.2,-36.4
+Eb soprano cornet,64,80,79.6,79.6,125.8
+Eb soprano cornet,65,80,36.2,36.2,82.4
+Eb soprano cornet,66,80,-1.2,-1.2,44.8
+Eb soprano cornet,67,80,-26.3,-5.1,40.1
+Eb soprano cornet,68,80,-63.8,-42.3,1.7
+Eb soprano cornet,69,80,-100.4,-72.7,-31.6
+Eb soprano cornet,70,80,-137.0,-115.5,-74.0
+Eb soprano cornet,71,80,-11.4,20.9,65.8
+Eb soprano cornet,72,80,-50.9,-17.5,26.0
+Eb soprano cornet,73,80,-104.3,-66.9,-24.4
+Eb soprano cornet,74,80,-141.3,-113.0,-71.7
+Eb soprano cornet,75,80,-494.4,-155.9,-112.3
+Eb soprano cornet,76,80,-47.4,0.1,49.3
+Eb soprano cornet,77,80,-106.4,-48.2,1.0
+Eb soprano cornet,78,80,-148.6,-98.3,-49.5
+Eb soprano cornet,79,80,-416.6,-142.9,-93.1
+Eb soprano cornet,80,80,-29.6,20.1,66.1
+Eb soprano cornet,81,80,-74.4,-25.1,19.3
+Eb soprano cornet,82,80,-304.6,-76.5,-31.4
+Eb soprano cornet,83,80,-74.8,-52.2,-9.0
+Eb soprano cornet,84,80,-106.8,-78.7,-35.2
+Eb soprano cornet,85,80,-330.7,-113.2,-68.3
+Eb soprano cornet,86,80,-253.2,-23.3,21.7
+Eb soprano cornet,87,80,-282.9,-47.5,-6.8
+Eb tenor horn,45,80,94.1,94.1,80.6
+Eb tenor horn,46,80,55.0,55.0,41.9
+Eb tenor horn,47,80,21.2,21.2,8.6
+Eb tenor horn,48,80,-0.1,-0.1,-12.6
+Eb tenor horn,49,80,-30.5,-30.5,-42.9
+Eb tenor horn,50,80,-50.0,-50.0,-62.4
+Eb tenor horn,51,80,-64.6,-64.6,-78.0
+Eb tenor horn,52,80,88.3,68.6,52.7
+Eb tenor horn,53,80,61.1,41.0,24.3
+Eb tenor horn,54,80,41.1,22.1,5.8
+Eb tenor horn,55,80,36.7,54.9,38.8
+Eb tenor horn,56,80,19.0,34.3,19.3
+Eb tenor horn,57,80,3.6,17.0,4.1
+Eb tenor horn,58,80,-676.0,-10.9,-22.7
+Eb tenor horn,59,80,34.8,34.8,23.7
+Eb tenor horn,60,80,-5.2,-5.2,-17.7
+Eb tenor horn,61,80,-51.9,-51.9,-64.0
+Eb tenor horn,62,80,-84.1,-84.1,-96.7
+Eb tenor horn,63,80,-103.3,-103.3,-118.1
+Eb tenor horn,64,80,-0.4,33.3,18.6
+Eb tenor horn,65,80,-46.3,-5.6,-19.5
+Eb tenor horn,66,80,-84.6,-45.4,-58.7
+Eb tenor horn,67,80,-385.9,-87.2,-100.9
+Eb tenor horn,68,80,6.8,51.1,35.5
+Eb tenor horn,69,80,-27.4,26.3,11.6
+Eb tenor horn,70,80,-287.3,-8.2,-22.0
+Eb tenor horn,71,80,-0.9,12.4,-1.1
+Eb tenor horn,72,80,-40.2,-24.1,-37.4
+Eb tenor horn,73,80,-253.0,-59.0,-73.0
+Eb tenor horn,74,80,11.6,40.7,25.9
+Eb tenor horn,75,80,-192.6,5.8,-7.4
+Compensating BBb tuba,23,80,,248.8,233.3
+Compensating BBb tuba,24,80,,214.8,200.0
+Compensating BBb tuba,25,80,,185.2,171.2
+Compensating BBb tuba,26,80,524.1,162.6,150.7
+Compensating BBb tuba,27,80,,122.0,111.5
+Compensating BBb tuba,28,80,,95.0,84.1
+Compensating BBb tuba,29,80,51.2,43.9,31.4
+Compensating BBb tuba,30,80,-2.3,10.6,1.6
+Compensating BBb tuba,31,80,-33.7,-22.0,-34.7
+Compensating BBb tuba,32,80,-59.8,-47.6,-61.9
+Compensating BBb tuba,33,80,-58.0,-46.9,-64.7
+Compensating BBb tuba,34,80,-29.1,-16.5,-38.5
+Compensating BBb tuba,35,80,308.5,110.5,89.4
+Compensating BBb tuba,36,80,156.6,118.6,98.4
+Compensating BBb tuba,37,80,154.4,127.0,112.2
+Compensating BBb tuba,38,80,118.5,122.4,112.2
+Compensating BBb tuba,39,80,64.3,67.4,57.3
+Compensating BBb tuba,40,80,5.8,10.6,1.3
+Compensating BBb tuba,41,80,-58.4,-47.3,-55.8
+Compensating BBb tuba,42,80,40.4,32.2,15.6
+Compensating BBb tuba,43,80,34.8,23.7,7.0
+Compensating BBb tuba,44,80,12.9,1.2,-14.6
+Compensating BBb tuba,45,80,-20.6,-38.9,-52.3
+Compensating BBb tuba,46,80,-61.9,-67.5,-81.0
+Compensating BBb tuba,47,80,33.3,23.4,8.7
+Compensating BBb tuba,48,80,3.7,-9.7,-25.0
+Compensating BBb tuba,49,80,-30.7,-47.2,-64.4
+Compensating BBb tuba,50,80,-54.2,-62.2,-79.1
+Compensating BBb tuba,51,80,50.1,50.1,38.3
+Compensating BBb tuba,52,80,7.0,7.0,-6.1
+Compensating BBb tuba,53,80,-31.2,-31.2,-46.1
+Compensating BBb tuba,54,80,23.3,36.7,22.7
+Compensating BBb tuba,55,80,-13.2,1.5,-11.2
+Compensating BBb tuba,56,80,-234.6,-38.7,-52.0
+Compensating BBb tuba,57,80,56.9,69.5,53.8
+Compensating BBb tuba,58,80,26.5,39.1,26.5
+Eb baritone sax,36,80,89.7,91.4,92.0
+Eb baritone sax,37,80,78.3,78.7,79.5
+Eb baritone sax,38,80,67.0,65.2,66.0
+Eb baritone sax,39,80,49.9,47.9,49.0
+Eb baritone sax,40,80,24.7,27.4,28.8
+Eb baritone sax,41,80,36.3,21.3,23.1
+Eb baritone sax,42,80,38.4,6.4,8.6
+Eb baritone sax,43,80,26.1,-17.2,-15.9
+Eb baritone sax,44,80,27.7,-30.9,-28.2
+Eb baritone sax,45,80,74.0,74.0,76.1
+Eb baritone sax,46,80,47.0,47.0,49.5
+Eb baritone sax,47,80,21.5,21.5,24.6
+Eb baritone sax,48,80,5.6,5.6,9.1
+Eb baritone sax,49,80,-10.0,-10.0,-5.9
+Eb baritone sax,50,80,-39.7,-39.7,-35.6
+Eb baritone sax,51,80,-27.5,-27.5,-23.4
+Eb baritone sax,52,80,-30.8,-30.8,-26.3
+Eb baritone sax,53,80,28.2,28.2,31.5
+Eb baritone sax,54,80,24.1,24.1,26.8
+Eb baritone sax,55,80,-2.4,-2.4,0.8
+Eb baritone sax,56,80,-14.5,-14.5,-10.6
+Eb baritone sax,57,80,-14.8,-14.8,-10.6
+Eb baritone sax,58,80,-31.2,-31.2,-27.0
+Eb baritone sax,59,80,-38.6,-38.6,-34.8
+Eb baritone sax,60,80,-20.2,-20.2,-15.4
+Eb baritone sax,61,80,-31.4,-31.4,-28.0
+Eb baritone sax,62,80,-54.6,-54.6,-50.8
+Eb baritone sax,63,80,-19.5,-19.5,-16.0
+Eb baritone sax,64,80,1.0,1.0,4.3
+Eb baritone sax,65,80,146.2,146.2,150.6
+Eb baritone sax,66,80,156.3,156.3,160.1
+Eb baritone sax,67,80,171.6,171.6,174.8
+Eb baritone sax,68,80,190.8,190.8,193.5
+A clarinet,49,80,22.9,22.9,24.1
+A clarinet,50,80,15.2,15.2,16.3
+A clarinet,51,80,24.6,24.6,25.7
+A clarinet,52,80,36.4,36.4,38.3
+A clarinet,53,80,27.6,27.6,29.8
+A clarinet,54,80,22.8,22.8,24.7
+A clarinet,55,80,6.6,6.6,9.3
+A clarinet,56,80,6.4,6.4,9.1
+A clarinet,57,80,-1.6,-1.6,1.6
+A clarinet,58,80,-16.1,-16.1,-12.6
+A clarinet,59,80,-32.8,-32.8,-29.0
+A clarinet,60,80,-17.1,-17.1,-13.1
+A clarinet,61,80,-0.1,-0.1,4.5
+A clarinet,62,80,-1.5,-1.5,3.4
+A clarinet,63,80,15.8,15.8,21.1
+A clarinet,64,80,-29.9,-29.9,-24.1
+A clarinet,65,80,-20.6,-20.6,-14.3
+A clarinet,66,80,28.4,28.4,36.1
+A clarinet,67,80,-9.8,-9.8,-1.6
+A clarinet,68,80,-9.8,-9.8,-6.6
+A clarinet,69,80,-16.2,-16.2,-13.1
+A clarinet,70,80,-13.6,-13.6,-10.6
+A clarinet,71,80,-1.7,-1.7,2.0
+A clarinet,72,80,-7.8,-7.8,-3.9
+A clarinet,73,80,-6.7,-6.7,-2.5
+A clarinet,74,80,-13.0,-13.0,-8.8
+A clarinet,75,80,-4.7,-4.7,-0.5
+A clarinet,76,80,-2.9,-2.9,1.3
+A clarinet,77,80,-11.3,-11.3,-6.9
+A clarinet,78,80,-16.2,-16.2,-11.7
+A clarinet,79,80,15.0,15.0,19.4
+A clarinet,80,80,40.4,40.4,44.5
+A clarinet,81,80,49.4,49.4,53.3
+Eb clarinet,55,80,31.4,31.4,43.2
+Eb clarinet,56,80,18.5,18.5,31.8
+Eb clarinet,57,80,35.4,35.4,45.4
+Eb clarinet,58,80,44.3,44.3,54.3
+Eb clarinet,59,80,36.8,36.8,47.8
+Eb clarinet,60,80,26.4,26.4,37.0
+Eb clarinet,61,80,10.0,10.0,21.7
+Eb clarinet,62,80,8.0,8.0,19.7
+Eb clarinet,63,80,12.3,12.3,14.7
+Eb clarinet,64,80,-16.5,-16.5,-8.6
+Eb clarinet,65,80,-30.5,-30.5,-19.8
+Eb clarinet,66,80,-13.7,-13.7,-32.4
+Eb clarinet,67,80,-8.2,-8.2,-10.5
+Eb clarinet,68,80,-17.6,-17.6,-11.7
+Eb clarinet,69,80,4.0,4.0,14.1
+Eb clarinet,70,80,-38.6,-38.6,-25.3
+Eb clarinet,71,80,-32.8,-32.8,-16.7
+Eb clarinet,72,80,13.2,13.2,30.8
+Eb clarinet,73,80,-31.1,-31.1,-12.7
+Eb clarinet,74,80,-12.3,-12.3,-2.7
+Eb clarinet,75,80,-21.4,-21.4,-9.8
+Eb clarinet,76,80,-10.6,-10.6,-2.2
+Eb clarinet,77,80,-3.8,-3.8,4.8
+Eb clarinet,78,80,-9.5,-9.5,-0.3
+Eb clarinet,79,80,-17.8,-17.8,-7.7
+Eb clarinet,80,80,-27.1,-27.1,-16.3
+Eb clarinet,81,80,-25.0,-25.0,-13.6
+Eb clarinet,82,80,-8.0,-8.0,-7.7
+Eb clarinet,83,80,-35.4,-35.4,-29.3
+Eb clarinet,84,80,-41.9,-41.9,-32.9
+Eb clarinet,85,80,-14.3,-14.3,-32.8
+Eb clarinet,86,80,-7.9,-7.9,-14.9
+Eb clarinet,87,80,-11.8,-11.8,-12.6
+Bb bass clarinet,34,80,53.0,53.0,41.9
+Bb bass clarinet,35,80,22.1,22.1,9.8
+Bb bass clarinet,36,80,14.4,14.4,1.7
+Bb bass clarinet,37,80,6.2,6.2,-3.9
+Bb bass clarinet,38,80,3.8,3.8,-10.1
+Bb bass clarinet,39,80,18.1,18.1,2.4
+Bb bass clarinet,40,80,35.4,35.4,18.3
+Bb bass clarinet,41,80,45.9,45.9,28.6
+Bb bass clarinet,42,80,34.8,34.8,15.9
+Bb bass clarinet,43,80,36.4,36.4,16.1
+Bb bass clarinet,44,80,20.4,20.4,-1.1
+Bb bass clarinet,45,80,15.6,15.6,-7.2
+Bb bass clarinet,46,80,12.4,12.4,-12.5
+Bb bass clarinet,47,80,-0.9,-0.9,-25.4
+Bb bass clarinet,48,80,-15.6,-15.6,-42.7
+Bb bass clarinet,49,80,10.1,10.1,-15.4
+Bb bass clarinet,50,80,49.7,49.7,18.9
+Bb bass clarinet,51,80,80.6,80.6,46.9
+Bb bass clarinet,52,80,109.9,109.9,73.6
+Bb bass clarinet,53,80,57.2,57.2,18.7
+Bb bass clarinet,54,80,59.8,59.8,18.6
+Bb bass clarinet,55,80,85.7,85.7,40.0
+Bb bass clarinet,56,80,18.7,18.7,-30.9
+Bb bass clarinet,57,80,-14.8,-14.8,-32.8
+Bb bass clarinet,58,80,-3.5,-3.5,-22.5
+Bb bass clarinet,59,80,13.1,13.1,-6.6
+Bb bass clarinet,60,80,24.6,24.6,4.1
+Bb bass clarinet,61,80,16.9,16.9,-4.2
+Bb bass clarinet,62,80,38.4,38.4,13.1
+Bb bass clarinet,63,80,24.5,24.5,-2.2
+Bb bass clarinet,64,80,15.6,15.6,-10.8
+Bb bass clarinet,65,80,11.4,11.4,-16.3
+Bb bass clarinet,66,80,-6.2,-6.2,-35.0
+Bb bass clarinet,67,80,-17.0,-17.0,-47.0
+Bb bass clarinet,68,80,13.9,13.9,-12.1
+Bb bass clarinet,69,80,49.7,49.7,19.0
+Bb bass clarinet,70,80,57.4,57.4,25.7
+Contrabassoon,22,80,-37.0,-85.6,-98.7
+Contrabassoon,23,80,107.1,56.8,-3.2
+Contrabassoon,24,80,70.4,73.0,72.4
+Contrabassoon,25,80,71.3,67.8,63.3
+Contrabassoon,26,80,60.0,57.5,51.8
+Contrabassoon,27,80,49.1,45.6,37.7
+Contrabassoon,28,80,36.5,31.4,21.9
+Contrabassoon,29,80,26.4,20.1,8.6
+Contrabassoon,30,80,10.6,3.3,-10.4
+Contrabassoon,31,80,-4.4,-11.4,-27.5
+Contrabassoon,32,80,-21.5,-28.6,-47.8
+Contrabassoon,33,80,119.1,119.1,111.5
+Contrabassoon,34,80,99.5,99.5,88.8
+Contrabassoon,35,80,73.3,73.3,60.0
+Contrabassoon,36,80,43.2,43.2,27.3
+Contrabassoon,37,80,10.6,10.6,-8.5
+Contrabassoon,38,80,-28.0,-28.0,-50.3
+Contrabassoon,39,80,-76.9,-76.9,-101.9
+Contrabassoon,40,80,-125.5,-125.5,-153.8
+Contrabassoon,41,80,-166.1,-166.1,-198.8
+Contrabassoon,42,80,67.2,67.2,51.3
+Contrabassoon,43,80,39.3,39.3,20.7
+Contrabassoon,44,80,13.2,13.2,-7.4
+Contrabassoon,45,80,-9.1,-9.1,-34.4
+Contrabassoon,46,80,-61.0,-61.0,-94.3
+Contrabassoon,47,80,-120.2,-120.2,-154.7
+Contrabassoon,48,80,91.3,91.3,62.4
+Contrabassoon,49,80,74.3,74.3,45.0
+Contrabassoon,50,80,50.3,50.3,19.7
+Contrabassoon,51,80,2.2,2.2,-34.1
+Contrabassoon,52,80,-59.1,-59.1,-93.4
+Contrabassoon,53,80,-97.8,-97.8,-132.5
+G alto flute,55,80,21.1,21.1,9.0
+G alto flute,56,80,6.2,6.2,-6.5
+G alto flute,57,80,-10.8,-10.8,-24.0
+G alto flute,58,80,-19.3,-19.3,-33.2
+G alto flute,59,80,-32.1,-32.1,-46.5
+G alto flute,60,80,-40.0,-40.0,-55.0
+G alto flute,61,80,-64.4,-64.4,-79.6
+G alto flute,62,80,33.2,33.2,17.0
+G alto flute,63,80,22.2,22.2,5.0
+G alto flute,64,80,3.1,3.1,-14.9
+G alto flute,65,80,-14.9,-14.9,-33.6
+G alto flute,66,80,5.0,5.0,-14.7
+G alto flute,67,80,-3.4,-3.4,-23.3
+G alto flute,68,80,-23.0,-23.0,-42.7
+G alto flute,69,80,53.7,53.7,37.4
+G alto flute,70,80,29.8,29.8,15.7
+G alto flute,71,80,19.6,19.6,5.4
+G alto flute,72,80,14.2,14.2,-0.8
+G alto flute,73,80,-11.8,-11.8,-27.3
+G alto flute,74,80,-11.2,-11.2,-27.5
+G alto flute,75,80,32.7,32.7,14.8
+G alto flute,76,80,10.7,10.7,-8.0
+G alto flute,77,80,-13.5,-13.5,-32.7
+G alto flute,78,80,13.6,13.6,-6.9
+G alto flute,79,80,9.3,9.3,-12.0
+G alto flute,80,80,-11.1,-11.1,-31.7
+G alto flute,81,80,55.8,55.8,36.4
+G alto flute,82,80,50.8,50.8,34.5
+G alto flute,83,80,49.2,49.2,31.3
+G alto flute,84,80,48.0,48.0,30.3
+G alto flute,85,80,46.2,46.2,25.7
+G alto flute,86,80,45.0,45.0,24.1
+G alto flute,87,80,77.2,77.2,57.4
+G alto flute,88,80,56.0,56.0,34.6
+G alto flute,89,80,43.4,43.4,21.0
+G alto flute,90,80,49.2,49.2,28.7
+G alto flute,91,80,63.5,63.5,42.7
+C bass flute,48,80,27.5,27.5,13.1
+C bass flute,49,80,17.5,17.5,2.0
+C bass flute,50,80,-5.4,-5.4,-21.4
+C bass flute,51,80,-17.8,-17.8,-35.0
+C bass flute,52,80,-34.9,-34.9,-52.7
+C bass flute,53,80,-46.0,-46.0,-64.6
+C bass flute,54,80,-71.2,-71.2,-90.2
+C bass flute,55,80,39.7,39.7,19.8
+C bass flute,56,80,21.9,21.9,0.8
+C bass flute,57,80,-0.3,-0.3,-22.4
+C bass flute,58,80,-21.1,-21.1,-44.2
+C bass flute,59,80,-10.7,-10.7,-35.3
+C bass flute,60,80,-23.6,-23.6,-48.9
+C bass flute,61,80,-42.2,-42.2,-66.5
+C bass flute,62,80,42.7,42.7,22.2
+C bass flute,63,80,19.4,19.4,2.8
+C bass flute,64,80,9.3,9.3,-8.2
+C bass flute,65,80,4.3,4.3,-14.4
+C bass flute,66,80,-19.3,-19.3,-38.6
+C bass flute,67,80,-19.8,-19.8,-40.0
+C bass flute,68,80,27.1,27.1,4.9
+C bass flute,69,80,6.2,6.2,-17.1
+C bass flute,70,80,-17.3,-17.3,-41.2
+C bass flute,71,80,3.6,3.6,-22.4
+C bass flute,72,80,-3.7,-3.7,-30.4
+C bass flute,73,80,-22.5,-22.5,-48.2
+C bass flute,74,80,53.2,53.2,28.9
+C bass flute,75,80,46.6,46.6,25.8
+C bass flute,76,80,45.3,45.3,23.1
+C bass flute,77,80,46.5,46.5,22.7
+C bass flute,78,80,45.2,45.2,19.6
+C bass flute,79,80,44.6,44.6,18.1
+C bass flute,80,80,84.7,84.7,58.6
+C bass flute,81,80,57.0,57.0,30.7
+C bass flute,82,80,48.2,48.2,19.3
+C bass flute,83,80,52.8,52.8,26.5
+C bass flute,84,80,66.5,66.5,40.1
+F basset horn,41,80,56.3,56.3,34.8
+F basset horn,42,80,43.2,43.2,20.2
+F basset horn,43,80,43.0,43.0,18.8
+F basset horn,44,80,40.7,40.7,15.4
+F basset horn,45,80,35.2,35.2,7.9
+F basset horn,46,80,39.3,39.3,9.5
+F basset horn,47,80,57.5,57.5,26.4
+F basset horn,48,80,68.5,68.5,36.1
+F basset horn,49,80,59.0,59.0,24.7
+F basset horn,50,80,54.5,54.5,17.9
+F basset horn,51,80,39.8,39.8,1.1
+F basset horn,52,80,41.3,41.3,0.3
+F basset horn,53,80,39.2,39.2,-4.6
+F basset horn,54,80,22.8,22.8,-23.3
+F basset horn,55,80,14.6,14.6,-33.9
+F basset horn,56,80,33.2,33.2,-19.6
+F basset horn,57,80,61.1,61.1,4.4
+F basset horn,58,80,102.1,88.2,30.0
+F basset horn,59,80,135.3,115.8,53.2
+F basset horn,60,80,80.2,63.5,-1.5
+F basset horn,61,80,92.3,71.7,4.3
+F basset horn,62,80,156.3,133.5,54.8
+F basset horn,63,80,117.7,91.0,10.7
+F basset horn,64,80,25.3,25.3,-8.4
+F basset horn,65,80,20.8,20.8,-13.9
+F basset horn,66,80,31.0,31.0,-4.8
+F basset horn,67,80,38.1,38.1,1.8
+F basset horn,68,80,27.5,27.5,-9.5
+F basset horn,69,80,35.4,35.4,-2.9
+F basset horn,70,80,24.4,24.4,-14.6
+F basset horn,71,80,25.1,25.1,-13.2
+F basset horn,72,80,26.4,26.4,-13.9
+F basset horn,73,80,11.7,11.7,-29.4
+F basset horn,74,80,9.8,9.8,-32.9
+F basset horn,75,80,35.1,35.1,-10.2
+F basset horn,76,80,61.7,61.7,13.5
+F basset horn,77,80,70.4,70.4,19.0
+Eb alto clarinet,42,80,22.9,22.9,1.8
+Eb alto clarinet,43,80,49.4,49.4,26.8
+Eb alto clarinet,44,80,55.3,55.3,31.1
+Eb alto clarinet,45,80,77.1,77.1,51.1
+Eb alto clarinet,46,80,89.8,89.8,63.9
+Eb alto clarinet,47,80,81.0,81.0,54.3
+Eb alto clarinet,48,80,78.3,78.3,49.0
+Eb alto clarinet,49,80,61.9,61.9,30.7
+Eb alto clarinet,50,80,60.7,60.7,27.0
+Eb alto clarinet,51,80,53.8,53.8,18.6
+Eb alto clarinet,52,80,35.6,35.6,-1.5
+Eb alto clarinet,53,80,23.6,23.6,-16.0
+Eb alto clarinet,54,80,33.5,33.5,-8.4
+Eb alto clarinet,55,80,57.7,57.7,12.3
+Eb alto clarinet,56,80,57.3,57.3,8.9
+Eb alto clarinet,57,80,87.9,87.9,35.5
+Eb alto clarinet,58,80,34.4,34.4,-19.7
+Eb alto clarinet,59,80,45.8,45.8,-12.1
+Eb alto clarinet,60,80,108.6,108.6,43.8
+Eb alto clarinet,61,80,70.2,70.2,2.2
+Eb alto clarinet,62,80,19.7,19.7,-8.0
+Eb alto clarinet,63,80,13.3,13.3,-15.5
+Eb alto clarinet,64,80,24.2,24.2,-5.4
+Eb alto clarinet,65,80,32.4,32.4,2.3
+Eb alto clarinet,66,80,23.1,23.1,-7.7
+Eb alto clarinet,67,80,26.0,26.0,-5.5
+Eb alto clarinet,68,80,16.0,16.0,-16.3
+Eb alto clarinet,69,80,19.4,19.4,-12.5
+Eb alto clarinet,70,80,21.0,21.0,-12.6
+Eb alto clarinet,71,80,7.7,7.7,-26.7
+Eb alto clarinet,72,80,7.4,7.4,-28.3
+Eb alto clarinet,73,80,33.1,33.1,-4.9
+Eb alto clarinet,74,80,63.9,63.9,23.2
+Eb alto clarinet,75,80,75.0,75.0,31.6
+Bb contrabass clarinet,22,80,90.9,90.9,58.7
+Bb contrabass clarinet,23,80,84.5,84.5,48.5
+Bb contrabass clarinet,24,80,79.6,79.6,44.7
+Bb contrabass clarinet,25,80,74.5,74.5,38.4
+Bb contrabass clarinet,26,80,69.5,69.5,28.9
+Bb contrabass clarinet,27,80,65.9,65.9,22.1
+Bb contrabass clarinet,28,80,83.7,83.7,38.4
+Bb contrabass clarinet,29,80,91.9,91.9,44.4
+Bb contrabass clarinet,30,80,82.2,82.2,31.6
+Bb contrabass clarinet,31,80,82.2,82.2,28.9
+Bb contrabass clarinet,32,80,64.8,64.8,8.5
+Bb contrabass clarinet,33,80,62.7,62.7,2.7
+Bb contrabass clarinet,34,80,54.3,54.3,-9.1
+Bb contrabass clarinet,35,80,44.7,44.7,-24.0
+Bb contrabass clarinet,36,80,36.3,36.3,-34.6
+Bb contrabass clarinet,37,80,51.5,51.5,-24.9
+Bb contrabass clarinet,38,80,85.1,85.1,4.9
+Bb contrabass clarinet,39,80,107.7,91.5,6.7
+Bb contrabass clarinet,40,80,150.5,135.1,41.2
+Bb contrabass clarinet,41,80,96.6,76.6,-21.2
+Bb contrabass clarinet,42,80,100.8,86.0,-19.3
+Bb contrabass clarinet,43,80,190.6,155.2,42.7
+Bb contrabass clarinet,44,80,132.3,106.2,-7.6
+Bb contrabass clarinet,45,80,45.8,45.8,-3.9
+Bb contrabass clarinet,46,80,35.5,35.5,-15.3
+Bb contrabass clarinet,47,80,47.0,47.0,-5.3
+Bb contrabass clarinet,48,80,54.3,54.3,1.2
+Bb contrabass clarinet,49,80,43.9,43.9,-9.8
+Bb contrabass clarinet,50,80,56.3,56.3,1.2
+Bb contrabass clarinet,51,80,44.9,44.9,-11.7
+Bb contrabass clarinet,52,80,59.8,59.8,-6.2
+Bb contrabass clarinet,53,80,48.2,48.2,-20.6
+Bb contrabass clarinet,54,80,31.0,31.0,-39.6
+Bb contrabass clarinet,55,80,26.1,26.1,-46.5
+Bb contrabass clarinet,56,80,47.4,47.4,-27.3
+Bb contrabass clarinet,57,80,78.9,78.9,0.5
+Bb contrabass clarinet,58,80,94.1,94.1,10.4
+Bass oboe,45,80,178.6,178.6,164.6
+Bass oboe,46,80,131.0,131.0,114.3
+Bass oboe,47,80,100.2,100.2,79.4
+Bass oboe,48,80,78.0,78.0,53.3
+Bass oboe,49,80,57.2,57.2,32.4
+Bass oboe,50,80,43.0,43.0,11.3
+Bass oboe,51,80,22.3,22.3,-14.8
+Bass oboe,52,80,89.4,89.4,57.2
+Bass oboe,53,80,82.0,82.0,43.5
+Bass oboe,54,80,61.2,61.2,17.3
+Bass oboe,55,80,42.1,42.1,-8.1
+Bass oboe,56,80,19.2,19.2,-38.0
+Bass oboe,57,80,-11.4,-11.4,-76.3
+Bass oboe,58,80,-28.7,-28.7,-104.1
+Bass oboe,59,80,-54.4,-54.4,-133.4
+Bass oboe,60,80,-82.8,-82.8,-171.1
+Bass oboe,61,80,120.0,120.0,65.0
+Bass oboe,62,80,100.9,100.9,44.5
+Bass oboe,63,80,87.5,87.5,31.3
+Bass oboe,64,80,94.3,94.3,15.3
+Bass oboe,65,80,70.0,70.0,-10.1
+Bass oboe,66,80,36.8,36.8,-49.7
+Bass oboe,67,80,20.5,20.5,-72.1
+Bass oboe,68,80,14.4,14.4,-89.7
+Bass oboe,69,80,-9.7,-9.7,-117.5
+Bass oboe,70,80,1.1,1.1,-122.5
+Bass oboe,71,80,180.7,180.7,90.6
+Bass oboe,72,80,181.1,181.1,82.5
+Bass oboe,73,80,169.4,169.4,65.7
+Bass oboe,74,80,169.7,169.7,57.4
+Bass oboe,75,80,141.6,141.6,15.6
+Bass oboe,76,80,115.6,115.6,-19.2
+Bass oboe,77,80,95.4,95.4,-38.4
+Heckelphone,45,80,116.4,116.4,116.5
+Heckelphone,46,80,69.6,69.6,69.1
+Heckelphone,47,80,38.5,38.5,38.0
+Heckelphone,48,80,16.3,16.3,16.6
+Heckelphone,49,80,-1.2,-1.2,-0.6
+Heckelphone,50,80,-18.4,-18.4,-18.0
+Heckelphone,51,80,-31.4,-31.4,-30.7
+Heckelphone,52,80,16.0,16.0,15.2
+Heckelphone,53,80,9.1,9.1,10.0
+Heckelphone,54,80,-3.6,-3.6,-3.0
+Heckelphone,55,80,-22.6,-22.6,-17.3
+Heckelphone,56,80,-42.3,-42.3,-40.4
+Heckelphone,57,80,-76.8,-76.8,-74.6
+Heckelphone,58,80,-89.9,-89.9,-87.1
+Heckelphone,59,80,-112.8,-112.8,-109.1
+Heckelphone,60,80,-138.0,-138.0,-134.2
+Heckelphone,61,80,54.5,54.5,55.7
+Heckelphone,62,80,31.2,31.2,33.2
+Heckelphone,63,80,15.0,15.0,17.4
+Heckelphone,64,80,0.6,0.6,2.8
+Heckelphone,65,80,-13.5,-13.5,-10.9
+Heckelphone,66,80,-40.0,-40.0,-38.2
+Heckelphone,67,80,-63.4,-63.4,-53.2
+Heckelphone,68,80,-74.6,-74.6,-67.2
+Heckelphone,69,80,-100.8,-100.8,-92.5
+Heckelphone,70,80,-93.3,-93.3,-84.3
+Heckelphone,71,80,61.5,61.5,65.8
+Heckelphone,72,80,55.6,55.6,60.8
+Heckelphone,73,80,41.3,41.3,47.9
+Heckelphone,74,80,29.9,29.9,38.9
+Heckelphone,75,80,30.1,30.1,41.9
+Heckelphone,76,80,10.1,10.1,24.3
+Heckelphone,77,80,-10.7,-10.7,8.6
+C clarinet,52,80,34.9,34.9,41.4
+C clarinet,53,80,15.7,15.7,32.0
+C clarinet,54,80,26.3,26.3,39.1
+C clarinet,55,80,34.9,34.9,48.5
+C clarinet,56,80,22.5,22.5,36.6
+C clarinet,57,80,9.1,9.1,24.1
+C clarinet,58,80,-10.3,-10.3,5.3
+C clarinet,59,80,-14.6,-14.6,1.8
+C clarinet,60,80,-12.5,-12.5,4.7
+C clarinet,61,80,-38.1,-38.1,-20.0
+C clarinet,62,80,-57.3,-57.3,-38.4
+C clarinet,63,80,-39.6,-39.6,-19.6
+C clarinet,64,80,-29.6,-29.6,-8.1
+C clarinet,65,80,-32.5,-32.5,-9.9
+C clarinet,66,80,-19.3,-19.3,4.5
+C clarinet,67,80,-58.7,-58.7,-33.7
+C clarinet,68,80,-47.9,-47.9,-21.3
+C clarinet,69,80,-22.5,-22.5,6.4
+C clarinet,70,80,-65.7,-65.7,-27.8
+C clarinet,71,80,-7.8,-7.8,3.3
+C clarinet,72,80,-24.7,-24.7,-5.0
+C clarinet,73,80,-18.4,-18.4,-3.4
+C clarinet,74,80,-8.1,-8.1,7.1
+C clarinet,75,80,-16.8,-16.8,-1.8
+C clarinet,76,80,-20.2,-20.2,-5.5
+C clarinet,77,80,-29.7,-29.7,-15.5
+C clarinet,78,80,-25.1,-25.1,-11.4
+C clarinet,79,80,-9.9,-9.9,3.5
+C clarinet,80,80,-30.1,-30.1,-16.9
+C clarinet,81,80,-38.0,-38.0,-24.5
+C clarinet,82,80,-6.0,-6.0,8.1
+C clarinet,83,80,11.9,11.9,26.9
+C clarinet,84,80,17.5,17.5,34.3
+D clarinet,54,80,61.1,61.1,81.0
+D clarinet,55,80,36.9,36.9,49.0
+D clarinet,56,80,41.8,41.8,45.2
+D clarinet,57,80,52.1,52.1,67.7
+D clarinet,58,80,32.9,32.9,49.2
+D clarinet,59,80,14.8,14.8,32.1
+D clarinet,60,80,-1.8,-1.8,16.6
+D clarinet,61,80,-2.9,-2.9,16.8
+D clarinet,62,80,-13.1,-13.1,16.7
+D clarinet,63,80,-37.0,-37.0,-10.6
+D clarinet,64,80,-57.7,-57.7,-28.7
+D clarinet,65,80,-64.2,-64.2,-6.3
+D clarinet,66,80,-38.8,-38.8,4.6
+D clarinet,67,80,-34.2,-34.2,3.0
+D clarinet,68,80,-25.4,-25.4,11.9
+D clarinet,69,80,-60.7,-60.7,-25.3
+D clarinet,70,80,-49.6,-49.6,-13.6
+D clarinet,71,80,-12.2,-12.2,27.4
+D clarinet,72,80,-56.1,-56.1,-15.3
+D clarinet,73,80,7.7,7.7,30.4
+D clarinet,74,80,-11.9,-11.9,3.6
+D clarinet,75,80,-10.8,-10.8,-3.0
+D clarinet,76,80,0.2,0.2,18.2
+D clarinet,77,80,-15.8,-15.8,2.9
+D clarinet,78,80,-23.8,-23.8,-4.8
+D clarinet,79,80,-32.3,-32.3,-13.1
+D clarinet,80,80,-26.0,-26.0,-7.2
+D clarinet,81,80,-25.1,-25.1,6.5
+D clarinet,82,80,-46.5,-46.5,-19.2
+D clarinet,83,80,-56.8,-56.8,-27.6
+D clarinet,84,80,-50.4,-50.4,6.0
+D clarinet,85,80,-25.6,-25.6,20.8
+D clarinet,86,80,-14.4,-14.4,26.4
+A basset clarinet,45,80,39.1,39.1,49.3
+A basset clarinet,46,80,8.0,8.0,19.6
+A basset clarinet,47,80,-5.4,-5.4,2.8
+A basset clarinet,48,80,-11.9,-11.9,-5.7
+A basset clarinet,49,80,-23.3,-23.3,-14.9
+A basset clarinet,50,80,-27.4,-27.4,-17.2
+A basset clarinet,51,80,-14.8,-14.8,-4.1
+A basset clarinet,52,80,-7.2,-7.2,4.7
+A basset clarinet,53,80,-18.7,-18.7,-6.2
+A basset clarinet,54,80,-25.0,-25.0,-11.8
+A basset clarinet,55,80,-38.9,-38.9,-24.5
+A basset clarinet,56,80,-41.4,-41.4,-26.5
+A basset clarinet,57,80,-47.5,-47.5,-24.9
+A basset clarinet,58,80,-66.5,-66.5,-46.5
+A basset clarinet,59,80,-77.9,-77.9,-58.3
+A basset clarinet,60,80,-59.2,-59.2,-39.1
+A basset clarinet,61,80,-41.5,-41.5,-20.1
+A basset clarinet,62,80,-1.3,-1.3,21.4
+A basset clarinet,63,80,12.5,12.5,36.5
+A basset clarinet,64,80,-31.3,-31.3,-6.1
+A basset clarinet,65,80,-20.3,-20.3,7.4
+A basset clarinet,66,80,28.0,28.0,59.1
+A basset clarinet,67,80,-12.8,-12.8,14.0
+A basset clarinet,68,80,-27.3,-27.3,-16.8
+A basset clarinet,69,80,-32.2,-32.2,-20.8
+A basset clarinet,70,80,-18.2,-18.2,-6.2
+A basset clarinet,71,80,-5.3,-5.3,7.1
+A basset clarinet,72,80,-13.7,-13.7,-0.0
+A basset clarinet,73,80,-0.8,-0.8,14.0
+A basset clarinet,74,80,-7.2,-7.2,8.5
+A basset clarinet,75,80,-3.8,-3.8,12.6
+A basset clarinet,76,80,-3.4,-3.4,22.5
+A basset clarinet,77,80,-15.4,-15.4,7.6
+A basset clarinet,78,80,-16.9,-16.9,5.5
+A basset clarinet,79,80,15.8,15.8,38.6
+A basset clarinet,80,80,40.6,40.6,63.9
+A basset clarinet,81,80,46.8,46.8,70.9
+Eb contra-alto clarinet,30,80,88.0,88.0,94.7
+Eb contra-alto clarinet,31,80,28.7,28.7,35.7
+Eb contra-alto clarinet,32,80,12.8,12.8,22.6
+Eb contra-alto clarinet,33,80,29.0,29.0,36.7
+Eb contra-alto clarinet,34,80,33.8,33.8,42.9
+Eb contra-alto clarinet,35,80,22.6,22.6,31.2
+Eb contra-alto clarinet,36,80,23.3,23.3,32.5
+Eb contra-alto clarinet,37,80,1.8,1.8,12.0
+Eb contra-alto clarinet,38,80,-7.0,-7.0,3.9
+Eb contra-alto clarinet,39,80,-21.6,-21.6,-9.5
+Eb contra-alto clarinet,40,80,-34.4,-34.4,-22.3
+Eb contra-alto clarinet,41,80,-50.8,-50.8,-37.9
+Eb contra-alto clarinet,42,80,-39.9,-39.9,-26.0
+Eb contra-alto clarinet,43,80,-7.2,-7.2,7.6
+Eb contra-alto clarinet,44,80,24.9,24.9,40.7
+Eb contra-alto clarinet,45,80,62.9,62.9,80.3
+Eb contra-alto clarinet,46,80,-6.6,-6.6,11.4
+Eb contra-alto clarinet,47,80,-11.6,-11.6,7.1
+Eb contra-alto clarinet,48,80,58.8,58.8,80.3
+Eb contra-alto clarinet,49,80,4.0,4.0,26.2
+Eb contra-alto clarinet,50,80,-9.2,-9.2,-0.1
+Eb contra-alto clarinet,51,80,-30.0,-30.0,-18.1
+Eb contra-alto clarinet,52,80,-19.4,-19.4,-9.4
+Eb contra-alto clarinet,53,80,-15.0,-15.0,-5.1
+Eb contra-alto clarinet,54,80,-24.2,-24.2,-14.1
+Eb contra-alto clarinet,55,80,-0.1,-0.1,12.1
+Eb contra-alto clarinet,56,80,-21.9,-21.9,-9.1
+Eb contra-alto clarinet,57,80,-29.8,-29.8,-16.2
+Eb contra-alto clarinet,58,80,-40.9,-40.9,-27.8
+Eb contra-alto clarinet,59,80,-56.3,-56.3,-42.9
+Eb contra-alto clarinet,60,80,-66.8,-66.8,-52.8
+Eb contra-alto clarinet,61,80,-46.1,-46.1,-31.6
+Eb contra-alto clarinet,62,80,-12.5,-12.5,2.2
+Eb contra-alto clarinet,63,80,-6.9,-6.9,9.2
+Bb bass sax,32,80,157.2,157.2,156.4
+Bb bass sax,33,80,132.8,132.8,133.8
+Bb bass sax,34,80,118.1,118.1,117.6
+Bb bass sax,35,80,109.7,109.7,108.9
+Bb bass sax,36,80,100.7,100.7,99.9
+Bb bass sax,37,80,99.3,99.3,98.2
+Bb bass sax,38,80,84.4,84.4,82.8
+Bb bass sax,39,80,87.0,87.0,85.4
+Bb bass sax,40,80,134.0,134.0,132.3
+Bb bass sax,41,80,102.3,102.3,100.3
+Bb bass sax,42,80,77.5,77.5,75.0
+Bb bass sax,43,80,56.5,56.5,54.0
+Bb bass sax,44,80,32.5,32.5,29.3
+Bb bass sax,45,80,10.7,10.7,6.9
+Bb bass sax,46,80,8.8,8.8,4.6
+Bb bass sax,47,80,-35.6,-35.6,-40.1
+Bb bass sax,48,80,53.6,53.6,50.8
+Bb bass sax,49,80,33.4,33.4,30.0
+Bb bass sax,50,80,9.7,9.7,5.0
+Bb bass sax,51,80,-17.0,-17.0,-21.6
+Bb bass sax,52,80,-59.6,-59.6,-64.6
+Bb bass sax,53,80,-105.5,-105.5,-110.1
+Bb bass sax,54,80,-136.6,-136.6,-141.2
+Bb bass sax,55,80,-33.0,-33.0,-39.1
+Bb bass sax,56,80,-60.3,-60.3,-64.5
+Bb bass sax,57,80,-73.4,-73.4,-77.6
+Bb bass sax,58,80,-55.7,-55.7,-58.5
+Bb bass sax,59,80,-81.8,-81.8,-85.1
+Bb bass sax,60,80,42.6,42.6,38.7
+Bb bass sax,61,80,36.4,36.4,28.6
+Bb bass sax,62,80,28.2,28.2,23.0
+Bb bass sax,63,80,28.4,28.4,24.1
+Bb bass sax,64,80,26.7,26.7,23.8
+Eb sopranino sax,61,80,47.5,47.5,60.9
+Eb sopranino sax,62,80,29.6,29.6,44.0
+Eb sopranino sax,63,80,6.4,6.4,22.1
+Eb sopranino sax,64,80,-23.5,-23.5,-8.6
+Eb sopranino sax,65,80,-46.9,-46.9,-30.7
+Eb sopranino sax,66,80,-60.9,-60.9,-40.5
+Eb sopranino sax,67,80,-96.8,-96.8,-74.7
+Eb sopranino sax,68,80,-103.8,-103.8,-78.0
+Eb sopranino sax,69,80,-53.4,-53.4,-23.6
+Eb sopranino sax,70,80,-63.7,-63.7,-28.6
+Eb sopranino sax,71,80,-73.7,-73.7,-36.6
+Eb sopranino sax,72,80,-97.3,-97.3,-62.2
+Eb sopranino sax,73,80,-131.2,-131.2,-101.6
+Eb sopranino sax,74,80,-177.5,-177.5,-143.2
+Eb sopranino sax,75,80,-216.9,-216.9,-169.2
+Eb sopranino sax,76,80,-273.6,-273.6,-220.3
+Eb sopranino sax,77,80,-75.3,-75.3,-40.1
+Eb sopranino sax,78,80,-87.4,-87.4,-51.7
+Eb sopranino sax,79,80,-120.6,-120.6,-83.3
+Eb sopranino sax,80,80,-110.7,-110.7,-75.2
+Eb sopranino sax,81,80,-101.5,-101.5,-59.5
+Eb sopranino sax,82,80,-84.3,-84.3,-37.0
+Eb sopranino sax,83,80,-53.2,-53.2,-7.8
+Eb sopranino sax,84,80,9.3,9.3,67.7
+Eb sopranino sax,85,80,9.4,9.4,61.0
+Eb sopranino sax,86,80,57.9,57.9,98.9
+Eb sopranino sax,87,80,128.3,128.3,173.8
+Eb sopranino sax,88,80,140.2,140.2,189.8
+Eb sopranino sax,89,80,218.7,205.4,253.9
+Eb sopranino sax,90,80,223.6,205.5,257.1
+Eb sopranino sax,91,80,224.3,206.7,261.8
+Eb sopranino sax,92,80,228.2,213.5,273.7
+Eb sopranino sax,93,80,229.8,220.9,284.2
+Bb tenor Wagner tuba,35,80,190.4,190.4,212.1
+Bb tenor Wagner tuba,36,80,152.6,152.6,173.6
+Bb tenor Wagner tuba,37,80,118.3,118.3,138.2
+Bb tenor Wagner tuba,38,80,91.4,91.4,109.4
+Bb tenor Wagner tuba,39,80,51.6,51.6,68.6
+Bb tenor Wagner tuba,40,80,14.4,14.4,30.2
+Bb tenor Wagner tuba,41,80,-28.4,-28.4,-13.2
+Bb tenor Wagner tuba,42,80,-39.9,-39.9,-25.4
+Bb tenor Wagner tuba,43,80,-71.6,-71.6,-57.2
+Bb tenor Wagner tuba,44,80,-109.8,-109.8,-94.9
+Bb tenor Wagner tuba,45,80,-134.5,-134.5,-119.0
+Bb tenor Wagner tuba,46,80,-153.0,-153.0,-135.0
+Bb tenor Wagner tuba,47,80,-15.8,-15.8,6.5
+Bb tenor Wagner tuba,48,80,-37.5,-37.5,-13.4
+Bb tenor Wagner tuba,49,80,-21.4,-21.4,2.0
+Bb tenor Wagner tuba,50,80,-16.1,-16.1,6.9
+Bb tenor Wagner tuba,51,80,-27.7,-27.7,-6.7
+Bb tenor Wagner tuba,52,80,-37.4,-37.4,-19.5
+Bb tenor Wagner tuba,53,80,-62.3,-62.3,-47.8
+Bb tenor Wagner tuba,54,80,-6.1,-20.7,-6.0
+Bb tenor Wagner tuba,55,80,-53.8,-60.0,-44.0
+Bb tenor Wagner tuba,56,80,-98.1,-98.1,-80.8
+Bb tenor Wagner tuba,57,80,-127.5,-127.5,-109.4
+Bb tenor Wagner tuba,58,80,-145.7,-145.7,-125.6
+Bb tenor Wagner tuba,59,80,-36.6,-36.6,-16.3
+Bb tenor Wagner tuba,60,80,-74.0,-74.0,-55.0
+Bb tenor Wagner tuba,61,80,-115.1,-115.1,-97.4
+Bb tenor Wagner tuba,62,80,-148.1,-148.1,-130.3
+Bb tenor Wagner tuba,63,80,-48.1,-48.1,-27.3
+Bb tenor Wagner tuba,64,80,-71.4,-71.4,-49.6
+Bb tenor Wagner tuba,65,80,-92.5,-92.5,-70.8
+Bb tenor Wagner tuba,66,80,-54.8,-54.8,-36.2
+Bb tenor Wagner tuba,67,80,-86.8,-86.8,-68.7
+Bb tenor Wagner tuba,68,80,-118.5,-118.5,-99.4
+Bb tenor Wagner tuba,69,80,-17.7,-17.7,1.7
+Bb tenor Wagner tuba,70,80,-49.1,-49.1,-30.8
+F bass Wagner tuba,30,80,83.8,83.8,113.2
+F bass Wagner tuba,31,80,101.4,101.4,129.8
+F bass Wagner tuba,32,80,72.6,72.6,99.1
+F bass Wagner tuba,33,80,96.7,96.7,113.9
+F bass Wagner tuba,34,80,51.1,51.1,68.2
+F bass Wagner tuba,35,80,52.8,52.8,68.1
+F bass Wagner tuba,36,80,2.2,2.2,16.8
+F bass Wagner tuba,37,80,-46.9,-46.9,-30.2
+F bass Wagner tuba,38,80,-63.3,-63.3,-46.7
+F bass Wagner tuba,39,80,-106.4,-106.4,-87.3
+F bass Wagner tuba,40,80,-130.3,-130.3,-107.7
+F bass Wagner tuba,41,80,-139.1,-139.1,-111.5
+F bass Wagner tuba,42,80,54.1,54.1,81.5
+F bass Wagner tuba,43,80,31.2,31.2,64.2
+F bass Wagner tuba,44,80,27.6,27.6,59.5
+F bass Wagner tuba,45,80,38.5,45.8,75.7
+F bass Wagner tuba,46,80,28.7,34.8,60.4
+F bass Wagner tuba,47,80,13.5,19.5,41.4
+F bass Wagner tuba,48,80,-25.3,-10.3,8.4
+F bass Wagner tuba,49,80,15.8,15.8,34.1
+F bass Wagner tuba,50,80,-21.9,-21.9,0.5
+F bass Wagner tuba,51,80,-56.6,-56.6,-32.3
+F bass Wagner tuba,52,80,-73.4,-73.4,-46.6
+F bass Wagner tuba,53,80,-84.0,-84.0,-57.1
+F bass Wagner tuba,54,80,9.8,9.8,33.8
+F bass Wagner tuba,55,80,-31.1,-31.1,-8.5
+F bass Wagner tuba,56,80,-77.4,-77.4,-55.2
+F bass Wagner tuba,57,80,-113.0,-113.0,-90.3
+F bass Wagner tuba,58,80,-6.1,-6.1,21.6
+F bass Wagner tuba,59,80,-29.3,-29.3,-0.9
+F bass Wagner tuba,60,80,-54.8,-54.8,-28.3
+F bass Wagner tuba,61,80,-25.8,-25.8,-2.6
+F bass Wagner tuba,62,80,-56.8,-56.8,-31.0
+F bass Wagner tuba,63,80,-81.5,-81.5,-53.6
+F bass Wagner tuba,64,80,11.0,11.0,36.7
+F bass Wagner tuba,65,80,-17.4,-17.4,6.7

@@ -76,7 +76,7 @@ template <typename Note> Note note (int id, int key)
             if (extra > (id == 30 ? 890 : id == 31 ? 1330 : 1260)) continue;
             result.playable = true;
             result.valves = mask;
-            result.bassRegister = h == 2 && mask != 0;
+            result.bassRegister = (h == 2 && mask != 0) || (h == 3 && (steps >= 4 || mask != 0));
             result.position = steps + 1;
             result.harmonic = h;
             result.lengthRatio = (path + extra) / length;
@@ -110,13 +110,16 @@ void extend (Tube& body, std::size_t leg, int id, const Note& state, Mount& moun
 
 template <typename Note> double centre (int id, const Note& state)
 {
-    if (state.bassRegister) return id == 31 ? 37 : 52;
+    // Relax the lower third-partial register on all four slides.
+    if (state.bassRegister && state.harmonic == 3)
+        return id == 30 ? 175 : id == 31 ? 97 : 131;
+    if (state.bassRegister) return id == 31 ? 39 : id == 18 ? 61 : 58;
     const int band = state.harmonic;
     constexpr double settings[][7] {
-        { 81, 140.5, 205, 268, 325, 382, 462 },
-        { 76, 141, 205, 268, 325, 382, 462 },
-        { 108, 188.5, 273, 353, 444, 539, 630 },
-        { 54, 103.5, 155, 205, 249, 291, 342 }
+        { 81, 146, 205, 268, 325, 382, 462 },
+        { 76, 146, 205, 268, 325, 382, 462 },
+        { 108, 200, 273, 353, 444, 539, 630 },
+        { 54, 110, 155, 205, 249, 291, 342 }
     };
     return settings[id == 30 ? 2 : id == 31 ? 3 : id - 18][std::clamp (band, 2, 8) - 2];
 }

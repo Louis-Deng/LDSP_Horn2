@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <cstddef>
 
 // See todo/concert-valves.md for measured anchors and estimates.
@@ -105,7 +106,11 @@ inline void configure (int id, int midi, Note& note)
         note.valves = id == 58 ? wagnerBass[d]
                     : id == 26 || id == 27 ? five[d]
                     : (id == 20 || ports (id) == 3 ? normal[d] : fourth[d]);
-        if (wagner (id)) note.bassRegister = h == 2 && d >= (id == 57 ? 5 : 4);
+        // Broad embouchure changes for the extended low register and
+        // the lower part of the third partial, as on the modern slides.
+        if (h == 2) note.bassRegister = d >= (id == 58 ? 4 : 5);
+        else if (h == 3) note.bassRegister = d >= 4;
+        else if (h == 4 && (id == 22 || id == 25 || id == 57)) note.bassRegister = d >= 3;
         if (longHorn) note.valves |= 8;
         if (longPipe) note.valves |= 16;
         for (int v = 0; v < ports (id); ++v) note.lengthRatio += extension (id, note.valves, v);
@@ -117,38 +122,47 @@ inline void configure (int id, int midi, Note& note)
 }
 
 // Mechanical response families shared across all combinations in a band.
-inline double centre (int id, int band, bool bassRegister = false)
+template<class Note>
+inline double centre (int id, const Note& note)
 {
-    if (wagner (id))
-    {
-        // Relax the low extension as one band on each instrument.
-        if (bassRegister) return id == 57 ? 53 : 42;
-        constexpr double tenor[] { 70,131,189,252,315,374,455 };
-        constexpr double bass[] { 55,101,141,192,240,284,343 };
-        return (id == 57 ? tenor : bass)[std::clamp (band,2,8)-2];
-    }
-    if (id == 20)
-    {
-        constexpr double doubleHorn[] { 54,116,204,267,326,395,455 };
-        return doubleHorn[std::clamp (band,2,8)-2];
-    }
-    constexpr double ranges[][7] {
-        { 70,144,205,268,325,395,462 }, // tenor
-        { 158,302,434,574,735,873,1020 }, // C trumpet
-        { 145,274,390,511,655,779,918 }, // B-flat treble
-        { 40,83,112,150,186,220,264 }, // CC
-        { 54,104,147,200,249,293,349 }, // F
-        { 49,96,133,178,220,265,316 }, // E-flat bass
-        { 288,530,778,1020,1300,1550,1820 }, // piccolo
-        { 185,355,500,663,848,1000,1170 }, // high D and E-flat
-        { 97,181,260,337,430,520,609 }, // tenor horn
-        { 37,75,100,133,165,195,238 } // BB-flat
+    // Mechanical lip resonances in Hz, in body order. A relaxed setting
+    // spans the lower part of a register. Zero uses the regular setting.
+    struct Response { double regular[7], relaxed[3]; };
+    constexpr Response response[] {
+        {{ 54,143,204,267,336,407,469 }, {}},           // double horn, short side
+        {{ 158,323,434,574,757,899,1112 }, {0,281}},   // C trumpet
+        {{ 77,154,205,268,345,407,476 }, {61,134,190}}, // euphonium
+        {{ 145,274,390,531,675,802,973 }, {}},          // cornet
+        {{ 145,274,390,547,675,802,964 }, {}},          // flugelhorn
+        {{ 70,144,205,255,325,395,462 }, {0,0,190}},    // baritone horn
+        {{ 43,89,112,150,192,228.8,272 }, {36,76}},       // CC tuba
+        {{ 58,111,145,200,256,302,359 }, {46,97}},      // F tuba
+        {{ 53,103,133,178,227,273,325 }, {42,89}},      // E-flat tuba
+        {{ 288,571,824,1080,1390,2015,2093 }, {248,530}}, // piccolo trumpet
+        {{ 185,355,500,663,873,1020,1275 }, {0,330}},   // D trumpet
+        {{ 185,380,535,710,910,1070,1369 }, {0,355}},   // E-flat trumpet
+        {{ 70,144,205,268,325,395,462 }, {}},           // bass trumpet
+        {{ 185,380,535,710,910,1070,1369 }, {0,355}},   // soprano cornet
+        {{ 97,194,260,361,469,536,646 }, {0,168}},      // tenor horn
+        {{ 40,76,97,130.34,165,201,245 }, {32,69}},        // compensating tuba
+        {{ 70,131,189,252,315,374,455 }, {53,0,185}},          // tenor Wagner tuba
+        {{ 55,105,141,192,240,284,343 }, {42,101}}           // bass Wagner tuba
     };
-    constexpr int group[] { 0,1,0,2,2,0,3,4,5,6,7,7,0,7,8,9 };
-    return ranges[group[&body (id) - data]][std::clamp (band,2,8)-2];
+    static_assert (std::size (response) == std::size (data));
+    // The F side's third partial spans a separate, lower register.
+    if (id == 20 && note.harmonic == 3 && (note.valves & 8u))
+        return note.bassRegister ? 97 : 114;
+    const auto& row = response[&body (id) - data];
+    const auto index = std::clamp (note.harmonic, 2, 8) - 2;
+    if (note.bassRegister && index < 3 && row.relaxed[index] > 0)
+        return row.relaxed[index];
+    return row.regular[index];
 }
+
 inline double coupling (int id, int band)
 {
+    if (id == 32 && band >= 7) return 1.7;
+    if ((id == 33 || id == 34 || id == 36) && band == 8) return .68;
     constexpr double treble[] { .88,.385,.385,.94,.94,.455,.455 };
     constexpr double middle[] { .42,.38,.34,.65,.99,.99,.99 };
     constexpr double low[] { .425,.34,.95,.95,.95,.95,.95 };

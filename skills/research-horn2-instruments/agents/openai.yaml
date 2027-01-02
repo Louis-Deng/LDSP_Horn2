@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Horn2 Instruments"
+  short_description: "Rank instrument candidates by reconstruction evidence"
+  default_prompt: "Use $research-horn2-instruments to research candidates for the Horn2 roadmap and document the evidence gaps."

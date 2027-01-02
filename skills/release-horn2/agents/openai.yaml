@@ -1,0 +1,4 @@
+interface:
+  display_name: "Release Horn2"
+  short_description: "Prepare and verify a versioned Horn2 release"
+  default_prompt: "Use $release-horn2 to prepare the requested version and summarize the changes since the last release."

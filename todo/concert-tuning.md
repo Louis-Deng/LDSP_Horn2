@@ -1,5 +1,7 @@
 # Factory tuning and vent audit
 
+The original bank results below are preserved. See the [expansion audit](expansion-tuning.md) for subsequent presets and the full paired sweep.
+
 ## Plan
 
 Use the [clarinet study](clarinet.md) dry protocol at 48 kHz, 640 ms held and 160 ms off, velocity 102, expression 48, 80 and 104. Record the zero-offset bank before changing preset selection. Compare every playable note against the [physical chart](../docs/physmod-imp/fingerings.csv) and inspect the mounted openings separately. Estimate pitch only on the captured output. Preserve tube geometry, jet, reeds, lips and radiation.

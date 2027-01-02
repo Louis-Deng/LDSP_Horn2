@@ -148,7 +148,7 @@ def written_part(section, lane):
     return notes
 
 
-def play(part, lane, start, stop, rng):
+def play(part, lane, start, stop, rng, release=RELEASE, *, concert=False):
     # Shared rubato, independent attacks. Leave a larger breath at phrase ends.
     units = sum(d for _, d, _ in part)
     times = []
@@ -164,12 +164,13 @@ def play(part, lane, start, stop, rng):
     for j, (key, duration, preset) in enumerate(part):
         if not key:
             continue
-        key -= WRITTEN_SHIFT[preset]
+        if not concert:
+            key -= WRITTEN_SHIFT[preset]
         t, limit = times[j:j+2]
         arc = math.sin(math.pi * (t - start) / (stop - start))
         gap = rng.randint(220, 640) if duration <= 3 else rng.randint(500, 1250)
         if j == len(part) - 1:
-            gap = 0 if stop == RELEASE else rng.randint(1700, 3100)
+            gap = 0 if stop == release else rng.randint(1700, 3100)
         velocity = round((88, 57, 65)[lane] + 12 * arc + rng.uniform(-5, 5))
         notes.append((t, limit - gap, key, velocity, preset, body(preset)))
     return notes
@@ -189,13 +190,13 @@ def meta(kind, text):
     return bytes([255, kind]) + vlq(len(payload)) + payload
 
 
-def track(events):
+def track(events, total=TOTAL):
     data = bytearray()
     previous = 0
     for t, msg in sorted(events, key=lambda item: item[0]):
         data.extend(vlq(t - previous) + msg)
         previous = t
-    data.extend(vlq(TOTAL - previous) + bytes.fromhex("ff2f00"))
+    data.extend(vlq(total - previous) + bytes.fromhex("ff2f00"))
     return b"MTrk" + struct.pack(">I", len(data)) + data
 
 

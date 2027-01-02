@@ -1,4 +1,5 @@
 """Fast score regression without a plugin host or media encoder."""
+import csv
 import hashlib
 import re
 import subprocess
@@ -13,6 +14,44 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ArabesqueTest(unittest.TestCase):
+    def test_expansion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            subprocess.run([sys.executable, ROOT / "scripts/arabesque_expansion.py", out], check=True)
+            with (out / "Phrases.csv").open() as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 51)
+            self.assertEqual({int(r["ID"]) for r in rows}, set(range(16, 59)))
+            chart = {}
+            with (ROOT / "docs/physmod-imp/fingerings.csv").open() as f:
+                for r in csv.DictReader(f):
+                    chart.setdefault(r["Preset"], set()).add(int(r["Concert MIDI"]))
+            names = list(chart)
+            lead = []
+            for i, voice in enumerate(("Lead", "Inner", "Bass")):
+                phrases = {round(float(r["Start"]) * 48000): r for r in rows if r["Voice"] == voice}
+                self.assertEqual(len(phrases), (18, 15, 18)[i])
+                lines = (out / f"lane{i}.txt").read_text().splitlines()
+                self.assertEqual(len(lines), (255, 318, 93)[i])
+                seen = set()
+                last = 0
+                for line in lines:
+                    start, on, off, key, velocity, preset = map(int, line.split())
+                    r = phrases[start]
+                    seen.add(start)
+                    self.assertEqual(preset, int(r["ID"]))
+                    self.assertEqual(r["Group"], "C1" if preset <= 38 else "C2" if preset <= 48 else "C3")
+                    self.assertEqual(names[preset-1], r["Preset"])
+                    self.assertIn(key, chart[r["Preset"]])
+                    self.assertTrue(max(last, start) <= on < off <= round(float(r["End"]) * 48000))
+                    self.assertTrue(0 < velocity < 128)
+                    last = off
+                    if i == 0:
+                        lead.append((on, off, key))
+                    else:
+                        self.assertTrue(all(k > key for a, b, k in lead if a < off and on < b))
+                self.assertEqual(seen, phrases.keys())
+
     def test_reference_performance(self):
         guide = (ROOT / "docs/Arabesque.md").read_text(encoding="utf-8")
         expected = re.findall(r"^([0-9a-f]{64})  (\S+)$", guide, re.MULTILINE)

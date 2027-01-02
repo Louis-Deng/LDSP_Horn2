@@ -98,10 +98,17 @@ inline constexpr Preset bank[] {
 inline constexpr double maxLengthMm = 6000.0;
 inline constexpr int count = int (std::size (bank)) - 1;
 
-// Fixed Mouthpiece settings from the ten-player Arabesque recording.
-// Indexed by persistent preset ID. The five historical models keep their own scale.
-inline constexpr float concertCents[count + 1] {
-    0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18
+// Fixed concert settings in persistent preset order. See todo/expansion-tuning.md.
+// The five historical instruments retain their original reference.
+inline constexpr float concertCents[] {
+    0, 0, 0, 0, -16, 19, -8, 0, 0, -10, -36.5f, -8, -29, 25, -37, 18,
+    // C1
+    22, 35, 9, 15, -20, 46, -5, 35, 30, 15, -25, -10, -20, 5, -10, 20,
+    50, 42, 50, 8, 50, -15, -15,
+    // C2
+    1, 2, 7, -12, -10, -13, -16, -21, -20, -31,
+    // C3
+    -40, 2, 10, 13, 8, 7, -1, 17, 20, 26
 };
 static_assert (std::size (concertCents) == std::size (bank));
 

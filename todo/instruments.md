@@ -36,7 +36,9 @@ For each addition, create a linked study like [clarinet.md](clarinet.md). Includ
 
 ## Factory instruments
 
-See the [factory tuning and vent audit](concert-tuning.md) for the concert defaults and dry measurements across the original 15 instruments.
+See the [factory tuning and vent audit](concert-tuning.md) for the concert defaults and dry measurements across the original 15 instruments. The [expansion tuning study](expansion-tuning.md) applies the same protocol to C1, C2 and C3 and records the remaining deviations.
+
+Follow the [physical validation order](physical-order.md) before changing dimensions or moving tone holes. The study compares Group A and B logs and checks the piccolo trumpet and sopranino.
 
 The soprano saxophone, three double reeds, all five flutes, both trombones and all three valved brass presets are implemented. For future additions, follow the same workflow. Start with the closest player mechanism. Establish a reference in each family before working on its variants. Use the [research log](plan.md#instrument-bore-research-log) to locate existing references and explicitly replace missing dimensions with sourced measurements where possible.
 

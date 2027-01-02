@@ -82,13 +82,13 @@ class PressureDrive
 
 public:
     void setRegister (double centre, double rate, int instrument = 0,
-                      double reedDamping = 0.9, double reedGain = 1.85, double span = 0,
+                      double reedDamping = 0.9, double reedGain = -1, double span = 0,
                       int lipRegister = 0) noexcept
     {
         brass = Technique::slideMap (instrument) || Technique::valveMap (instrument);
         transverse = Flute::uses (instrument) && span > 0;
         reedResponse = Saxophones::uses (instrument) || DoubleReed::uses (instrument);
-        reedMotion = reedGain;
+        reedMotion = reedGain >= 0 ? reedGain : reedResponse ? 1.85 : 2.0;
         mappedReed = Technique::clarinet (instrument) || reedResponse;
         if (brass)
         {
@@ -157,8 +157,7 @@ public:
         // Effective compliance of a paired blade in a narrow staple.
         relaxed += relaxation * (motion - relaxed);
         // The loaded reed needs no second relaxation pole.
-        const double apertureMotion = reedResponse ? reedMotion * motion : mappedReed ? 2 * motion
-                                    : 6 * relaxed;
+        const double apertureMotion = mappedReed ? reedMotion * motion : 6 * relaxed;
         const double delta = p * std::lerp (1.1, 0.55, reedMix) - returning;
         const double force = std::clamp (delta - previousFlow, -2.0, 2.0);
         const double k = std::numbers::pi / rate;

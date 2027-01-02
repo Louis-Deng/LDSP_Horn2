@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run Horn2 Arabesque"
+  short_description: "Render and assess the Horn2 Arabesque ensemble"
+  default_prompt: "Use $run-horn2-arabesque to prepare and verify a phrase-based Horn2 performance."

@@ -9,6 +9,7 @@
 int main()
 {
     for (int id = 16; id <= Instruments::count; ++id)
+    for (const auto cents : { 0.0f, Instruments::concertCents[id] })
     {
         const auto source = Instruments::bank[id].source;
         const bool reed = source == Instruments::Source::reed;
@@ -21,15 +22,18 @@ int main()
         state.instrument = state.fingering = id;
         state.setPlayingOffsets (Instruments::bank[id].inputMm, Instruments::bank[id].outputMm);
         auto tube = state.activeGeometry();
-        const auto mount = PlayingBore::configure (tube, id, key, source);
+        const auto mount = PlayingBore::configure (tube, id, key, source, cents);
         Bore bores[2];
         HornVoice voices[2];
         for (int ch = 0; ch < 2; ++ch)
         {
             bores[ch].prepare (48000, tube, 0, mount);
             voices[ch].prepare (48000);
+            voices[ch].setMouthpieceCents (cents);
+            voices[ch].reset();
             voices[ch].selectFactory (bores[ch]);
-            voices[ch].setPickups (false, Instruments::pickupFraction (source, 0), 1.);
+            voices[ch].setPickups (false, Instruments::pickupFraction (source, 36),
+                                   Instruments::pickupFraction (source, 64));
         }
         for (int cc : { 48, 80, 104 })
         {
@@ -51,6 +55,6 @@ int main()
             assert (std::isfinite (energy) && energy > 1e-10);
             assert (bores[0].healthy() && bores[1].healthy());
         }
-        std::printf ("%d passed\n", id);
+        std::printf ("%d at %.1f cents passed\n", id, cents);
     }
 }

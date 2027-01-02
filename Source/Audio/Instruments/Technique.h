@@ -190,7 +190,7 @@ inline Note lookup (int preset, int midi)
         const int written = offset - (preset == 39 ? 1 : 0); // Low-A extension
         note.saxRegister = written < 8 ? Soprano::Register::low
                          : written < 16 ? Soprano::Register::middle
-                         : (preset == 39 || preset == 55 || preset == 56) && written >= 23 && written < 28 ? Soprano::Register::neckOctave
+                         : (preset == 17 || preset == 39 || preset == 55 || preset == 56) && written >= 23 && written < 28 ? Soprano::Register::neckOctave
                          : written < 28 ? Soprano::Register::octave : Soprano::Register::palm;
         note.harmonic = written < 16 ? 1 : 2;
         note.air = written < 16 ? 0.91f : 1.065f;

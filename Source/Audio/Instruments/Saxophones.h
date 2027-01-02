@@ -197,24 +197,25 @@ inline constexpr Soprano::Response response (int id, Soprano::Register band)
             {54,.56,2.0},{102,.85,2},{155,.6,2.3},{325,.33,6.7},{226,.72,2.6}
         };
         constexpr Soprano::Response sopraninoReed[] {
-            {305,.84,1.85},{490,1,1.85},{820,.77,2.2},{1820,.37,7.2},{1290,.58,4.0}
+            {305,.84,1.85},{490,1,1.85},{820,.77,2.2},{1693,.37,7.2},{1290,.58,4.0}
         };
         return (id == 55 ? bassReed : sopraninoReed)[int (band)];
     }
     if (band == Soprano::Register::neckOctave)
     {
+        if (id == 17) return {365,.85,1.85};
         if (id == 39) return {279,.72,3.6};
         band = Soprano::Register::octave;
     }
     if (id == 39)
     {
-        constexpr Soprano::Response bariReed[] {{63,.52,2.1},{127,1,1.9},{268,.83,2},{455,.29,5.5}};
+        constexpr Soprano::Response bariReed[] {{63,.52,3.15},{127,1,1.9},{268,.83,2},{455,.29,5.5}};
         return bariReed[int (band)];
     }
     if (id == 16 || id == 17)
     {
         constexpr Soprano::Response altoReed[] {{150,.9,1.85},{245,1.1,1.85},{580,1.1,1.85},{870,.42,2.8}};
-        constexpr Soprano::Response tenorReed[] {{108,.72,1.85},{185,1.1,1.85},{365,.85,1.85},{600,.34,4.3}};
+        constexpr Soprano::Response tenorReed[] {{108,.72,1.85},{185,1.1,1.85},{314,.85,1.85},{650,.34,4.3}};
         return (id == 16 ? altoReed : tenorReed)[int (band)];
     }
     return Soprano::response (band);

@@ -7,3 +7,7 @@ Let standing waves determine pitch. MIDI may select physical configuration and b
 ## Versioning
 
 For major releases, increment the second digit and reset the third to zero. For minor releases, increment the third digit.
+
+## Arabesque tests
+
+Assign one instrument to each active voice for the entire phrase. Change instruments only at phrase boundaries. Use an appropriate sounding register for each instrument and check every note against its factory fingering map. See [the Arabesque test](docs/Arabesque.md).

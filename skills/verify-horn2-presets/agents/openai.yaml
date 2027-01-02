@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Horn2 Presets"
+  short_description: "Check factory mapping, tuning and preset recall"
+  default_prompt: "Use $verify-horn2-presets to verify the Horn2 preset menu and state transitions."

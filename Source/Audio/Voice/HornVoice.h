@@ -149,7 +149,7 @@ public:
         };
         const int row = Technique::slideMap (map) ? map - 7 : map - 11;
         const double centre = ModernSlides::uses (map) ? ModernSlides::centre (map, technique)
-                            : ConcertValves::uses (map) ? ConcertValves::centre (map, technique.harmonic, technique.bassRegister)
+                            : ConcertValves::uses (map) ? ConcertValves::centre (map, technique)
                             : brass ? bands[row][std::clamp (technique.harmonic, 0, 8)]
                             : Flute::uses (map) ? jet.centre : paired ? pair.centre
                             : ClarinetFamily::uses (map) ? ClarinetFamily::centre (map, technique)
@@ -158,10 +158,15 @@ public:
                             : map == 4 ? (technique.harmonic == 1 ? 260.0 : 710.0)
                             : Saxophones::uses (map) ? sax.centre
                             : mapped ? centres[std::size_t (map)] * technique.harmonic : 0;
+        // The extended low-C clarinets need more reed travel across the
+        // throat register. Keep low and clarion support unchanged.
+        const bool throat = (map == 46 || map == 48) && technique.harmonic == 1 && !technique.bassRegister;
+        const double motion = Technique::clarinet (map) ? (throat ? 3.0 : 2.0)
+                            : paired ? pair.motion : sax.motion;
         for (auto& driver : drivers)
         {
             driver.setRegister (centre, sampleRate, map, paired ? pair.damping : sax.damping,
-                                paired ? pair.motion : sax.motion, jet.span, technique.harmonic);
+                                motion, jet.span, technique.harmonic);
             if (brass && settingsMap == map) driver.setLipSettings (lipSettings, true);
         }
         lipTarget = brass ? centre : 382.0;

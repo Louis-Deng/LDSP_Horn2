@@ -1,6 +1,6 @@
 # LDSP_Horn2
 
-Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.5.0**.
+Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.6.0**.
 
 See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The other studies cover [soprano saxophone](todo/soprano.md), [double reeds](todo/double-reeds.md), [modern flutes](todo/flutes.md), [historical flutes](todo/early-flutes.md), [trombones](todo/trombones.md) and [valved brass](todo/valved-brass.md).
 
@@ -12,7 +12,7 @@ Play a MIDI note and select **Lip**, **Reed** or **Air Jet**. Waveguide is the d
 
 Use **Master** to adjust the stereo output after reverb from −60 to +6 dB. Double-click for 0 dB. **Mute** silences both channels and preserves the level. Both controls support automation and session recall.
 
-Use the **Mouthpiece** knob at the top to tune from −50 to +50 cents in 0.1-cent steps. Pulling out (negative) lengthens the inlet and lowers the pitch. Pushing in (positive) shortens it and raises the pitch. Double-click to return to 0. Sessions save this setting. The original ten concert presets load their [Arabesque offsets](todo/concert-tuning.md). Click **Concert tuning** to switch to **Original tuning** at zero. Click again after switching or adjusting the knob to restore the preset offset. Historical instruments retain their original pitch. The live total reflects tuning while **Segment details** keeps the resting dimensions.
+Use the **Mouthpiece** knob at the top to tune from −50 to +50 cents in 0.1-cent steps. Pulling out (negative) lengthens the inlet and lowers the pitch. Pushing in (positive) shortens it and raises the pitch. Double-click to return to 0. Sessions save this setting. The original ten concert presets load their [Arabesque offsets](todo/concert-tuning.md). The 43 additional concert instruments load [individual concert offsets](todo/expansion-tuning.md) and the same 36/64 microphone placement. Click **Concert tuning** to switch to **Original tuning** at zero. Click again after switching or adjusting the knob to restore the preset offset. Historical instruments retain their original pitch. The live total reflects tuning while **Segment details** keeps the resting dimensions.
 
 Choose **Preset** to load one of [58 instrument models](todo/instruments.md#concert-library-expansion) and its matching fingering, slide or valve map. The menu groups instruments under **Concert Woodwind**, **Concert Brass** and **Historical Instruments**. **Instrument type** controls the inlet and outlet conditions independently of excitation.
 
@@ -60,6 +60,14 @@ Choose Piccolo and hold A5 (MIDI 81). Sweep CC11 from 80 to 110, then 111 and ba
 ## Features and major updates
 
 Each entry describes the changes in that version. The guide above describes current behavior.
+
+### 1.6.0
+
+All 43 expansion presets now load individual concert tuning and the 36/64 stereo microphone placement. Original tuning restores zero offset. The 58 preset IDs, playing charts and historical reference pitches stay unchanged.
+
+Revised brass and reed responses improve register stability. The F basset horn and B♭ contrabass clarinet now ascend through the soft register break at both tuning settings. The piccolo trumpet still has upper-register reversals and the sopranino sax runs sharp on palm notes.
+
+See the [development milestones and complete changes since 1.5.0](docs/Milestones.md), [paired pitch study](todo/expansion-tuning.md) and [Arabesque test](docs/Arabesque.md).
 
 ### 1.5.0
 

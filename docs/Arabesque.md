@@ -1,5 +1,40 @@
 # Arabesque chamber test
 
+For all new tests, keep **one instrument per phrase per voice**. Choose an idiomatic register for each player, verify every sounding note against the factory chart, and keep the melody above the accompaniment. Make any octave changes at phrase boundaries.
+
+## Expansion ensemble for 1.5.0
+
+Run `python3 scripts/arabesque_expansion.py "Builds/Arabesque Expansion"` and `python3 tests/test_arabesque.py`. Three passes through the six phrases provide 51 active assignments for 43 presets. Each opening uses two players. The inner voice joins at the answer. The second opening gives the contrabassoon the bass line one octave lower. The performance lasts 111.58 seconds including the final decay.
+
+- `Phrases.csv` identifies the player, development group, concert MIDI range and time in seconds per assignment. Group labels belong in the video overlay only.
+- `Arabesque.mid` has three concert-pitch voice tracks with markers for instrument changes. Markers are informational. Use the lane files to drive preset recalls.
+- Each row of `lane0.txt`, `lane1.txt` and `lane2.txt` gives phrase start, attack, exclusive release (all in samples at 48 kHz), concert MIDI key, velocity and factory preset ID for lead, inner and bass respectively.
+
+Use three instances of the 1.5.0 VST3 at factory settings. Recall each preset at phrase start, leave its automatic mapping intact and play with CC11 at 80. Show the full lead editor and only the keyboard areas of the other editors. Label each active voice with its preset and group. Check the isolated gates, encoded audio, timing and video against the assignment sheet.
+
+### Matched concert tuning take
+
+The [expansion tuning study](../todo/expansion-tuning.md) uses the same 666 attacks, releases, velocities, preset assignments and MIDI file. Each voice loads the revised player, one concert offset per preset and the Group A microphone placement. Use the same gain balancing and interval estimator for both recordings. These results include the effect of the changed microphones and player response.
+
+| Factory take | Overlapping pairs | Median absolute error | Pairs above 40 cents |
+|---|---:|---:|---:|
+| Initial expansion | 990 | 46 cents | 553 |
+| Revised concert defaults | 990 | 39 cents | 476 |
+
+The revised take still exceeds the 40-cent criterion on 476 pairs. It is a diagnostic recording. The local files in `Output/Arabesque Concert Expansion` include the video, WAV, MIDI, phrase chart, note estimates and intervals. Each note had an active keyboard indication at its midpoint. The two-second holds in the tuning study test a different aspect of performance from these short phrases.
+
+### Initial expansion take measurements
+
+The factory render contains 666 notes. The captured keyboard for each note showed an active key at the midpoint. Both microphone channels carried signal in every gate. For playback, balance the isolated voices using sustained stereo RMS targets of 0.075, 0.026 and 0.023 respectively, with gain capped at 22× and the final mix peak at 0.8. The 25 fps video holds the latest editor capture between changes. Keep the capture host and audio/video files local.
+
+The interval check below found a median absolute deviation of 46 cents across 990 overlapping pairs. **553 pairs exceeded 40 cents.** This take fails the earlier interval criterion. Keep that recording as the baseline. Short gates and register changes can affect the harmonic estimate, which searches within 300 cents of the written pitch per note.
+
+The local `Output/Arabesque Expansion` folder includes `Notes.csv` (sample offsets, zero-based voice, preset, concert MIDI key, estimated cents and pre-mix level) and `Intervals.csv` (the two start samples, presets, keys and first minus second pitch offset). These are observations from one performance.
+
+## Archived ten-player reference
+
+The following instructions describe the original 1.1.0 recording, including its within-phrase changes and independent map controls. They apply only to reproducing that take.
+
 Render the opening of Claude Debussy’s *Première Arabesque* twice in D major. This wind ensemble arrangement draws on bars 1–12 and 17–18 of [Mutopia’s public-domain score](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777) and adds a short cadence. Use all ten modern presets. Leave the Lissieu, Assisi and Haka flutes and the Franck and Fiebig trombones for the [factory sweep](../todo/plan.md#hosted-capture).
 
 ## Score and instruments

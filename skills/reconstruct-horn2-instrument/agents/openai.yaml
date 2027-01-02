@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reconstruct Horn2 Instrument"
+  short_description: "Build and measure a physical Horn2 wind model"
+  default_prompt: "Use $reconstruct-horn2-instrument to implement a studied Horn2 instrument and verify its physical controls."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fix Instrument Pitch in Order"
+  short_description: "Check physical modes before setting concert pitch"
+  default_prompt: "Use $fix-instrument-pitch to diagnose and tune the selected Horn2 presets in physical order."
