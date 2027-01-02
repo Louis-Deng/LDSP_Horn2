@@ -143,6 +143,11 @@ target_compile_definitions(LDSP_Horn2 PRIVATE
     "$<FILTER:$<TARGET_PROPERTY:Horn2Juce,COMPILE_DEFINITIONS>,EXCLUDE,^(JucePlugin_|JUCE_SHARED_CODE)>")
 target_link_libraries(LDSP_Horn2 PUBLIC Horn2Juce)
 
+if(APPLE)
+    # Apple libc++ gates std::jthread and std::stop_token on older SDKs.
+    target_compile_definitions(LDSP_Horn2 PRIVATE _LIBCPP_ENABLE_EXPERIMENTAL)
+endif()
+
 include(cmake/HybridReverb2.cmake)
 include(CTest)
 if(BUILD_TESTING AND TARGET LDSP_Horn2_VST3)

@@ -43,16 +43,7 @@ jobs:
       - name: Build and verify universal macOS VST3 and AU
         if: runner.os == 'macOS'
         shell: bash
-        run: |
-          cmake --preset au-release -DBUILD_TESTING=OFF -DCMAKE_DISABLE_FIND_PACKAGE_JUCE=ON \
-            '-DLDSP_HORN2_FORMATS=AU;VST3' '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'
-          cmake --build --preset au-release --target LDSP_Horn2_AU LDSP_Horn2_VST3 --parallel 2
-          vst3=Output/Release/VST3/LDSP_Horn2.vst3
-          au=Output/Release/AU/LDSP_Horn2.component
-          lipo -verify_arch arm64 x86_64 "$vst3/Contents/MacOS/LDSP_Horn2"
-          lipo -verify_arch arm64 x86_64 "$au/Contents/MacOS/LDSP_Horn2"
-          test -s "$vst3/Contents/Resources/moduleinfo.json"
-          test -s "$au/Contents/Info.plist"
+        run: bash scripts/build-macos-release.sh
 
       - name: Build and verify Windows VST3
         if: runner.os == 'Windows'
@@ -81,18 +72,30 @@ jobs:
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
-        run: |
-          mkdir -p artifacts
-          bundles=(VST3/LDSP_Horn2.vst3)
-          if [[ "$RUNNER_OS" == macOS ]]; then
-            bundles+=(AU/LDSP_Horn2.component)
-          fi
-          tar -czf "artifacts/LDSP_Horn2-$PLATFORM.tar.gz" \
-            -C "$PWD/Output/Release" "${bundles[@]}" \
-            -C "$PWD/docs" LICENSE-HybridReverb2
+        run: bash scripts/archive-release.sh "$PLATFORM" artifacts
 
       - uses: actions/upload-artifact@v4
         with:
           name: LDSP_Horn2-${{ matrix.platform }}-${{ github.sha }}
           path: artifacts/LDSP_Horn2-${{ matrix.platform }}.tar.gz
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: LDSP_Horn2-*-${{ github.sha }}
+          merge-multiple: true
+          path: artifacts
+      - name: Publish available archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-release.sh artifacts

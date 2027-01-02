@@ -127,7 +127,9 @@ Build trees live under `Builds/` when using the presets. JUCE puts products unde
 
 ## GitHub Actions Release builds
 
-Each push to `main` starts the [Release build workflow](.github/workflows/release-builds.yml). It builds x86-64 VST3 bundles on Linux and Windows and universal arm64/x86_64 VST3 and AU bundles on macOS. Each job verifies the plugin binaries and uploads a `.tar.gz` archive containing the complete bundles and the HybridReverb2 license. Download the platform archive from the workflow run's **Artifacts** section.
+Each push to `main` starts the [Release build workflow](.github/workflows/release-builds.yml). It builds x86-64 VST3 bundles on Linux and Windows and universal arm64/x86_64 VST3 and AU bundles on macOS. Each successful job uploads a verified archive with the Horn2 and HybridReverb2 licenses to Actions. After the matrix finishes, the workflow publishes available archives to the GitHub Release for the version in `ProjectVersion.cmake`. A failed platform remains visible in Actions and does not block the others. Existing filenames are preserved. Bump the version for a new release once a tag belongs to another commit.
+
+On a Mac with an authenticated GitHub CLI, run `bash scripts/push-release.sh` from a clean main branch to push and immediately build both universal plugins locally. The script waits for the matching workflow before filling in a missing macOS archive. Both local and hosted builds use ad hoc signatures without notarization. Linux and Windows require their own runners. To retry a local build and upload after a push, rerun the same command.
 
 ## HybridReverb2 dependency
 

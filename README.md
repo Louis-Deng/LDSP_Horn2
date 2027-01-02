@@ -2,6 +2,8 @@
 
 Portable CMake/JUCE project for the `TootYourOwnHorn` audio plugin. Current version **1.6.0**.
 
+Original Horn2 code is available under the [MIT License](LICENSE). Dependencies retain their own licenses, including [JUCE](https://github.com/juce-framework/JUCE/blob/8.0.13/LICENSE.md) and [HybridReverb2](docs/LICENSE-HybridReverb2).
+
 See the [instrument workflow and roadmap](todo/instruments.md) for all future additions and the [clarinet study](todo/clarinet.md) for the first complete example. The other studies cover [soprano saxophone](todo/soprano.md), [double reeds](todo/double-reeds.md), [modern flutes](todo/flutes.md), [historical flutes](todo/early-flutes.md), [trombones](todo/trombones.md) and [valved brass](todo/valved-brass.md).
 
 See [SETUP.md](SETUP.md) for the [repository layout](SETUP.md#repository-layout), installation, platform builds and editor configuration.
